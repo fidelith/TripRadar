@@ -25,9 +25,9 @@ Increasing the restaurant radius to 20 km also shows **Cedar Cafe** at **10,001 
 
 ## 7 December checkpoint
 
-The group brief records a concern that the app could recommend a restaurant outside the selected radius. The acceptance criterion includes exactly 10,000 m and excludes 10,001 m. The two places one metre either side of the boundary make rounding errors visible.
+The [checkpoint handout (PDF)](docs/TripRadar-Checkpoint.pdf) and the [editable submission](docs/checkpoint.md) contain the focused prompt, run instructions, test evidence, review comment and individual reflection.
 
-On 3 December 2026, `node tests/search.test.cjs` passed all three checks on the prototype. The 10 km restaurant search returned exactly Olive Table and Market Kitchen, all 100 predefined searches returned their expected ranked names, and the ten-place result limit passed. A teammate can reproduce the lunch search above and record which cards appeared and which name opened in the detail view.
+On 3 December 2026, Chrome showed only Olive Table and Market Kitchen at 10 km. Both appeared once. The first browser run exposed a comparison bar that blocked the second selection. After the bar was moved above the results, all three Robot Framework tests passed, including 100 exact result lists out of 100. The three Node.js checks also passed. [Review comment](https://github.com/fidelith/TripRadar/issues/1#issuecomment-7382199743) · [Passing browser run](https://github.com/fidelith/TripRadar/actions/runs/47131591376)
 
 ## Data and source files
 
