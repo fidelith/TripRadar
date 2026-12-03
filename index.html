@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#184d43">
+  <title>TripRadar | Explore Barcelona</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="places.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h7m4 0h7M3 17h11m4 0h3"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+    <symbol id="i-all" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-4 2-5 7-5 11h5"/></symbol>
+    <symbol id="i-sight" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5H2Zm1 13h18M5 10v8m5-8v8m4-8v8m5-8v8"/></symbol>
+    <symbol id="i-stay" viewBox="0 0 24 24"><path d="M3 19V6m0 9h18v4m0-4v-4a2 2 0 0 0-2-2h-6v6M3 13h9"/><circle cx="7.5" cy="9.5" r="2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="brand" href="./index.html" aria-label="TripRadar home"><span class="mark" aria-hidden="true"></span>TripRadar</a>
+      <nav aria-label="Main navigation"><a class="current" href="#explore">Explore</a><button id="nav-compare" type="button">Compare <span id="nav-count">0</span></button></nav>
+      <form id="city-form" class="city-form" role="search">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <label class="sr" for="city">Search city</label>
+        <input id="city" name="city" type="search" placeholder="Search a city" value="Barcelona" autocomplete="off" maxlength="80" required>
+        <button type="submit" aria-label="Search city"><svg class="icon"><use href="#i-arrow"/></svg></button>
+      </form>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="destination">
+      <div class="hero-content"><p class="region">Catalonia, Spain</p><h1 id="destination">Barcelona</h1>
+        <p class="origin"><svg class="icon"><use href="#i-pin"/></svg> Exploring from Plaça de Catalunya</p>
+      </div>
+    </section>
+    <section id="explore" class="workspace" aria-label="Explore places">
+      <aside class="filters" aria-label="Place filters">
+        <div class="filter-title"><h2><svg class="icon"><use href="#i-filter"/></svg> Filters</h2><button id="reset" class="text-btn" type="button">Reset</button></div>
+        <fieldset><legend>Category</legend><div id="categories"></div></fieldset>
+        <fieldset><legend>Search radius</legend>
+          <div class="radius-line"><label for="radius">Within</label><output id="radius-value" for="radius">10 km</output></div>
+          <input type="range" id="radius" min="1" max="20" step="1" value="10">
+          <div class="scale"><span>1 km</span><span>20 km</span></div>
+          <div id="presets" aria-label="Radius presets"></div>
+        </fieldset>
+        <fieldset><legend><label for="rating">Minimum rating</label></legend>
+          <select id="rating"><option value="0">Any rating</option><option value="4">4.0+ stars</option><option value="4.5">4.5+ stars</option><option value="4.7">4.7+ stars</option><option value="4.9">4.9+ stars</option></select>
+        </fieldset>
+      </aside>
+      <section class="results" aria-labelledby="results-heading">
+        <div class="results-head"><div><h2 id="results-heading">Places to explore</h2><p id="result-count" role="status"></p></div><span id="sort-note">Highest rated first</span></div>
+        <div id="chosen" hidden></div><div id="cards" class="cards"></div>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>TripRadar</span><span>Barcelona demo · Fictional places and ratings</span></footer>
+  <div id="tray" class="tray" hidden><div><strong id="tray-count"></strong><small id="tray-help"></small></div><button id="open-compare" class="primary">Compare places <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+  <dialog id="modal" aria-labelledby="dialog-title"><button type="button" id="dismiss" aria-label="Close dialog"><svg class="icon"><use href="#i-close"/></svg></button><div id="dialog-body"></div></dialog>
+  <div id="announce" class="sr" role="status"></div>
+  <noscript>Enable JavaScript in your browser to search and compare places.</noscript>
+</body>
+</html>
