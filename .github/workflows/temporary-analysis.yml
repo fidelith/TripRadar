@@ -5,19 +5,6 @@ on:
       - '.github/workflows/temporary-analysis.yml'
 permissions: {}
 jobs:
-  remove-comment:
-    if: github.event.deleted == false
-    runs-on: ubuntu-latest
-    permissions:
-      issues: write
-    steps:
-      - name: Remove the identified submission comment
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          route="repos/fidelith/TripRadar/issues/comments/7382199743"
-          gh api "$route" --jq '.issue_url' | grep -Fx 'https://api.github.com/repos/fidelith/TripRadar/issues/1'
-          gh api -X DELETE "$route"
   analyze:
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -41,10 +28,13 @@ jobs:
             sleep 3
           done
           curl -fsS "$base/api/system/status" | jq -e '.status == "UP"'
-          pass=$(openssl rand -hex 32)
+          pass="Sq9!$(openssl rand -hex 24)Z"
           echo "::add-mask::$pass"
-          curl -fsS -u admin:admin -X POST "$base/api/users/change_password" --data-urlencode login=admin --data-urlencode previousPassword=admin --data-urlencode "password=$pass"
-          curl -fsS -u "admin:$pass" -X POST "$base/api/projects/create" --data-urlencode project=TripRadar --data-urlencode name=TripRadar --data-urlencode mainBranch=main >/dev/null
+          echo "Initialize analysis credentials"
+          curl --fail-with-body -sS -u admin:admin -X POST "$base/api/users/change_password" --data-urlencode login=admin --data-urlencode previousPassword=admin --data-urlencode "password=$pass"
+          echo "Create analysis project"
+          curl --fail-with-body -sS -u "admin:$pass" -X POST "$base/api/projects/create" --data-urlencode project=TripRadar --data-urlencode name=TripRadar --data-urlencode mainBranch=main
+          echo "Create project-scoped analysis token"
           SONAR_TOKEN=$(curl -fsS -u "admin:$pass" -X POST "$base/api/user_tokens/generate" --data-urlencode name=checkpoint --data-urlencode type=PROJECT_ANALYSIS_TOKEN --data-urlencode projectKey=TripRadar | jq -er .token)
           echo "::add-mask::$SONAR_TOKEN"
           export SONAR_TOKEN
