@@ -103,8 +103,7 @@ select { width: 100%; padding: 8px 10px; border: 1px solid #cdd3ca; border-radiu
 .empty button { margin-top: 14px; }
 .footer { margin-top: 44px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 12px; padding: 20px 0 25px; color: var(--muted); font-size: 12px; }
 .footer span:first-child { font-weight: 700; }
-body:has(.tray:not([hidden])) { padding-bottom: 88px; }
-.tray { position: fixed; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 24px; background: #193e32; color: white; padding: 12px 16px; border-radius: 12px; box-shadow: 0 8px 40px #142f2d33; }
+.tray { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; background: #193e32; color: white; margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; }
 .tray strong, .tray small { display: block; white-space: nowrap; }
 .tray strong { font-size: 14px; }.tray small { color: #d6e4d6; font-size: 11px; margin-top: 2px; }
 .primary, .secondary { display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid var(--green); border-radius: 7px; padding: 9px 14px; font-weight: 650; font-size: 13px; background: var(--green); color: white; }
@@ -142,7 +141,7 @@ dialog.wide { width: min(860px, calc(100% - 30px)); }
   fieldset { margin: 0; padding-top: 10px; }.filters legend { margin-bottom: 6px; }
   #categories { display: flex; flex-wrap: wrap; gap: 3px; }.category { padding: 6px 8px; gap: 4px; font-size: 12px; min-height: 32px; }.category .icon { width: 14px; }
   .category:has(:checked)::after { display: none; }.results-head { margin-bottom: 12px; }
-  .results h2 { font-size: 30px; }.tray { max-width: calc(100% - 20px); gap: 10px; }.detail-actions { flex-wrap: wrap; }.sort-note { font-size: 11px; }
+  .results h2 { font-size: 30px; }.detail-actions { flex-wrap: wrap; }.sort-note { font-size: 11px; }
 }
 @media (max-width:490px) {
   .cards { grid-template-columns: 1fr; gap: 15px; }.card-photo { aspect-ratio: 2.3; }.place-name { font-size: 25px; }

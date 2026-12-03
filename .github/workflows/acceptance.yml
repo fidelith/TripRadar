@@ -29,7 +29,7 @@ jobs:
       - name: Install browser test dependencies
         run: python -m pip install robotframework==7.3.2 robotframework-seleniumlibrary==6.7.1
       - name: Run acceptance suite in Chrome
-        run: xvfb-run -a python -m robot --variable "APP_URL:file://$GITHUB_WORKSPACE/index.html" --outputdir test-results tests/acceptance.robot
+        run: xvfb-run -a python -m robot --outputdir test-results tests/acceptance.robot
       - name: Save Robot Framework report
         if: always()
         uses: actions/upload-artifact@v4

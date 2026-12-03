@@ -55,12 +55,14 @@ One Hundred Predefined Searches
             Log    Expected ${expected}, found ${actual} for ${case}    WARN
         END
     END
+    Log To Console    Exact ranked results: ${exact}/100
     Should Be True    $exact >= 99    Only ${exact}/100 exact matches
 
 *** Keywords ***
 Open TripRadar
     IF    not $APP_URL
-        ${url}=    Evaluate    pathlib.Path($CURDIR).parent.joinpath("index.html").as_uri()    modules=pathlib
+        ${file}=    Normalize Path    ${CURDIR}/../index.html
+        ${url}=    Evaluate    pathlib.Path($file).as_uri()    modules=pathlib
         Set Suite Variable    ${APP_URL}    ${url}
     END
     Open Browser    ${APP_URL}    ${BROWSER}

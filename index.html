@@ -59,12 +59,15 @@
       </aside>
       <section class="results" aria-labelledby="results-heading">
         <div class="results-head"><div><h2 id="results-heading">Places to explore</h2><p id="result-count" role="status"></p></div><span id="sort-note">Highest rated first</span></div>
+        <div id="tray" class="tray" hidden>
+          <div><strong id="tray-count"></strong><small id="tray-help"></small></div>
+          <button id="open-compare" class="primary">Compare places <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </div>
         <div id="chosen" hidden></div><div id="cards" class="cards"></div>
       </section>
     </section>
   </main>
   <footer class="wrap footer"><span>TripRadar</span><span>Barcelona demo · Fictional places and ratings</span></footer>
-  <div id="tray" class="tray" hidden><div><strong id="tray-count"></strong><small id="tray-help"></small></div><button id="open-compare" class="primary">Compare places <svg class="icon"><use href="#i-arrow"/></svg></button></div>
   <dialog id="modal" aria-labelledby="dialog-title"><button type="button" id="dismiss" aria-label="Close dialog"><svg class="icon"><use href="#i-close"/></svg></button><div id="dialog-body"></div></dialog>
   <div id="announce" class="sr" role="status"></div>
   <noscript>Enable JavaScript in your browser to search and compare places.</noscript>
