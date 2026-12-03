@@ -1,0 +1,39 @@
+name: TripRadar acceptance checks
+on:
+  push:
+    paths:
+      - '*.js'
+      - '*.html'
+      - '*.css'
+      - 'tests/**'
+      - '.github/workflows/acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checkpoint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run search checks
+        run: node tests/search.test.cjs
+      - name: Install browser test dependencies
+        run: python -m pip install robotframework==7.3.2 robotframework-seleniumlibrary==6.7.1
+      - name: Run acceptance suite in Chrome
+        run: xvfb-run -a python -m robot --variable "APP_URL:file://$GITHUB_WORKSPACE/index.html" --outputdir test-results tests/acceptance.robot
+      - name: Save Robot Framework report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tripradar-acceptance-report
+          path: test-results/
+          if-no-files-found: warn
