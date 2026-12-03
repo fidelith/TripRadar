@@ -23,12 +23,6 @@ Open <http://127.0.0.1:8000>. Press Ctrl+C in the terminal to stop the server.
 
 Increasing the restaurant radius to 20 km also shows **Cedar Cafe** at **10,001 m** and **Hilltop Grill** at **18,000 m**. Attractions and stays have a separate set of sample places. The rating filter is inclusive. Results are ranked by rating, then review count, with a maximum of ten. Comparison selections stay available as you adjust filters. Reload the page for a fresh session.
 
-## 7 December checkpoint
-
-The [checkpoint handout (PDF)](docs/TripRadar-Checkpoint.pdf) and the [editable submission](docs/checkpoint.md) contain the focused prompt, run instructions, test evidence, review comment and individual reflection.
-
-On 3 December 2026, Chrome showed only Olive Table and Market Kitchen at 10 km. Both appeared once. The first browser run exposed a comparison bar that blocked the second selection. After the bar was moved above the results, all three Robot Framework tests passed, including 100 exact result lists out of 100. The three Node.js checks also passed. [Review comment](https://github.com/fidelith/TripRadar/issues/1#issuecomment-7382199743) · [Passing browser run](https://github.com/fidelith/TripRadar/actions/runs/47131591376)
-
 ## Data and source files
 
 Barcelona is the only supported city in this version. Places, ratings, reviews, prices and positions are fictional, and the bundled images are AI-generated illustrations of the sample locations.

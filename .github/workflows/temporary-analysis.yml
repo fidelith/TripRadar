@@ -1,0 +1,65 @@
+name: One-time SonarQube scan
+on:
+  push:
+    paths:
+      - '.github/workflows/temporary-analysis.yml'
+permissions: {}
+jobs:
+  remove-comment:
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Remove the identified submission comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          route="repos/fidelith/TripRadar/issues/comments/7382199743"
+          gh api "$route" --jq '.issue_url' | grep -Fx 'https://api.github.com/repos/fidelith/TripRadar/issues/1'
+          gh api -X DELETE "$route"
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5831cfbfadae58433c8eb13de819f18534682b8d
+          persist-credentials: false
+      - name: Analyze application sources with SonarQube Community Build
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo sysctl -w vm.max_map_count=524288
+          docker run -d --name sonar --ulimit nofile=131072:131072 -p 127.0.0.1:9000:9000 sonarqube:community
+          base=http://127.0.0.1:9000
+          trap 'docker rm -f sonar >/dev/null 2>&1 || true' EXIT
+          for i in {1..120}; do
+            if curl -fsS "$base/api/system/status" 2>/dev/null | jq -e '.status == "UP"' >/dev/null; then break; fi
+            sleep 3
+          done
+          curl -fsS "$base/api/system/status" | jq -e '.status == "UP"'
+          pass=$(openssl rand -hex 32)
+          echo "::add-mask::$pass"
+          curl -fsS -u admin:admin -X POST "$base/api/users/change_password" --data-urlencode login=admin --data-urlencode previousPassword=admin --data-urlencode "password=$pass"
+          curl -fsS -u "admin:$pass" -X POST "$base/api/projects/create" --data-urlencode project=TripRadar --data-urlencode name=TripRadar --data-urlencode mainBranch=main >/dev/null
+          SONAR_TOKEN=$(curl -fsS -u "admin:$pass" -X POST "$base/api/user_tokens/generate" --data-urlencode name=checkpoint --data-urlencode type=PROJECT_ANALYSIS_TOKEN --data-urlencode projectKey=TripRadar | jq -er .token)
+          echo "::add-mask::$SONAR_TOKEN"
+          export SONAR_TOKEN
+          mkdir -p "$RUNNER_TEMP/sonar-work"
+          chmod 777 "$RUNNER_TEMP/sonar-work"
+          docker run --rm --network host -v "$GITHUB_WORKSPACE:/usr/src:ro" -v "$RUNNER_TEMP/sonar-work:/tmp/scan" -e SONAR_TOKEN -e SONAR_HOST_URL="$base" sonarsource/sonar-scanner-cli:latest -Dsonar.projectKey=TripRadar -Dsonar.sources=. -Dsonar.inclusions=app.js,places.js,index.html,style.css -Dsonar.sourceEncoding=UTF-8 -Dsonar.working.directory=/tmp/scan -Dsonar.scm.disabled=true
+          task=$(sed -n 's/^ceTaskId=//p' "$RUNNER_TEMP/sonar-work/report-task.txt")
+          for i in {1..90}; do
+            task_json=$(curl -fsS -u "admin:$pass" "$base/api/ce/task?id=$task")
+            state=$(jq -r '.task.status' <<<"$task_json")
+            case "$state" in SUCCESS) break;; FAILED|CANCELED) exit 1;; esac
+            sleep 2
+          done
+          test "$state" = SUCCESS
+          echo "SONAR_VERSION=$(curl -fsS -u "admin:$pass" "$base/api/server/version")"
+          echo "SONAR_METRICS=$(curl -fsS -u "admin:$pass" "$base/api/measures/component?component=TripRadar&metricKeys=ncloc,complexity,cognitive_complexity,duplicated_lines_density,coverage" | jq -c '[.component.measures[]|{metric,value}]')"
+          echo "SONAR_FINDINGS=$(curl -fsS -u "admin:$pass" "$base/api/issues/search?componentKeys=TripRadar&resolved=false&ps=100" | jq -c '{total,issues:[.issues[]|{component,line,rule,severity,message}]}')"
+          echo "SONAR_GATE=$(curl -fsS -u "admin:$pass" "$base/api/qualitygates/project_status?projectKey=TripRadar" | jq -c '.projectStatus|{status,conditions,ignoredConditions}')"
