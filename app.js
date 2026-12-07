@@ -3,6 +3,7 @@ function initTripRadar() {
   const $ = id => document.getElementById(id);
   const {cities, resolveCity, search, formatDistance, distance} = TripRadar;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
+  const widerRadiusKm = 10;
   const selected = new Set();
   const modal = $("modal");
   let activeCity;
@@ -71,8 +72,15 @@ function initTripRadar() {
     if (matches.length) {
       $("cards").innerHTML = matches.map(card).join("");
     } else if (activeCity) {
+      const canWiden = options.radius < widerRadiusKm &&
+        search({...options, radius: widerRadiusKm}, activeCity.places).length > 0;
+      const widenButton = canWiden
+        ? `<button type="button" class="primary" data-action="widen">Widen to ${widerRadiusKm} km</button>`
+        : "";
       $("cards").innerHTML = `<div class="empty"><h3>No places match these filters</h3>
-        <p>Try a wider radius or a lower minimum rating.</p><button class="secondary" data-action="reset">Reset filters</button></div>`;
+        <p>Try a wider radius or a lower minimum rating.</p>
+        ${widenButton}
+        <button type="button" class="secondary" data-action="reset">Reset filters</button></div>`;
     } else {
       $("cards").innerHTML = `<div class="empty"><h3>Choose an available city guide</h3>
         <div class="city-choices">${cities.map(city =>
@@ -81,6 +89,11 @@ function initTripRadar() {
     $("chosen").hidden = !chosenId;
     $("chosen").textContent = chosenId ? `Your choice: ${byId(chosenId).name}` : "";
     updateSelection();
+  }
+
+  function setRadius(km) {
+    $("radius").value = km;
+    render();
   }
 
   function resetFilters() {
@@ -156,10 +169,7 @@ function initTripRadar() {
   $("rating").addEventListener("change", render);
   $("presets").addEventListener("click", event => {
     const button = event.target.closest("[data-km]");
-    if (button) {
-      $("radius").value = button.dataset.km;
-      render();
-    }
+    if (button) setRadius(button.dataset.km);
   });
   $("reset").addEventListener("click", resetFilters);
   $("nav-compare").addEventListener("click", openComparison);
@@ -197,6 +207,10 @@ function initTripRadar() {
     }
     if (action === "compare") openComparison();
     if (action === "close") modal.close();
+    if (action === "widen") {
+      setRadius(widerRadiusKm);
+      $("radius").focus();
+    }
     if (action === "reset") { resetFilters(); $("reset").focus(); }
     if (button.dataset.city) {
       showCity(cities.find(city => city.id === button.dataset.city));
