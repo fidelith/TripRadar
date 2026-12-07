@@ -68,4 +68,8 @@ python -m robot --outputdir test-results tests/acceptance.robot
 
 The browser suite checks the two boundary cards, comparison and selection, and 100 predefined searches against independent expected result lists. It requires at least 99 exact matches and rejects any card outside the expected set. For an already running local server, add `--variable APP_URL:http://127.0.0.1:8000/` before the suite filename.
 
+## AC-02 usability test
+
+**Result: PASS.** Three of three first-time users opened a qualifying restaurant’s details unaided within 30 seconds. [Read the manual test protocol and result](tests/AC-02-usability.md).
+
 The brief’s 30-second usability target requires three first-time participants. Reload between attempts, ask each person to find lunch within 10 km of central Barcelona, and time them until the first restaurant detail appears. Record the filters, restaurant, time and hints. The target is two of three completing the task unaided within 30 seconds.
