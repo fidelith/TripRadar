@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#184d43">
-  <title>TripRadar | Explore Barcelona</title>
+  <title>TripRadar | City guides</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="places.js"></script>
@@ -32,15 +32,16 @@
       <form id="city-form" class="city-form" role="search">
         <svg class="icon"><use href="#i-search"/></svg>
         <label class="sr" for="city">Search city</label>
-        <input id="city" name="city" type="search" placeholder="Search a city" value="Barcelona" autocomplete="off" maxlength="80" required>
+        <input id="city" name="city" type="search" placeholder="Search a city" list="city-options" autocomplete="off" maxlength="80" required>
+        <datalist id="city-options"></datalist>
         <button type="submit" aria-label="Search city"><svg class="icon"><use href="#i-arrow"/></svg></button>
       </form>
     </div>
   </header>
   <main class="wrap">
-    <section class="hero" aria-labelledby="destination">
-      <div class="hero-content"><p class="region">Catalonia, Spain</p><h1 id="destination">Barcelona</h1>
-        <p class="origin"><svg class="icon"><use href="#i-pin"/></svg> Exploring from Plaça de Catalunya</p>
+    <section class="hero" aria-labelledby="destination" hidden>
+      <div class="hero-content"><p id="region" class="region"></p><h1 id="destination">Barcelona</h1>
+        <p class="origin"><svg class="icon"><use href="#i-pin"/></svg><span id="origin"></span></p>
       </div>
     </section>
     <section id="explore" class="workspace" aria-label="Explore places">
@@ -67,7 +68,7 @@
       </section>
     </section>
   </main>
-  <footer class="wrap footer"><span>TripRadar</span><span>Barcelona demo · Fictional places and ratings</span></footer>
+  <footer class="wrap footer"><span>TripRadar</span><span>Offline guides · Fictional places and ratings</span></footer>
   <dialog id="modal" aria-labelledby="dialog-title"><button type="button" id="dismiss" aria-label="Close dialog"><svg class="icon"><use href="#i-close"/></svg></button><div id="dialog-body"></div></dialog>
   <div id="announce" class="sr" role="status"></div>
   <noscript>Enable JavaScript in your browser to search and compare places.</noscript>

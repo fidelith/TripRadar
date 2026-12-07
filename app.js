@@ -1,16 +1,16 @@
 function initTripRadar() {
   "use strict";
   const $ = id => document.getElementById(id);
-  const {places, search, formatDistance, distance} = TripRadar;
+  const {cities, resolveCity, search, formatDistance, distance} = TripRadar;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
   const selected = new Set();
   const modal = $("modal");
-  let inBarcelona = true;
+  let activeCity;
   let chosenId = null;
   let returnToComparison = false;
 
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
-  const byId = id => places.find(place => place.id === id);
+  const byId = id => activeCity.places.find(place => place.id === id);
   const metres = place => `${distance(place).toLocaleString("en-GB")} m`;
   const filters = () => ({
     category: document.querySelector('input[name="category"]:checked').value,
@@ -18,6 +18,7 @@ function initTripRadar() {
     rating: Number($("rating").value)
   });
 
+  $("city-options").replaceChildren(...cities.map(city => new Option(city.country, city.name)));
   $("categories").innerHTML = Object.entries(categories).map(([name, symbol], i) =>
     `<label class="category"><input type="radio" name="category" value="${name}" ${i === 0 ? "checked" : ""}>
      ${icon(symbol)}<span>${name}</span></label>`).join("");
@@ -33,7 +34,7 @@ function initTripRadar() {
         <h3 class="place-name"><button type="button" data-detail="${place.id}">${place.name}</button></h3>
         <p class="kind">${place.kind} · ${place.price}</p>
         <div class="metrics"><span class="score" aria-label="${place.rating} stars, ${place.reviews} reviews"><b aria-hidden="true">★</b> ${place.rating.toFixed(1)} <small>(${place.reviews})</small></span>
-        <span class="distance" title="Straight-line distance from Plaça de Catalunya">${icon("pin")}${formatDistance(place)}</span></div>
+        <span class="distance" title="Straight-line distance from ${activeCity.origin}">${icon("pin")}${formatDistance(place)}</span></div>
       </div>
       <div class="card-foot"><button type="button" data-toggle="${place.id}" aria-label="Compare ${place.name}"></button>
         <button type="button" data-detail="${place.id}" aria-label="Details for ${place.name}">Details ${icon("arrow")}</button></div>
@@ -61,25 +62,24 @@ function initTripRadar() {
     $("radius").setAttribute("aria-valuetext", `${options.radius} kilometres`);
     document.querySelectorAll("[data-km]").forEach(button =>
       button.setAttribute("aria-pressed", String(Number(button.dataset.km) === options.radius)));
-    const matches = inBarcelona ? search(options) : [];
-    document.querySelector(".hero").hidden = !inBarcelona;
+    const matches = activeCity ? search(options, activeCity.places) : [];
     $("sort-note").hidden = !matches.length;
-    $("results-heading").textContent = inBarcelona ? "Places to explore" : "City search";
-    $("result-count").textContent = inBarcelona
+    $("results-heading").textContent = activeCity ? "Places to explore" : "City search";
+    $("result-count").textContent = activeCity
       ? `${matches.length} ${matches.length === 1 ? "place" : "places"} within ${options.radius} km`
       : "No matching destination";
     if (matches.length) {
       $("cards").innerHTML = matches.map(card).join("");
-    } else if (inBarcelona) {
+    } else if (activeCity) {
       $("cards").innerHTML = `<div class="empty"><h3>No places match these filters</h3>
         <p>Try a wider radius or a lower minimum rating.</p><button class="secondary" data-action="reset">Reset filters</button></div>`;
     } else {
-      $("cards").innerHTML = `<div class="empty"><h3>Barcelona is available in this demo</h3>
-        <p>Explore its restaurants, attractions and stays from Plaça de Catalunya.</p>
-        <button class="primary" data-action="barcelona">Explore Barcelona ${icon("arrow")}</button></div>`;
+      $("cards").innerHTML = `<div class="empty"><h3>Choose an available city guide</h3>
+        <div class="city-choices">${cities.map(city =>
+          `<button type="button" class="secondary" data-city="${city.id}">${city.name}</button>`).join("")}</div></div>`;
     }
-    $("chosen").hidden = !chosenId || !inBarcelona;
-    if (chosenId) $("chosen").textContent = `Your choice: ${byId(chosenId).name}`;
+    $("chosen").hidden = !chosenId;
+    $("chosen").textContent = chosenId ? `Your choice: ${byId(chosenId).name}` : "";
     updateSelection();
   }
 
@@ -89,9 +89,24 @@ function initTripRadar() {
     $("rating").value = 0;
     render();
   }
-  function showBarcelona() {
-    $("city").value = "Barcelona";
-    inBarcelona = true;
+  function showCity(city) {
+    if (activeCity !== city) {
+      selected.clear();
+      chosenId = null;
+      $("announce").textContent = "";
+    }
+    activeCity = city;
+    const hero = document.querySelector(".hero");
+    hero.hidden = !city;
+    $("nav-compare").disabled = !city;
+    document.title = city ? `TripRadar | Explore ${city.name}` : "TripRadar | City search";
+    if (city) {
+      $("city").value = city.name;
+      $("destination").textContent = city.name;
+      $("region").textContent = [city.region, city.country].filter(Boolean).join(", ");
+      $("origin").textContent = `Exploring from ${city.origin}`;
+      hero.style.setProperty("--city-image", `url("assets/${city.hero}.jpg")`);
+    }
     render();
   }
   function openModal(wide = false) {
@@ -107,7 +122,7 @@ function initTripRadar() {
       <div class="dialog-content"><p class="region">${place.category}</p>
         <h2 id="dialog-title" class="dialog-heading" tabindex="-1">${place.name}</h2>
         <p class="kind">${place.kind}</p><p class="intro">${place.description}</p>
-        <dl class="detail-data"><div><dt>From Plaça de Catalunya</dt><dd>${metres(place)}</dd></div>
+        <dl class="detail-data"><div><dt>From ${activeCity.origin}</dt><dd>${metres(place)}</dd></div>
         <div><dt>Guest rating</dt><dd>★ ${place.rating.toFixed(1)}</dd></div><div><dt>Reviews</dt><dd>${place.reviews}</dd></div></dl>
         <div class="detail-actions"><button class="secondary" data-action="${fromComparison ? "compare" : "close"}">${fromComparison ? "Back to comparison" : "Back to results"}</button>
         <button class="primary" data-choose="${id}">${icon("check")}Choose this place</button></div></div>`;
@@ -127,22 +142,14 @@ function initTripRadar() {
       (picks.length ? `<p>${picks[0].name} <button class="text-btn" data-remove="${picks[0].id}">Remove</button></p>` : "");
     $("dialog-body").innerHTML = `<div class="dialog-content"><p class="region">Your selection</p>
       <h2 id="dialog-title" class="dialog-heading" tabindex="-1">Compare places</h2>
-      <p class="intro">${picks.length >= 2 ? "Distances are measured from Plaça de Catalunya." : "Select Compare on two or three place cards to see them side by side."}</p>${rows}
+      <p class="intro">${picks.length >= 2 ? `Distances are measured from ${activeCity.origin}.` : "Select Compare on two or three place cards to see them side by side."}</p>${rows}
       <button class="secondary" data-action="close">Back to results</button></div>`;
     openModal(picks.length >= 2);
   }
 
   $("city-form").addEventListener("submit", event => {
     event.preventDefault();
-    const query = $("city").value.trim().toLowerCase().replace(/\s+/g, " ");
-    if (["barcelona", "barcelona, spain", "barcelona spain"].includes(query)) {
-      showBarcelona();
-    } else {
-      inBarcelona = false;
-      selected.clear();
-      chosenId = null;
-      render();
-    }
+    showCity(resolveCity($("city").value));
   });
   $("categories").addEventListener("change", render);
   $("radius").addEventListener("input", render);
@@ -191,9 +198,12 @@ function initTripRadar() {
     if (action === "compare") openComparison();
     if (action === "close") modal.close();
     if (action === "reset") { resetFilters(); $("reset").focus(); }
-    if (action === "barcelona") { showBarcelona(); $("city").focus(); }
+    if (button.dataset.city) {
+      showCity(cities.find(city => city.id === button.dataset.city));
+      $("city").focus();
+    }
   });
-  render();
+  showCity(cities[0]);
 }
 
 initTripRadar();
