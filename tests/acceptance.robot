@@ -104,6 +104,45 @@ Recover From An Unsupported City
     Set Filters    Stays    5    0
     Place Names Should Be    Casa del Hilo    Patio Luz
 
+Widen An Empty Restaurant Search To Ten Kilometres
+    Set Filters    Restaurants    5    0
+    Element Text Should Be    id=result-count    0 places within 5 km
+    Element Text Should Be    css=#cards .empty h3    No places match these filters
+    Capture Page Screenshot    empty-at-5-km.png
+    Click Button    Widen to 10 km
+    Element Text Should Be    id=radius-value    10 km
+    Radio Button Should Be Set To    category    Restaurants
+    List Selection Should Be    id=rating    Any rating
+    Place Names Should Be    Olive Table    Market Kitchen
+    Element Text Should Be    id=result-count    2 places within 10 km
+    Capture Page Screenshot    restaurants-after-widening.png
+
+Widen Keeps A Nondefault Rating
+    Set Filters    Restaurants    5    4.7
+    Click Button    Widen to 10 km
+    List Selection Should Be    id=rating    4.7+ stars
+    Place Names Should Be    Olive Table
+
+Offer Widening Only When It Can Reveal Results
+    Set Filters    Restaurants    5    4.9
+    Element Text Should Be    id=result-count    0 places within 5 km
+    Page Should Not Contain Button    Widen to 10 km
+    Set Filters    Restaurants    15    4.9
+    Element Text Should Be    id=result-count    0 places within 15 km
+    Page Should Not Contain Button    Widen to 10 km
+    Search City    Rome
+    Element Text Should Be    id=result-count    No matching destination
+    Page Should Not Contain Button    Widen to 10 km
+
+Reset From Empty Results Restores All Defaults
+    Set Filters    Restaurants    5    4.7
+    Click Button    css=#cards button[data-action="reset"]
+    Radio Button Should Be Set To    category    All places
+    Element Text Should Be    id=radius-value    10 km
+    List Selection Should Be    id=rating    Any rating
+    Element Text Should Be    id=result-count    7 places within 10 km
+    Place Names Should Be    Mosaic Terrace    Olive Table    Casa Lino    Gothic Passage    Market Kitchen    Patio Azul    Fountain Gardens
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
