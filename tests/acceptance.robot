@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation       Browser acceptance checks for the offline Barcelona prototype.
+Documentation       Browser acceptance checks for the offline city guides.
 Library             SeleniumLibrary
 Library             Collections
 Library             OperatingSystem
@@ -58,7 +58,62 @@ One Hundred Predefined Searches
     Log To Console    Exact ranked results: ${exact}/100
     Should Be True    $exact >= 99    Only ${exact}/100 exact matches
 
+Switch Cities After Choosing A Lisbon Restaurant
+    Search City    Lisboa, Portugal
+    Title Should Be    TripRadar | Explore Lisbon
+    Element Text Should Be    id=origin    Exploring from Rossio Square
+    Set Filters    Restaurants    5    4.5
+    Place Names Should Be    Tile Table    Quay Kitchen
+    Click Button    css=button[data-toggle="tile-table"]
+    Click Button    css=button[data-toggle="quay-kitchen"]
+    Click Button    id=open-compare
+    Element Should Contain    id=dialog-body    Distances are measured from Rossio Square.
+    Element Should Contain    css=table.comparison    5,000 m
+    Click Button    css=#modal button[data-detail="quay-kitchen"]
+    Element Should Contain    id=dialog-body    From Rossio Square
+    Click Button    css=#modal button[data-choose="quay-kitchen"]
+    Search City    Lisbon
+    Element Text Should Be    id=chosen    Your choice: Quay Kitchen
+    Element Text Should Be    id=nav-count    2
+    Search City    Madrid, Spain
+    Title Should Be    TripRadar | Explore Madrid
+    Element Text Should Be    id=origin    Exploring from Puerta del Sol
+    Radio Button Should Be Set To    category    Restaurants
+    Element Text Should Be    id=radius-value    5 km
+    List Selection Should Be    id=rating    4.5+ stars
+    Place Names Should Be    Saffron Counter    Plaza Oven
+    Element Should Not Be Visible    id=chosen
+    Element Should Not Be Visible    id=tray
+    Element Text Should Be    id=nav-count    0
+    Click Button    css=button[aria-label="Details for Plaza Oven"]
+    Element Should Contain    id=dialog-body    From Puerta del Sol
+    Element Should Contain    id=dialog-body    3,000 m
+
+Recover From An Unsupported City
+    Element Text Should Be    id=destination    Barcelona
+    Page Should Contain Element    css=#city-options option[value="Lisbon"]
+    Search City    Rome
+    Element Text Should Be    id=result-count    No matching destination
+    Element Should Not Be Visible    css=.hero
+    Page Should Not Contain Element    css=#cards .card
+    Page Should Contain Element    css=button[data-city="barcelona"]
+    Page Should Contain Element    css=button[data-city="lisbon"]
+    Click Button    css=button[data-city="madrid"]
+    Element Text Should Be    id=destination    Madrid
+    Set Filters    Stays    5    0
+    Place Names Should Be    Casa del Hilo    Patio Luz
+
 *** Keywords ***
+Search City
+    [Arguments]    ${query}
+    Input Text    id=city    ${query}
+    Click Button    css=#city-form button
+
+Place Names Should Be
+    [Arguments]    @{names}
+    ${actual}=    Visible Place Names
+    Lists Should Be Equal    ${actual}    ${names}
+
 Open TripRadar
     IF    not $APP_URL
         ${file}=    Normalize Path    ${CURDIR}/../index.html

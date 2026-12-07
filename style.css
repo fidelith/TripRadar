@@ -37,7 +37,7 @@ nav .current::after { content: ""; position: absolute; bottom: -1px; left: 0; ri
 .city-form .icon { color: var(--muted); width: 16px; }
 .city-form input { width: 155px; min-width: 0; border: 0; background: transparent; font-size: 14px; color: var(--ink); padding: 5px 0; }
 .city-form button { border: 0; border-radius: 50%; width: 29px; height: 29px; background: var(--light); }
-.hero { margin: 24px 0 30px; height: clamp(185px, 17vw, 238px); border-radius: 16px; overflow: hidden; color: #fff; background: linear-gradient(90deg, #102522e6 0%, #122b27b8 21%, #1c312337 50%, transparent 77%), url("assets/barcelona.jpg") center / cover no-repeat, #365644; display: flex; align-items: center; }
+.hero { margin: 24px 0 30px; height: clamp(185px, 17vw, 238px); border-radius: 16px; overflow: hidden; color: #fff; background: linear-gradient(90deg, #102522e6 0%, #122b27b8 21%, #1c312337 50%, transparent 77%), var(--city-image) center / cover no-repeat, #365644; display: flex; align-items: center; }
 .hero-content { padding: 0 clamp(22px, 3.4vw, 54px); }
 .region { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.6px; margin: 0 0 2px; }
 h1, h2, h3, p { margin: 0; }
@@ -101,6 +101,7 @@ select { width: 100%; padding: 8px 10px; border: 1px solid #cdd3ca; border-radiu
 .empty h3 { font-size: 20px; margin-bottom: 6px; }
 .empty p, .intro { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .empty button { margin-top: 14px; }
+.city-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .footer { margin-top: 44px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 12px; padding: 20px 0 25px; color: var(--muted); font-size: 12px; }
 .footer span:first-child { font-weight: 700; }
 .tray { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; background: #193e32; color: white; margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; }

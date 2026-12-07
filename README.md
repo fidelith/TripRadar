@@ -1,6 +1,6 @@
 # TripRadar
 
-An offline city guide for the Barcelona prototype in the two TripRadar project briefs.
+An offline city guide to fictional restaurants, attractions and stays in Barcelona, Lisbon and Madrid. Barcelona opens by default for the original checkpoint.
 
 ## Run locally
 
@@ -14,7 +14,19 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Open <http://127.0.0.1:8000>. Press Ctrl+C in the terminal to stop the server.
 
-## Try the assignment
+## Explore a city
+
+Type a city into the search field or select a suggestion, then submit the search. Names accept an optional country. Searching for an unsupported city offers all available guides.
+
+| Guide | Distance origin | Try at 5 km with Restaurants and Any rating |
+| --- | --- | --- |
+| Barcelona, Spain | Plaça de Catalunya | Increase to 10 km for the lunch task below |
+| Lisbon (also Lisboa), Portugal | Rossio Square | Tile Table and Quay Kitchen |
+| Madrid, Spain | Puerta del Sol | Saffron Counter and Plaza Oven |
+
+Each new guide has three restaurants, two attractions and two stays. All distances are straight-line distances from the guide's origin. Switching cities keeps your filters and clears the previous city's comparison and choice.
+
+## Try the Barcelona assignment
 
 1. Search for **Barcelona** in the top bar. The starting point is Plaça de Catalunya.
 2. Select **Restaurants**, choose **10 km** and leave **Minimum rating** on **Any rating**.
@@ -25,7 +37,7 @@ Increasing the restaurant radius to 20 km also shows **Cedar Cafe** at **10,001 
 
 ## Data and source files
 
-Barcelona is the only supported city in this version. Places, ratings, reviews, prices and positions are fictional, and the bundled images are AI-generated illustrations of the sample locations.
+Places, ratings, reviews, prices and positions are fictional. The bundled images are AI-generated illustrations. Some sample places share an illustration across guides.
 
 | File | Purpose |
 | --- | --- |
@@ -35,7 +47,9 @@ Barcelona is the only supported city in this version. Places, ratings, reviews, 
 | `assets/` | Offline destination and place imagery |
 | `tests/` | Fixed expected results, search checks and Robot Framework browser tests |
 
-The sample positions use east and north offsets in metres from the square. Their radial length is the straight-line distance. Filtering compares this unrounded distance to the selected radius, including equality. Distance formatting happens afterwards.
+To add a guide, append an entry to `cities` in `places.js` with a stable ID, display name, country, optional region, aliases, named origin, hero image stem and place list. Follow Lisbon's place fields and use unique place IDs within the guide. The hero and each place's image stem resolve to `assets/<stem>.jpg`. The city picker and recovery buttons use the same catalog.
+
+Set east and north offsets in metres from the city origin. Filtering compares their unrounded radial distance with the selected radius, including equality. Add independently calculated expected names and distances in the Node checks and exercise the new guide from the city field in the browser suite.
 
 ## Optional tests
 

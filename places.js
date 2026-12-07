@@ -1,5 +1,4 @@
-/* Fictional sample positions in a local equidistant plane centred on Plaça de Catalunya.
-   The radial length from (0, 0) is the straight-line distance in metres. */
+/* Fictional east/north offsets in metres, relative to each guide's named origin. */
 const TripRadar = (() => {
   const places = [
     {id: "olive", name: "Olive Table", category: "Restaurants", kind: "Mediterranean bistro",
@@ -30,6 +29,68 @@ const TripRadar = (() => {
       east: 0, north: 6000, rating: 4.5, reviews: 86, price: "€€", image: "patio",
       description: "Blue shutters open onto a plant-filled courtyard at this intimate guesthouse with a shared breakfast table."}
   ];
+  const cities = [
+    {id: "barcelona", name: "Barcelona", country: "Spain", region: "Catalonia",
+      aliases: [], origin: "Plaça de Catalunya", hero: "barcelona", places},
+    {id: "lisbon", name: "Lisbon", country: "Portugal", region: "",
+      aliases: ["Lisboa"], origin: "Rossio Square", hero: "lisbon",
+      places: [
+        {id: "tile-table", name: "Tile Table", category: "Restaurants", kind: "Portuguese lunch counter",
+          east: 720, north: 960, rating: 4.8, reviews: 182, price: "€€", image: "market",
+          description: "Grilled sardines and lemon potatoes come straight from the stove to a blue-tiled lunch counter."},
+        {id: "quay-kitchen", name: "Quay Kitchen", category: "Restaurants", kind: "Riverside bistro",
+          east: 3000, north: -4000, rating: 4.6, reviews: 97, price: "€€", image: "olive",
+          description: "Take a terrace seat for a bowl of seafood rice with coriander and a view of the water."},
+        {id: "almond-window", name: "Almond Window", category: "Restaurants", kind: "Neighbourhood bakery",
+          east: -5001, north: 0, rating: 4.9, reviews: 63, price: "€", image: "cedar",
+          description: "An almond tart and a short coffee are the house pairing at this small bakery."},
+        {id: "ridge-terrace", name: "Ridge Terrace", category: "Attractions", kind: "Hilltop lookout",
+          east: 900, north: 1200, rating: 4.8, reviews: 211, price: "Free", image: "lisbon",
+          description: "Terracotta rooftops lead the eye down to the Tagus from a long stone bench."},
+        {id: "citrus-court", name: "Citrus Court", category: "Attractions", kind: "Courtyard garden",
+          east: -1800, north: 0, rating: 4.5, reviews: 74, price: "Free", image: "garden",
+          description: "A gravel path winds past orange trees and a low fountain in a sheltered courtyard."},
+        {id: "azul-rooms", name: "Azul Rooms", category: "Stays", kind: "Townhouse guesthouse",
+          east: 0, north: 850, rating: 4.7, reviews: 105, price: "€€", image: "patio",
+          description: "Shuttered rooms open onto a courtyard where breakfast is served under a fig tree."},
+        {id: "loft-do-sol", name: "Loft do Sol", category: "Stays", kind: "Small design hotel",
+          east: 2400, north: 3200, rating: 4.6, reviews: 89, price: "€€€", image: "hotel",
+          description: "Light timber, linen curtains and deep window seats fill the upper floor of a hillside house."}
+      ]},
+    {id: "madrid", name: "Madrid", country: "Spain", region: "",
+      aliases: [], origin: "Puerta del Sol", hero: "madrid",
+      places: [
+        {id: "saffron-counter", name: "Saffron Counter", category: "Restaurants", kind: "Market tapas",
+          east: 510, north: 680, rating: 4.8, reviews: 246, price: "€€", image: "market",
+          description: "Watch the cooks plate tortilla wedges and saffron rice from a stool at the market counter."},
+        {id: "plaza-oven", name: "Plaza Oven", category: "Restaurants", kind: "Neighbourhood grill",
+          east: -1800, north: 2400, rating: 4.7, reviews: 112, price: "€€", image: "hilltop",
+          description: "Roasted peppers, crusty bread and clay dishes of beans arrive hot from the kitchen."},
+        {id: "verbena-cafe", name: "Verbena Café", category: "Restaurants", kind: "Neighbourhood café",
+          east: 0, north: 7800, rating: 4.5, reviews: 82, price: "€", image: "cedar",
+          description: "Order toast with tomato and take a window seat overlooking a quiet side street."},
+        {id: "cupola-lookout", name: "Cupola Lookout", category: "Attractions", kind: "Rooftop viewpoint",
+          east: 600, north: 800, rating: 4.9, reviews: 167, price: "€", image: "madrid",
+          description: "Follow the roofline from carved stone façades to the domes along Gran Vía."},
+        {id: "laurel-walk", name: "Laurel Walk", category: "Attractions", kind: "City garden",
+          east: 0, north: 2200, rating: 4.6, reviews: 92, price: "Free", image: "garden",
+          description: "Laurels shade a short walk between a drinking fountain and a row of stone benches."},
+        {id: "casa-del-hilo", name: "Casa del Hilo", category: "Stays", kind: "Townhouse hotel",
+          east: -900, north: 0, rating: 4.8, reviews: 133, price: "€€€", image: "hotel",
+          description: "A former tailor's townhouse has a reading room and tall windows above the street."},
+        {id: "patio-luz", name: "Patio Luz", category: "Stays", kind: "Courtyard guesthouse",
+          east: 3000, north: 4000, rating: 4.5, reviews: 78, price: "€€", image: "patio",
+          description: "Breakfast tables line a bright interior patio with climbing vines and painted shutters."}
+      ]}
+  ];
+
+  function resolveCity(input) {
+    const query = input.toLowerCase().replace(/[\s,]+/g, " ").trim();
+    return cities.find(city => [city.name, ...city.aliases].some(name =>
+      query === name.toLowerCase() || query === (name + " " + city.country).toLowerCase()
+    ));
+  }
+
   function distance(place) {
     return Math.hypot(place.east, place.north);
   }
@@ -44,6 +105,6 @@ const TripRadar = (() => {
     return metres < 1000 ? metres.toLocaleString("en-GB") + " m" :
       (metres / 1000).toLocaleString("en-GB", {maximumFractionDigits: 3}) + " km";
   }
-  return {places, distance, search, formatDistance};
+  return {cities, resolveCity, places, distance, search, formatDistance};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadar;
