@@ -15,6 +15,7 @@ ${APP_URL}         ${EMPTY}
 Barcelona Lunch Includes The Exact Boundary
     Input Text    id=city    Barcelona
     Click Button    css=#city-form button
+    Element Text Should Be    id=origin    Exploring from Plaça de Catalunya
     Set Filters    Restaurants    10    0
     ${actual}=    Visible Place Names
     Sort List    ${actual}
