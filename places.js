@@ -317,6 +317,38 @@ const TripRadar = (() => {
     return platform === "ios" ? "Open in Apple Maps" : platform === "android" ? "Open in Maps" : "Open in Google Maps";
   }
 
+  /* Shortlist: at most seven places per guide (the number of items a person keeps in mind), in saving order. */
+  const shortlistLimit = 7;
+  function addSaved(list, id, limit = shortlistLimit) {
+    if (list.includes(id)) return {list, added: false, full: false};
+    if (list.length >= limit) return {list, added: false, full: true};
+    return {list: [...list, id], added: true, full: false};
+  }
+  function removeSaved(list, id) {
+    return list.filter(item => item !== id);
+  }
+  /* Undo: a removed place returns to its old position if there is still room. */
+  function restoreSaved(list, id, index, limit = shortlistLimit) {
+    if (list.includes(id) || list.length >= limit) return list;
+    const restored = list.slice();
+    restored.splice(Math.min(index, restored.length), 0, id);
+    return restored;
+  }
+  /* Reads the stored shortlist and ignores anything that is damaged, unknown or too long. */
+  function parseSaved(text, guides) {
+    let data = null;
+    try { data = JSON.parse(text); } catch (error) { data = null; }
+    const usable = data !== null && typeof data === "object" && !Array.isArray(data);
+    return Object.fromEntries(guides.map(guide => {
+      const known = new Set(guide.places.map(place => place.id));
+      const ids = [];
+      for (const id of usable && Array.isArray(data[guide.id]) ? data[guide.id] : []) {
+        if (typeof id === "string" && known.has(id) && !ids.includes(id) && ids.length < shortlistLimit) ids.push(id);
+      }
+      return [guide.id, ids];
+    }));
+  }
+
   /* Estimated walking time: straight-line distance x 1.3 (detour) at 5 km/h = metres x 39 / 2500 minutes. */
   function walkingMinutes(place) {
     return Math.round(distance(place) * 39 / 2500);
@@ -334,6 +366,7 @@ const TripRadar = (() => {
   }
   return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk,
     parseHours, formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict,
-    placePosition, detectPlatform, mapsUrl, mapsLabel};
+    placePosition, detectPlatform, mapsUrl, mapsLabel,
+    shortlistLimit, addSaved, removeSaved, restoreSaved, parseSaved};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadar;

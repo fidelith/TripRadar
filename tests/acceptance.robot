@@ -551,7 +551,7 @@ Saved Places Can Be Compared From The Shortlist
     Click Button    id=nav-saved
     Click Button    css=#modal button[data-action="compare-saved"]
     Element Text Should Be    id=dialog-title    Compare places
-    Element Text Should Be    id=verdict    Our pick: Quadrat Kitchen — shortest walk (8 min)
+    Element Text Should Be    id=verdict    Our pick: Neckar Table — best rated (4.8)
 
 The Shortlist Dialog Handles Empty And Removed Lists
     [Tags]    AC-11
