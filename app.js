@@ -583,6 +583,7 @@ function initTripRadar() {
     }
   });
   showCity(cities[0]);
+  return {showCity};
 }
 
-initTripRadar();
+window.TripRadarExplore = initTripRadar();

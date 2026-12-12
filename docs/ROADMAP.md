@@ -9,6 +9,7 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 - **Time first.** Walking minutes instead of kilometres.
 - **See it at a glance.** Every card shows the walking time and, for a chosen time, whether the place is open when you arrive.
 - **Transparent decisions.** The comparison names its rule and its reasons and says that it is not a review.
+- **Swipe, match, plan.** Short videos, likes, friends and trips whose podium shows what most of the group likes (a simulation in the browser).
 - **Many cities.** 2,066 cities from a city database, four of them with curated places.
 - **Decide fast.** Compare two or three places, get a clear pick with reasons and keep a short list.
 - **No ads, no account, no tracking.** Everything runs in the browser and works offline.
@@ -37,6 +38,13 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 12 | AC-14 | City database with generated sample guides for 2,066 cities | done (#33) |
 | 13 | AC-15 | Search bar with its own suggestion list | done (#35) |
 | 14 | AC-16 | Selection lists in the design of the app | done (#37) |
+| 15 | AC-17 | Account, app frame and profile | done (#41) |
+| 16 | AC-18 | Reel setup: a city first, range and category | done (#42) |
+| 17 | AC-19 | Reel feed with likes and reviews | done (#43) |
+| 18 | AC-20 | Friends by request | done (#44) |
+| 19 | AC-21 | Trips with friends and cities | done (#45) |
+| 20 | AC-22 | Group ranking, podium and veto | done (#46) |
+| 21 | AC-23 | Glass design, desktop first, accessibility | done (#47) |
 
 The criteria are written when each step starts, as Given / When / Then with a check. Each step follows the same loop: issue, branch, tests first, implementation, local run, CI, pull request into `next`, review comment, decision.
 
@@ -50,4 +58,9 @@ These ideas were named or are obvious next steps. None of them exists yet.
 - Photos for generated guides and for Mannheim.
 - User tests of the features after AC-02. A test sheet for the filter bar exists and has not been run.
 - Tests in Safari and Firefox and tests with a screen reader.
+- Real accounts, passwords and a server. Accounts, friends, likes and trips live in one browser and the people are fictional.
+- Checks of a visit by location or receipt. They are simulated.
+- Real videos from the places and reels for the generated cities.
+- Trips that two real people share on their own devices.
+- A day-trip planner and recommendations from the likes of a person.
 - Publishing the app on a web space.

@@ -85,6 +85,17 @@ The search bar is a combobox with a list of its own. The list of the browser was
 
 The sort list and the lists "Leave at" and "Minimum rating" no longer use the system look. They share the height, corner radius, border and font size of the other controls (AC-13), show a chevron drawn by the app, a hover colour and a focus ring. The sort list sits in a field with the visible label "Sort by", because filtering and sorting are different things (article of Eleken). The list of options that opens is still drawn by the browser, because an own list would lose the native keyboard and screen reader behaviour. The checks measure the computed styles.
 
+## Reels, friends and trips (AC-17 to AC-23)
+
+| Quality | How the social layer applies it | Check |
+| --- | --- | --- |
+| Familiarity | The feed follows the pattern of short-video apps: one video per screen, a heart, a comment button, double click to like, arrow keys. | AC-19 tests |
+| Clarity | One city has to be chosen before the feed starts, and the number of matches is shown first. The podium names the rank and "N of M like this". | AC-18 and AC-22 tests |
+| Efficiency | Likes count for every trip with that city. Nobody sorts likes into groups. | AC-22 tests |
+| Responsiveness | Every control gives feedback: pressed state, toast, status announcements. | AC-19 and AC-20 tests |
+| Accessibility | Headings in order, one main landmark per view, labelled controls, focus visible, reduced motion respected. The video can be paused. | axe-core audit of all views |
+| Honesty | A review needs a visit. A veto is visible and can be undone. | AC-19 and AC-22 tests |
+
 ## Known limits
 
 - No user test of the new layout and the shortlist has been run.
@@ -96,3 +107,5 @@ The sort list and the lists "Leave at" and "Minimum rating" no longer use the sy
 - The suggestion list of the search bar was tested with axe-core and with keyboard tests, not with a screen reader.
 - The options that open from a selection list are drawn by the browser.
 - The generated places of the other cities are invented from word lists and carry no information about the real city.
+- The social layer is a simulation. Nobody tested it with real users or with a screen reader.
+- The reels are silent and made from still illustrations.

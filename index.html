@@ -7,10 +7,14 @@
   <title>TripRadar | City guides</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="social.css">
+  <script>try{if(localStorage.getItem("tripradar.session.v1"))document.documentElement.dataset.auth="in";}catch(e){}</script>
   <script defer src="places.js"></script>
   <script defer src="cities-data.js"></script>
   <script defer src="guides.js"></script>
+  <script defer src="social.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="shell.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#results-heading">Skip to results</a>
@@ -29,12 +33,50 @@
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-reel" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M3.5 9h17M9 3.5l3 5.5M15 3.5l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5Z"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5Z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.5-6 4.5Z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.4-3.6 3.1-5.6 6.5-5.6s6.1 2 6.5 5.6M16 4.8a3.2 3.2 0 0 1 0 6.4M18.5 14.6c1.8.7 2.9 2.4 3.1 5.4"/></symbol>
+    <symbol id="i-suitcase" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12.5" rx="3"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3 13h18"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-verified" viewBox="0 0 24 24"><path d="m12 2.8 2.4 1.6 2.9-.1 1.2 2.6 2.4 1.6-.9 2.8.9 2.8-2.4 1.6-1.2 2.6-2.9-.1L12 21.2l-2.4-1.6-2.9.1-1.2-2.6-2.4-1.6.9-2.8-.9-2.8 2.4-1.6 1.2-2.6 2.9.1Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-veto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.5-4 3.5-6 7.5-6s7 2 7.5 6"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
+  <main id="auth" class="auth" aria-labelledby="auth-title">
+    <div class="auth-art" aria-hidden="true"><div class="auth-art-card glass"><p>Where do you want to go next?</p><small>Swipe through places, match with friends, plan the trip.</small></div></div>
+    <div class="auth-panel">
+      <a class="brand" href="./index.html" aria-label="TripRadar"><span class="mark" aria-hidden="true"></span>TripRadar</a>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="auth-sub" id="auth-sub">Log in to see your reels, friends and trips.</p>
+      <form id="auth-form" class="auth-form" novalidate>
+        <label id="auth-name-row" class="field" hidden><span>Name</span><input id="auth-name" name="name" type="text" autocomplete="name" maxlength="40"></label>
+        <label class="field"><span>Email</span><input id="auth-email" name="email" type="email" autocomplete="username" value="tom@tripradar.app"></label>
+        <label class="field"><span>Password</span><input id="auth-password" name="password" type="password" autocomplete="current-password"></label>
+        <p id="auth-error" class="form-error" role="alert" hidden></p>
+        <button id="auth-submit" class="primary wide" type="submit">Log in</button>
+      </form>
+      <p class="auth-switch"><span id="auth-switch-text">New to TripRadar?</span> <button id="auth-switch" class="text-btn" type="button">Create an account</button></p>
+    </div>
+  </main>
   <header class="masthead">
     <div class="wrap mast-inner">
       <a class="brand" href="./index.html" aria-label="TripRadar home"><span class="mark" aria-hidden="true"></span>TripRadar</a>
-      <nav aria-label="Main navigation"><a class="current" href="#explore">Explore</a><button id="nav-compare" type="button">Compare <span id="nav-count">0</span></button><button id="nav-saved" type="button">Saved <span id="saved-count">0</span></button></nav>
+      <nav aria-label="Main navigation" id="main-nav">
+        <button type="button" class="nav-tab current" data-view="explore" aria-current="page">Explore</button>
+        <button type="button" class="nav-tab" data-view="reels">Reels</button>
+        <button type="button" class="nav-tab" data-view="trips">Trips</button>
+        <button type="button" class="nav-tab" data-view="friends">Friends <span id="nav-requests" class="count-badge" hidden>0</span></button>
+      </nav>
+      <div class="explore-tools" id="explore-tools">
+        <button id="nav-compare" type="button">Compare <span id="nav-count">0</span></button><button id="nav-saved" type="button">Saved <span id="saved-count">0</span></button>
+      </div>
       <form id="city-form" class="city-form" role="search">
         <svg class="icon"><use href="#i-search"/></svg>
         <label class="sr" for="city">Search a city</label>
@@ -42,9 +84,16 @@
         <button type="submit" aria-label="Search city"><svg class="icon"><use href="#i-arrow"/></svg></button>
         <ul id="city-list" class="suggest" role="listbox" aria-label="Suggested cities" hidden></ul>
       </form>
+      <div class="account">
+        <button id="account-btn" class="avatar" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"></button>
+        <div id="account-menu" class="account-menu glass" role="menu" hidden>
+          <button type="button" role="menuitem" data-view="profile"><svg class="icon"><use href="#i-person"/></svg>Profile</button>
+          <button type="button" role="menuitem" id="logout"><svg class="icon"><use href="#i-logout"/></svg>Log out</button>
+        </div>
+      </div>
     </div>
   </header>
-  <main class="wrap">
+  <main id="view-explore" class="wrap view">
     <section class="hero" aria-labelledby="destination" hidden>
       <div class="hero-content"><p id="region" class="region"></p><h1 id="destination">Barcelona</h1>
         <p class="origin"><svg class="icon"><use href="#i-pin"/></svg><span id="origin"></span></p>
@@ -91,8 +140,14 @@
       </section>
     </section>
   </main>
+  <main id="view-reels" class="wrap view" hidden></main>
+  <main id="view-trips" class="wrap view" hidden></main>
+  <main id="view-friends" class="wrap view" hidden></main>
+  <main id="view-profile" class="wrap view" hidden></main>
   <footer class="wrap footer"><span>TripRadar</span><span>Offline guides · Fictional places and ratings · City data: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0)</span></footer>
   <dialog id="modal" aria-labelledby="dialog-title"><button type="button" id="dismiss" aria-label="Close dialog"><svg class="icon"><use href="#i-close"/></svg></button><div id="dialog-body"></div></dialog>
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"><button type="button" id="sheet-close" class="sheet-close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button><div id="sheet-body"></div></dialog>
+  <div id="shell-toast" class="shell-toast" role="status" aria-live="polite" hidden></div>
   <div id="announce" class="sr" role="status"></div>
   <div id="toast" class="toast" popover="manual" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-undo" class="text-btn" hidden>Undo</button></div>
   <noscript>Enable JavaScript in your browser to search and compare places.</noscript>
