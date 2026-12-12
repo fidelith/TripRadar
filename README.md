@@ -69,6 +69,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-09: the comparison marks the best value in each row and names a pick with reasons ([issue #23](https://github.com/fidelith/TripRadar/issues/23), branch `next`) | Node.js tests in `tests/verdict.test.cjs` for the marks, the points, the tie-breaks, the opening-status rule and the texts. Robot tests tagged `AC-09` for the marks, the pick with its note, equal values, the time to leave and a single place. | CI run on the pull request into `next` |
 | AC-10: the details and the comparison open a place in the maps app that fits the device (Apple Maps on iPhone and iPad, the chosen app on Android, Google Maps in the browser otherwise) ([issue #25](https://github.com/fidelith/TripRadar/issues/25), branch `next`) | Node.js tests in `tests/maps-link.test.cjs` for the positions (calculated separately), the three link formats, the platform detection and the distance of every place. Robot tests tagged `AC-10` for the details, the comparison and the note. | CI run on the pull request into `next` |
 | AC-11: the traveller keeps a shortlist of up to seven places per guide with a heart button, an Undo after removing, a shortlist dialog and a comparison of the saved places, kept in the browser ([issue #27](https://github.com/fidelith/TripRadar/issues/27), branch `next`) | Node.js tests in `tests/shortlist.test.cjs` for adding, the limit of seven, removing, restoring and damaged storage. Robot tests tagged `AC-11` for saving, undo, the dialog, persistence per guide, the limit, comparing, the empty state and saving from the details. | CI run on the pull request into `next` |
+| AC-12: only the essential filters are shown first (Category, Time on foot, Leave at), the rest sits behind "More filters" with a count of active filters, the time controls appear only when they apply and active filters are chips that remove themselves ([issue #29](https://github.com/fidelith/TripRadar/issues/29), branch `next`, see [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md)) | Node.js tests in `tests/filters.test.cjs` for the chip labels, their order and the count. Robot tests tagged `AC-12` for the first view, the expansion, the number of choices per group, the conditional controls and the chips. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -92,6 +93,10 @@ The details and the comparison link to the maps app of the device. The app reads
 
 A heart button on every card and in the details saves a place. The shortlist keeps at most seven places per guide, in the order they were saved, in the local storage of the browser (no account, no sync, it also works over plain HTTP). Removing a place shows a message with Undo for eight seconds. The shortlist dialog lists the saved places with the walking time and the status on arrival and can compare them (the first three). Damaged storage is ignored.
 
+## Interface design
+
+The filters follow progressive disclosure: Category, Time on foot and Leave at are always shown, Distance, Minimum rating and Price sit behind "More filters", which shows how many of them are active. Every filter that is not at its default appears as a chip above the results and one click removes it. No visible group offers more than seven choices. The reasons, the sources and the open points are in [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md).
+
 ## Optional tests
 
 With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-free search checks from the app folder:
@@ -103,6 +108,7 @@ node tests/sort.test.cjs
 node tests/verdict.test.cjs
 node tests/maps-link.test.cjs
 node tests/shortlist.test.cjs
+node tests/filters.test.cjs
 ```
 
 For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.

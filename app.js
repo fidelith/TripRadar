@@ -4,7 +4,7 @@ function initTripRadar() {
   const {cities, resolveCity, search, formatDistance, distance, walkingMinutes, formatWalk,
     formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict,
     placePosition, detectPlatform, mapsUrl, mapsLabel,
-    shortlistLimit, addSaved, removeSaved, restoreSaved, parseSaved} = TripRadar;
+    shortlistLimit, addSaved, removeSaved, restoreSaved, parseSaved, describeFilters, hiddenFilterCount} = TripRadar;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
   const widerRadiusKm = 10;
   const selected = new Set();
@@ -16,6 +16,7 @@ function initTripRadar() {
   let sortKey = "rating";
   let leaveMode = "any";
   let openOnly = true;
+  let moreOpen = false;
   let chosenId = null;
   let returnTo = null;
   const storageKey = "tripradar.saved.v1";
@@ -57,8 +58,8 @@ function initTripRadar() {
      ${icon(symbol)}<span>${name}</span></label>`).join("");
   $("presets").innerHTML = [5, 10, 15, 20].map(km =>
     `<button type="button" data-km="${km}">${km} km</button>`).join("");
-  $("leave-presets").innerHTML = [["any", "Any time"], ["now", "Now"], ["480", "08:00"], ["720", "12:00"], ["840", "14:00"], ["900", "15:00"], ["1140", "19:00"], ["1320", "22:00"]].map(([mode, label]) =>
-    `<button type="button" data-leave="${mode}">${label}</button>`).join("");
+  $("leave-select").innerHTML = [["any", "Any time"], ["now", "Now"], ["480", "08:00"], ["720", "12:00"], ["900", "15:00"], ["1140", "19:00"], ["custom", "Other time…"]].map(([value, label]) =>
+    `<option value="${value}">${label}</option>`).join("");
   $("price-presets").innerHTML = [["any", "Any price"], ["0", "Free"], ["1", "Up to €"], ["2", "Up to €€"]].map(([level, label]) =>
     `<button type="button" data-price="${level}">${label}</button>`).join("");
   $("time-presets").innerHTML = [0, 10, 15, 20, 30, 45].map(min =>
@@ -111,14 +112,23 @@ function initTripRadar() {
       button.setAttribute("aria-pressed", String(Number(button.dataset.km) === options.radius)));
     document.querySelectorAll("[data-min]").forEach(button =>
       button.setAttribute("aria-pressed", String(Number(button.dataset.min) === budget)));
-    document.querySelectorAll("[data-leave]").forEach(button =>
-      button.setAttribute("aria-pressed", String(button.dataset.leave === leaveMode)));
     document.querySelectorAll("[data-price]").forEach(button =>
       button.setAttribute("aria-pressed", String(button.dataset.price === (maxPrice === null ? "any" : String(maxPrice)))));
     $("sort").value = sortKey;
+    $("leave-select").value = leaveMode;
+    $("leave-custom").hidden = leaveMode !== "custom";
+    $("open-only-row").hidden = leave === null;
     $("open-only").checked = openOnly;
-    $("open-only").disabled = leave === null;
     $("leave-time").value = leave === null ? "" : formatClock(leave);
+    const chips = describeFilters(options);
+    $("active-filters").hidden = !chips.length;
+    $("active-filters").innerHTML = chips.map(chip =>
+      `<li><button type="button" class="chip" data-clear="${chip.key}" aria-label="Remove filter: ${chip.label}">${chip.label}${icon("close")}</button></li>`).join("");
+    const hiddenActive = hiddenFilterCount(options);
+    $("more-filters-count").hidden = !hiddenActive;
+    $("more-filters-count").textContent = hiddenActive;
+    $("more-filters-body").hidden = !moreOpen;
+    $("more-filters-toggle").setAttribute("aria-expanded", String(moreOpen));
     const matches = activeCity ? search(options, activeCity.places) : [];
     $("sort-field").hidden = !matches.length;
     $("results-heading").textContent = activeCity ? "Places to explore" : "City search";
@@ -163,6 +173,18 @@ function initTripRadar() {
     updateSaved();
   }
 
+  /* Focus only controls that are on screen: the filters behind "More filters" may be hidden. */
+  const focusIfShown = element => { if (element && element.offsetParent !== null) element.focus(); };
+  function clearFilter(key) {
+    if (key === "category") document.querySelector('input[value="All places"]').checked = true;
+    if (key === "radius") $("radius").value = 10;
+    if (key === "rating") $("rating").value = 0;
+    if (key === "minutes") budget = 0;
+    if (key === "leave") { leave = null; leaveMode = "any"; }
+    if (key === "price") maxPrice = null;
+    render();
+    $("results-heading").focus();
+  }
   function setLeave(mode) {
     leaveMode = mode;
     if (mode === "any") leave = null;
@@ -373,9 +395,16 @@ function initTripRadar() {
     const button = event.target.closest("[data-min]");
     if (button) setBudget(button.dataset.min);
   });
-  $("leave-presets").addEventListener("click", event => {
-    const button = event.target.closest("[data-leave]");
-    if (button) setLeave(button.dataset.leave);
+  $("leave-select").addEventListener("change", event => {
+    if (event.target.value === "custom") {
+      leaveMode = "custom";
+      render();
+      $("leave-time").focus();
+    } else setLeave(event.target.value);
+  });
+  $("more-filters-toggle").addEventListener("click", () => {
+    moreOpen = !moreOpen;
+    render();
   });
   $("leave-time").addEventListener("change", event => {
     if (!event.target.value) return setLeave("any");
@@ -414,7 +443,8 @@ function initTripRadar() {
   document.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    const {detail, toggle, action, remove, choose, save, unsave: unsaveId} = button.dataset;
+    const {detail, toggle, action, remove, choose, save, unsave: unsaveId, clear} = button.dataset;
+    if (clear) clearFilter(clear);
     if (detail) openDetail(detail, ["compare", "saved"].includes(modal.dataset.view) ? modal.dataset.view : null);
     if (save) toggleSave(save);
     if (unsaveId) unsave(unsaveId);
@@ -447,17 +477,17 @@ function initTripRadar() {
     if (action === "close") modal.close();
     if (action === "widen") {
       setRadius(widerRadiusKm);
-      $("radius").focus();
+      focusIfShown($("radius"));
     }
     if (action === "drop-price") {
       maxPrice = null;
       render();
-      $("price-presets").querySelector('[data-price="any"]').focus();
+      focusIfShown($("price-presets").querySelector('[data-price="any"]'));
     }
     if (action === "show-closed") {
       openOnly = false;
       render();
-      $("open-only").focus();
+      focusIfShown($("open-only"));
     }
     if (action === "drop-time") {
       setBudget(0);

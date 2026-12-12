@@ -349,6 +349,22 @@ const TripRadar = (() => {
     }));
   }
 
+  /* Chips for the active filters: one per filter that is not at its default, in a fixed order. */
+  function describeFilters({category = "All places", radius = 10, rating = 0, minutes, leave, maxPrice} = {}) {
+    const chips = [];
+    if (category !== "All places") chips.push({key: "category", label: category});
+    if (radius !== 10) chips.push({key: "radius", label: `Within ${radius} km`});
+    if (rating > 0) chips.push({key: "rating", label: `${rating.toFixed(1)}+ stars`});
+    if (minutes) chips.push({key: "minutes", label: `Up to ${minutes} min`});
+    if (leave != null) chips.push({key: "leave", label: `Leaving ${formatClock(leave)}`});
+    if (maxPrice != null && maxPrice < 3) chips.push({key: "price", label: ["Free only", "Up to €", "Up to €€"][maxPrice]});
+    return chips;
+  }
+  /* The filters behind "More filters": distance, minimum rating and price. */
+  function hiddenFilterCount({radius = 10, rating = 0, maxPrice} = {}) {
+    return Number(radius !== 10) + Number(rating > 0) + Number(maxPrice != null && maxPrice < 3);
+  }
+
   /* Estimated walking time: straight-line distance x 1.3 (detour) at 5 km/h = metres x 39 / 2500 minutes. */
   function walkingMinutes(place) {
     return Math.round(distance(place) * 39 / 2500);
@@ -367,6 +383,7 @@ const TripRadar = (() => {
   return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk,
     parseHours, formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict,
     placePosition, detectPlatform, mapsUrl, mapsLabel,
-    shortlistLimit, addSaved, removeSaved, restoreSaved, parseSaved};
+    shortlistLimit, addSaved, removeSaved, restoreSaved, parseSaved,
+    describeFilters, hiddenFilterCount};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadar;
