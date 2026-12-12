@@ -20,15 +20,16 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 
 ## Steps
 
-| Step | Criterion | Summary |
-| --- | --- | --- |
-| 1 | AC-03 | Estimated walking time on cards, details and comparison |
-| 2 | AC-04 | Time budget: filter by minutes on foot, with a new Mannheim guide at walking scale |
-| 3 | AC-05 | Radar view: every place on a map of rings that show minutes |
-| 4 | AC-06 | Opening hours and "open at" time of day |
-| 5 | AC-07 | Sorting and price filter |
-| 6 | AC-08 | Comparison verdict: best value per row and a pick with reasons |
-| 7 | AC-09 | Short list that stays in the browser |
-| 8 | AC-10 | Accessibility checks in CI |
+| Step | Criterion | Summary | Status |
+| --- | --- | --- | --- |
+| 1 | AC-03 | Estimated walking time on cards, details and comparison | done (#7) |
+| 2 | AC-04 | Time budget: filter by minutes on foot, with a new Mannheim guide at walking scale | done (#9) |
+| 3 | AC-05 | Radar view: every place on rings that show minutes | done (#11) |
+| 4 | AC-06 | Map background for the radar from OpenStreetMap data (Mannheim) | in progress |
+| 5 | AC-07 | Opening hours and "open at" time of day | planned |
+| 6 | AC-08 | Sorting and price filter | planned |
+| 7 | AC-09 | Comparison verdict: best value per row and a pick with reasons | planned |
+| 8 | AC-10 | Short list that stays in the browser | planned |
+| 9 | AC-11 | Accessibility checks in CI | planned |
 
 The criteria are written when each step starts, as Given / When / Then with a check. Each step follows the same loop: issue, branch, tests first, implementation, local run, CI, pull request into `next`, review comment, decision.
