@@ -3,6 +3,7 @@ Documentation       Browser acceptance checks for the offline city guides.
 Library             SeleniumLibrary
 Library             Collections
 Library             OperatingSystem
+Library             String
 Suite Setup         Open TripRadar
 Suite Teardown      Close All Browsers
 Test Setup          Fresh Page
@@ -845,7 +846,8 @@ A City From The Database Opens A Generated Guide
     Search City    Paris
     Element Text Should Be    id=destination    Paris
     Element Text Should Be    id=origin    Exploring from City centre
-    Element Should Contain    id=region    France
+    ${region}=    Execute Javascript    return document.getElementById('region').textContent
+    Should Be Equal    ${region}    France
     Element Text Should Be    id=sample-note    Generated sample places
     ${image}=    Execute Javascript    return document.querySelector('.hero').style.getPropertyValue('--city-image')
     Should Contain    ${image}    linear-gradient
@@ -854,7 +856,7 @@ A City From The Database Opens A Generated Guide
     Set Filters    Restaurants    10    0
     ${cards}=    Get Element Count    css=#cards .card
     Should Be Equal As Integers    ${cards}    5
-    Element Text Should Contain    css=footer    GeoNames
+    Element Should Contain    css=footer    GeoNames
 
 A Hand Made Guide Keeps Its Photo And Needs No Note
     [Tags]    AC-14

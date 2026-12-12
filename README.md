@@ -71,6 +71,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-11: the traveller keeps a shortlist of up to seven places per guide with a heart button, an Undo after removing, a shortlist dialog and a comparison of the saved places, kept in the browser ([issue #27](https://github.com/fidelith/TripRadar/issues/27), branch `next`) | Node.js tests in `tests/shortlist.test.cjs` for adding, the limit of seven, removing, restoring and damaged storage. Robot tests tagged `AC-11` for saving, undo, the dialog, persistence per guide, the limit, comparing, the empty state and saving from the details. | CI run on the pull request into `next` |
 | AC-12: only the essential filters are shown first (Category, Time on foot, Leave at), the rest sits behind "More filters" with a count of active filters, the time controls appear only when they apply and active filters are chips that remove themselves ([issue #29](https://github.com/fidelith/TripRadar/issues/29), branch `next`, see [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md)) | Node.js tests in `tests/filters.test.cjs` for the chip labels, their order and the count. Robot tests tagged `AC-12` for the first view, the expansion, the number of choices per group, the conditional controls and the chips. | CI run on the pull request into `next` |
 | AC-13: a consistent filter bar (same height, corner radius, grids and selected look, "More filters" and "Fewer filters", "Clear all", a stable results area) and an accessibility audit (axe-core, skip link, landmarks, target sizes, focus, announcements) ([issue #31](https://github.com/fidelith/TripRadar/issues/31), branch `next`, see [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md)) | Robot tests tagged `AC-13` (measurements and axe-core audits tagged `audit`). | CI run on the pull request into `next` |
+| AC-14: a city database with 2,066 cities from GeoNames and a generated guide of 12 fictional places for every city that has no hand-made guide, found by name, country, plain spelling and other names ([issue #33](https://github.com/fidelith/TripRadar/issues/33), branch `next`) | Node.js tests in `tests/cities-build.test.cjs` (selection, aliases, identifiers) and `tests/guides.test.cjs` (the data, the lookup, the generator for every city). Robot tests tagged `AC-14` for a generated guide, the other spellings, the same places on every visit and the other functions. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -102,6 +103,16 @@ The filters follow progressive disclosure: Category, Time on foot and Leave at a
 
 The Robot suite runs axe-core (WCAG 2.0 to 2.2 A and AA and best practices) over the start views, the open filters with chips, the empty result, the details, the comparison, the shortlist and a narrow screen, and measures target sizes, the skip link and the landmarks. The package `axe-selenium-python` (version 3.0.0) provides axe-core 4.10.2, so install it together with the Robot packages. Details and limits are in [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md). A usability test sheet for the filter bar is in [`docs/USABILITY-TEST-FILTERS.md`](docs/USABILITY-TEST-FILTERS.md) and has not been run.
 
+## City database
+
+`cities-data.js` is a city database in a file: 2,066 cities in 146 countries (every city with at least 500,000 inhabitants, every European and every German city with at least 100,000 and Venice), 131 KB. The data come from [GeoNames](https://www.geonames.org) (files `cities15000` and `countryInfo`, licence **CC BY 4.0**, attribution in the footer of the app). `tools/build-cities.cjs` builds the file, so it can be rebuilt:
+
+```sh
+node tools/build-cities.cjs --cities cities15000.txt --countries countryInfo.txt --out cities-data.js
+```
+
+The four hand-made guides keep their places and photos. Every other city gets a **generated guide** of 12 fictional places (5 restaurants, 4 attractions, 3 stays) around "City centre", made by `guides.js` from word lists and a pseudo-random sequence that is seeded with the identifier of the city: a city always gets the same places. The places say nothing about the real city, the header has no photo and the app says "Generated sample places". A database server was not used on purpose: the app stays a set of static files that works offline and over plain HTTP.
+
 ## Optional tests
 
 With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-free search checks from the app folder:
@@ -114,6 +125,8 @@ node tests/verdict.test.cjs
 node tests/maps-link.test.cjs
 node tests/shortlist.test.cjs
 node tests/filters.test.cjs
+node tests/cities-build.test.cjs
+node tests/guides.test.cjs
 ```
 
 For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.

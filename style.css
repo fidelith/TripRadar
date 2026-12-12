@@ -161,6 +161,9 @@ a.secondary { text-decoration: none; }
 #reset:disabled { color: var(--muted); opacity: .6; cursor: default; text-decoration: none; }
 .skip-link { position: absolute; left: 12px; top: -80px; z-index: 100; padding: 10px 16px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 650; text-decoration: none; }
 .skip-link:focus { top: 12px; }
+.sample-note { display: inline-block; margin: 10px 0 0; padding: 3px 11px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 12px; font-weight: 600; }
+.sample-note[hidden] { display: none; }
+.footer a { color: inherit; }
 .walk-note { margin: -6px 0 17px; color: var(--muted); font-size: 12px; }
 .card-foot { border-top: 1px solid #e6e7df; margin: 0 14px; padding: 4px 0; }
 .card-foot button { min-height: 36px; font-size: 12px; font-weight: 650; color: var(--green); background: none; border: 0; padding: 0 2px; display: inline-flex; align-items: center; gap: 4px; }

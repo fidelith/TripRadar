@@ -8,6 +8,8 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="places.js"></script>
+  <script defer src="cities-data.js"></script>
+  <script defer src="guides.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -46,6 +48,7 @@
     <section class="hero" aria-labelledby="destination" hidden>
       <div class="hero-content"><p id="region" class="region"></p><h1 id="destination">Barcelona</h1>
         <p class="origin"><svg class="icon"><use href="#i-pin"/></svg><span id="origin"></span></p>
+        <p id="sample-note" class="sample-note" hidden>Generated sample places</p>
       </div>
     </section>
     <section id="explore" class="workspace" aria-label="Explore places">
@@ -88,7 +91,7 @@
       </section>
     </section>
   </main>
-  <footer class="wrap footer"><span>TripRadar</span><span>Offline guides · Fictional places and ratings</span></footer>
+  <footer class="wrap footer"><span>TripRadar</span><span>Offline guides · Fictional places and ratings · City data: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0)</span></footer>
   <dialog id="modal" aria-labelledby="dialog-title"><button type="button" id="dismiss" aria-label="Close dialog"><svg class="icon"><use href="#i-close"/></svg></button><div id="dialog-body"></div></dialog>
   <div id="announce" class="sr" role="status"></div>
   <div id="toast" class="toast" popover="manual" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-undo" class="text-btn" hidden>Undo</button></div>
