@@ -402,6 +402,95 @@ Guides Without A Map Keep The Plain Radar
     Element Should Not Be Visible    id=radar-attribution
     Page Should Contain Element    css=#radar-svg .radar-point
 
+Leave Time Lists Only Places Open On Arrival
+    [Tags]    AC-07
+    Search City    Mannheim
+    Set Walking Budget    15
+    Set Leave Time    900
+    Place Names Should Be    Neckar Table    Fountain Walk
+    Element Text Should Be    id=result-count    2 places within 10 km and 15 min on foot · leaving 15:00 · open on arrival
+    Element Text Should Be    css=article[data-place="neckar-table"] .hours-text    Arrive 15:15 · open until 22:00
+    Element Text Should Be    css=article[data-place="fountain-walk"] .hours-text    Arrive 15:03 · open all day
+
+Unchecking Open On Arrival Shows Every Place With Its Status
+    [Tags]    AC-07
+    Search City    Mannheim
+    Set Walking Budget    15
+    Set Leave Time    900
+    Click Element    id=open-only
+    Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter    Fountain Walk
+    Element Text Should Be    id=result-count    4 places within 10 km and 15 min on foot · leaving 15:00
+    Element Text Should Be    css=article[data-place="quadrat-kitchen"] .hours-text    Arrive 15:08 · opens 17:30
+    Element Text Should Be    css=article[data-place="planken-counter"] .hours-text    Arrive 15:12 · opens tomorrow 10:30
+    Element Attribute Value Should Be    css=article[data-place="quadrat-kitchen"]    data-hours    later
+    Element Attribute Value Should Be    css=article[data-place="planken-counter"]    data-hours    closed
+
+A Place That Closes Soon Is Marked
+    [Tags]    AC-07
+    Search City    Mannheim
+    Set Walking Budget    15
+    Set Leave Time    840
+    Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter    Fountain Walk
+    Element Text Should Be    css=article[data-place="quadrat-kitchen"] .hours-text    Arrive 14:08 · closes 14:30
+    Element Attribute Value Should Be    css=article[data-place="quadrat-kitchen"]    data-hours    closing
+    Element Text Should Be    css=article[data-place="planken-counter"] .hours-text    Arrive 14:12 · open until 15:00
+
+Reset Clears The Time And Without A Time Nothing New Is Shown
+    [Tags]    AC-07
+    Search City    Mannheim
+    Page Should Not Contain Element    css=.hours-text
+    Element Attribute Value Should Be    css=button[data-leave="any"]    aria-pressed    true
+    Element Should Be Disabled    id=open-only
+    Set Leave Time    720
+    Element Should Be Enabled    id=open-only
+    Click Button    id=reset
+    Element Attribute Value Should Be    css=button[data-leave="any"]    aria-pressed    true
+    Element Should Be Disabled    id=open-only
+    Page Should Not Contain Element    css=.hours-text
+
+Empty Result Offers To Show Closed Places
+    [Tags]    AC-07
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Set Walking Budget    15
+    Set Leave Time    1320
+    Element Text Should Be    id=result-count    0 places within 10 km and 15 min on foot · leaving 22:00 · open on arrival
+    Click Button    css=#cards button[data-action="show-closed"]
+    Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter
+    Checkbox Should Not Be Selected    id=open-only
+
+Details And Comparison Show The Opening Hours
+    [Tags]    AC-07
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Click Button    css=button[aria-label="Details for Quadrat Kitchen"]
+    Element Text Should Be    id=detail-hours    11:30–14:30, 17:30–22:00
+    Click Button    css=#modal button[data-action="close"]
+    Click Button    css=button[data-toggle="quadrat-kitchen"]
+    Click Button    css=button[data-toggle="neckar-table"]
+    Click Button    id=open-compare
+    Page Should Contain Element    xpath=//table[contains(@class,"comparison")]//th[@scope="row"][normalize-space()="Opening hours"]
+    Element Should Contain    css=table.comparison    11:30–14:30, 17:30–22:00
+    Element Should Contain    css=table.comparison    12:00–22:00
+
+Now Uses The Clock Of The Device
+    [Tags]    AC-07
+    Search City    Mannheim
+    Click Button    css=button[data-leave="now"]
+    Element Attribute Value Should Be    css=button[data-leave="now"]    aria-pressed    true
+    ${text}=    Get Text    id=result-count
+    Should Match Regexp    ${text}    leaving \\d{2}:\\d{2} · open on arrival
+    Page Should Contain Element    css=article .hours-text
+
+The Opening Hours Leave The Barcelona Results Unchanged
+    [Tags]    AC-07    AC-01
+    Set Filters    Restaurants    10    0
+    Place Names Should Be    Olive Table    Market Kitchen
+    Page Should Not Contain Element    css=.hours-text
+    Set Leave Time    480
+    Place Names Should Be    Market Kitchen
+    Element Text Should Be    css=article[data-place="market"] .hours-text    Arrive 10:36 · open until 16:00
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -455,3 +544,7 @@ Open Radar
 
 Wait For Radar Map
     Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
+
+Set Leave Time
+    [Arguments]    ${minutes}
+    Click Button    css=button[data-leave="${minutes}"]

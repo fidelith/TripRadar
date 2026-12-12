@@ -1,13 +1,17 @@
 function initTripRadar() {
   "use strict";
   const $ = id => document.getElementById(id);
-  const {cities, resolveCity, search, formatDistance, distance, walkingMinutes, metresForMinutes, formatWalk, radarScale, radarPoint} = TripRadar;
+  const {cities, resolveCity, search, formatDistance, distance, walkingMinutes, metresForMinutes, formatWalk, radarScale, radarPoint,
+    formatClock, formatHours, placeStatus, formatStatus} = TripRadar;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
   const widerRadiusKm = 10;
   const selected = new Set();
   const modal = $("modal");
   let activeCity;
   let budget = 0;
+  let leave = null;
+  let leaveMode = "any";
+  let openOnly = true;
   let radarSelected = null;
   let radarOpen = false;
   const radarShape = {Restaurants: "circle", Attractions: "diamond", Stays: "square"};
@@ -23,7 +27,9 @@ function initTripRadar() {
     category: document.querySelector('input[name="category"]:checked').value,
     radius: Number($("radius").value),
     rating: Number($("rating").value),
-    minutes: budget || undefined
+    minutes: budget || undefined,
+    leave: leave === null ? undefined : leave,
+    openOnly
   });
 
   $("city-options").replaceChildren(...cities.map(city => new Option(city.country, city.name)));
@@ -32,11 +38,18 @@ function initTripRadar() {
      ${icon(symbol)}<span>${name}</span></label>`).join("");
   $("presets").innerHTML = [5, 10, 15, 20].map(km =>
     `<button type="button" data-km="${km}">${km} km</button>`).join("");
+  $("leave-presets").innerHTML = [["any", "Any time"], ["now", "Now"], ["480", "08:00"], ["720", "12:00"], ["840", "14:00"], ["900", "15:00"], ["1140", "19:00"], ["1320", "22:00"]].map(([mode, label]) =>
+    `<button type="button" data-leave="${mode}">${label}</button>`).join("");
   $("time-presets").innerHTML = [0, 10, 15, 20, 30, 45].map(min =>
     `<button type="button" data-min="${min}">${min ? min + " min" : "Any time"}</button>`).join("");
 
+  function hoursLine(place) {
+    if (leave === null) return "";
+    const status = placeStatus(place, leave);
+    return `<p class="hours" data-state="${status.state}"><span class="hours-dot" aria-hidden="true"></span><span class="hours-text">${formatStatus(status)}</span></p>`;
+  }
   function card(place) {
-    return `<article class="card" data-place="${place.id}">
+    return `<article class="card" data-place="${place.id}"${leave === null ? "" : ` data-hours="${placeStatus(place, leave).state}"`}>
       <button type="button" class="card-photo" data-detail="${place.id}" aria-label="View ${place.name}">
         <img src="assets/${place.image}.jpg" alt=""><span class="badge">${icon(categories[place.category])}${place.category}</span>
       </button>
@@ -46,6 +59,7 @@ function initTripRadar() {
         <div class="metrics"><span class="score" aria-label="${place.rating} stars, ${place.reviews} reviews"><b aria-hidden="true">★</b> ${place.rating.toFixed(1)} <small>(${place.reviews})</small></span>
         <span class="distance" title="Straight-line distance from ${activeCity.origin}">${icon("pin")}${formatDistance(place)}</span>
         <span class="walk" title="${walkNote}">${icon("walk")}<span class="walk-text">${walk(place)}</span></span></div>
+        ${hoursLine(place)}
       </div>
       <div class="card-foot"><button type="button" data-toggle="${place.id}" aria-label="Compare ${place.name}"></button>
         <button type="button" data-detail="${place.id}" aria-label="Details for ${place.name}">Details ${icon("arrow")}</button></div>
@@ -75,11 +89,16 @@ function initTripRadar() {
       button.setAttribute("aria-pressed", String(Number(button.dataset.km) === options.radius)));
     document.querySelectorAll("[data-min]").forEach(button =>
       button.setAttribute("aria-pressed", String(Number(button.dataset.min) === budget)));
+    document.querySelectorAll("[data-leave]").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.leave === leaveMode)));
+    $("open-only").checked = openOnly;
+    $("open-only").disabled = leave === null;
+    $("leave-time").value = leave === null ? "" : formatClock(leave);
     const matches = activeCity ? search(options, activeCity.places) : [];
     $("sort-note").hidden = !matches.length;
     $("results-heading").textContent = activeCity ? "Places to explore" : "City search";
     $("result-count").textContent = activeCity
-      ? `${matches.length} ${matches.length === 1 ? "place" : "places"} within ${options.radius} km${budget ? ` and ${budget} min on foot` : ""}`
+      ? `${matches.length} ${matches.length === 1 ? "place" : "places"} within ${options.radius} km${budget ? ` and ${budget} min on foot` : ""}${leave === null ? "" : ` · leaving ${formatClock(leave)}${openOnly ? " · open on arrival" : ""}`}`
       : "No matching destination";
     if (matches.length) {
       $("cards").innerHTML = matches.map(card).join("");
@@ -91,12 +110,17 @@ function initTripRadar() {
         : "";
       const canDropTime = budget > 0 &&
         search({...options, minutes: undefined}, activeCity.places).length > 0;
+      const canShowClosed = leave !== null && openOnly &&
+        search({...options, openOnly: false}, activeCity.places).length > 0;
+      const showClosedButton = canShowClosed
+        ? `<button type="button" class="primary" data-action="show-closed">Show closed places</button>`
+        : "";
       const dropTimeButton = canDropTime
         ? `<button type="button" class="primary" data-action="drop-time">Remove time limit</button>`
         : "";
       $("cards").innerHTML = `<div class="empty"><h3>No places match these filters</h3>
-        <p>${budget ? "Try a longer walking time, a wider radius or a lower minimum rating." : "Try a wider radius or a lower minimum rating."}</p>
-        ${widenButton}${dropTimeButton}
+        <p>${budget || leave !== null ? "Try a longer walking time, another time of day, a wider radius or a lower minimum rating." : "Try a wider radius or a lower minimum rating."}</p>
+        ${widenButton}${dropTimeButton}${showClosedButton}
         <button type="button" class="secondary" data-action="reset">Reset filters</button></div>`;
     } else {
       $("cards").innerHTML = `<div class="empty"><h3>Choose an available city guide</h3>
@@ -200,6 +224,16 @@ function initTripRadar() {
     updateRadarSelection();
   }
 
+  function setLeave(mode) {
+    leaveMode = mode;
+    if (mode === "any") leave = null;
+    else if (mode === "now") {
+      const now = new Date();
+      leave = now.getHours() * 60 + now.getMinutes();
+    } else leave = Number(mode);
+    render();
+  }
+
   function setBudget(minutes) {
     budget = Number(minutes);
     render();
@@ -215,6 +249,9 @@ function initTripRadar() {
     $("radius").value = 10;
     $("rating").value = 0;
     budget = 0;
+    leave = null;
+    leaveMode = "any";
+    openOnly = true;
     render();
   }
   function showCity(city) {
@@ -256,6 +293,8 @@ function initTripRadar() {
         <div><dt>On foot</dt><dd id="detail-walk">${walk(place)}</dd></div>
         <div><dt>Guest rating</dt><dd>★ ${place.rating.toFixed(1)}</dd></div><div><dt>Reviews</dt><dd>${place.reviews}</dd></div></dl>
         <p class="walk-note">${walkNote}</p>
+        <p class="detail-hours"><strong>Opening hours</strong><span id="detail-hours">${formatHours(place.hours)}</span></p>
+        ${leave === null ? "" : `<p class="detail-arrival" id="detail-arrival">${formatStatus(placeStatus(place, leave))}</p>`}
         <div class="detail-actions"><button class="secondary" data-action="${fromComparison ? "compare" : "close"}">${fromComparison ? "Back to comparison" : "Back to results"}</button>
         <button class="primary" data-choose="${id}">${icon("check")}Choose this place</button></div></div>`;
     openModal();
@@ -269,6 +308,7 @@ function initTripRadar() {
       <thead><tr><td></td>${picks.map(p => `<th scope="col"><img src="assets/${p.image}.jpg" alt=""><div class="compare-title">${p.name}</div></th>`).join("")}</tr></thead>
       <tbody>${values("Type", p => p.kind)}${values("Distance", metres)}${values("Walking", walk)}${values("Rating", p => "★ " + p.rating.toFixed(1))}
       ${values("Reviews", p => p.reviews)}${values("Price", p => p.price)}
+      ${values("Opening hours", p => formatHours(p.hours))}${leave === null ? "" : values("On arrival", p => formatStatus(placeStatus(p, leave)))}
       ${values("Explore", p => `<button class="text-btn" data-detail="${p.id}">View details</button>`)}
       ${values("Selection", p => `<button class="text-btn" data-remove="${p.id}" aria-label="Remove ${p.name}">Remove</button>`)}</tbody></table></div>` :
       (picks.length ? `<p>${picks[0].name} <button class="text-btn" data-remove="${picks[0].id}">Remove</button></p>` : "");
@@ -315,6 +355,21 @@ function initTripRadar() {
     setRadarOpen(false);
     $("radar-toggle").focus();
   });
+  $("leave-presets").addEventListener("click", event => {
+    const button = event.target.closest("[data-leave]");
+    if (button) setLeave(button.dataset.leave);
+  });
+  $("leave-time").addEventListener("change", event => {
+    if (!event.target.value) return setLeave("any");
+    const [hours, minutes] = event.target.value.split(":").map(Number);
+    leave = hours * 60 + minutes;
+    leaveMode = "custom";
+    render();
+  });
+  $("open-only").addEventListener("change", event => {
+    openOnly = event.target.checked;
+    render();
+  });
   $("reset").addEventListener("click", resetFilters);
   $("nav-compare").addEventListener("click", openComparison);
   $("open-compare").addEventListener("click", openComparison);
@@ -354,6 +409,11 @@ function initTripRadar() {
     if (action === "widen") {
       setRadius(widerRadiusKm);
       $("radius").focus();
+    }
+    if (action === "show-closed") {
+      openOnly = false;
+      render();
+      $("open-only").focus();
     }
     if (action === "drop-time") {
       setBudget(0);

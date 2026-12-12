@@ -66,6 +66,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-05: a radar shows every listed place as a marker at the direction and walking-time distance of its place, with rings in minutes, filters, selection and hiding ([issue #11](https://github.com/fidelith/TripRadar/issues/11), branch `next`) | Node.js tests for the ring scale and the marker position. Robot tests tagged `AC-05` for markers, rings, filters, shapes, selection, hiding and the empty result. | CI run on the pull request into `next` |
 | AC-06: under the radar the Mannheim guide shows a map from OpenStreetMap data at the scale of the rings, with the attribution; guides without a map keep the plain radar ([issue #13](https://github.com/fidelith/TripRadar/issues/13), branch `next`) | Node.js tests in `tests/map.test.cjs` for the build and the built map. Robot tests tagged `AC-06` for the layers, the attribution, the scale, hidden minor streets when zoomed out and guides without a map. | CI run on the pull request into `next` |
 | Feedback from Tom Schneider (12 December 2026): the radar is hidden until the traveller opens it with "Show radar"; the map loads on first opening (amends AC-05 and AC-06, [issue #15](https://github.com/fidelith/TripRadar/issues/15), branch `next`) | Robot tests tagged `AC-05` and `AC-06` for the hidden start state, the toggle and close buttons, the linked card, an open radar that stays open, the button without places and the map that is not loaded before the first opening. | CI run on the pull request into `next` |
+| AC-07: after choosing a time to leave every place shows the arrival time and whether it is open on arrival (open until, closes soon, opens later, opens tomorrow); by default only places open on arrival are listed ([issue #17](https://github.com/fidelith/TripRadar/issues/17), branch `next`) | Node.js tests in `tests/hours.test.cjs` for the parser, the status boundaries, hours across midnight, the search filter and the data of every guide. Robot tests tagged `AC-07` for the filter, the unchecked box, the closing-soon status, Reset, the empty result, the details, the comparison and Now. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -77,6 +78,10 @@ Limits: the data are fictional and the tests cover selected cases in Chrome. AC-
 
 The Mannheim guide draws a real map (OpenStreetMap, ODbL) under the radar. It loads from `maps/mannheim.js` when the guide opens, works offline and over plain HTTP and is built by `tools/build-map.cjs` from an Overpass export. See [`maps/NOTICE.md`](maps/NOTICE.md) for the licence, the query and the rebuild command. The places stay fictional.
 
+## Opening hours
+
+Every fictional place has opening hours, written as `11:30-14:30 18:00-22:30` in `places.js` (`24:00` is midnight, `18:00-02:00` runs past midnight). They are the same on every day and ignore public holidays. When the traveller chooses a time to leave, the app adds the walking time and shows whether the place is open on arrival. A place is open in the minute it opens and closed in the minute it closes. "Now" uses the clock of the device.
+
 ## Optional tests
 
 With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-free search checks from the app folder:
@@ -84,6 +89,7 @@ With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-f
 ```sh
 node tests/search.test.cjs
 node tests/map.test.cjs
+node tests/hours.test.cjs
 ```
 
 For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.
