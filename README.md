@@ -70,6 +70,6 @@ The browser suite checks the two boundary cards, comparison and selection, and 1
 
 ## AC-02 usability test
 
-**Result: PASS.** Three of three first-time users opened a qualifying restaurant’s details unaided within 30 seconds. [Read the manual test protocol and result](tests/AC-02-usability.md).
+**Result: PASS (3 of 3).** On 12 December 2026, three first-time users outside the project team opened a qualifying restaurant’s details unaided within 30 seconds (7.89 s to 9.45 s) on revision `e196413`. [Read the manual test record and its limits](tests/AC-02-usability.md).
 
-The brief’s 30-second usability target requires three first-time participants. Reload between attempts, ask each person to find lunch within 10 km of central Barcelona, and time them until the first restaurant detail appears. Record the filters, restaurant, time and hints. The target is two of three completing the task unaided within 30 seconds.
+The target is at least two of three first-time participants opening a qualifying restaurant’s details unaided within 30 seconds. Reload between attempts, ask each person to find lunch within 10 km of central Barcelona, and time them until the first restaurant detail appears. Record the revision, filters, restaurant, time and hints. Earlier team timings were preliminary and are not part of this result.
