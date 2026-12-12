@@ -5,6 +5,7 @@ function initTripRadar() {
     formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict,
     placePosition, detectPlatform, mapsUrl, mapsLabel,
     shortlistLimit, addSaved, removeSaved, restoreSaved, parseSaved, describeFilters, hiddenFilterCount} = TripRadar;
+  const Guides = TripRadarGuides;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
   const widerRadiusKm = 10;
   const selected = new Set();
@@ -26,11 +27,19 @@ function initTripRadar() {
   const readStorage = () => {
     try { return window.localStorage.getItem(storageKey); } catch (error) { storageWorks = false; return null; }
   };
-  let saved = parseSaved(readStorage(), cities);
+  /* The stored shortlist may hold generated guides, so those guides are looked up before the list is read. */
+  const storedText = readStorage();
+  const storedGuides = () => {
+    try {
+      const data = JSON.parse(storedText);
+      return data && typeof data === "object" ? Object.keys(data).map(Guides.guideById).filter(Boolean) : [];
+    } catch (error) { return []; }
+  };
+  let saved = parseSaved(storedText, [...new Set([...cities, ...storedGuides()])]);
   const persist = () => {
     try { window.localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (error) { storageWorks = false; }
   };
-  const savedList = () => activeCity ? saved[activeCity.id] : [];
+  const savedList = () => activeCity ? saved[activeCity.id] || [] : [];
 
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   const byId = id => activeCity.places.find(place => place.id === id);
@@ -231,6 +240,7 @@ function initTripRadar() {
     hero.hidden = !city;
     $("nav-compare").disabled = !city;
     $("nav-saved").disabled = !city;
+    $("sample-note").hidden = !city || !city.generated;
     document.title = city ? `TripRadar | Explore ${city.name}` : "TripRadar | City search";
     if (city) {
       $("city").value = city.name;
@@ -385,7 +395,7 @@ function initTripRadar() {
 
   $("city-form").addEventListener("submit", event => {
     event.preventDefault();
-    showCity(resolveCity($("city").value));
+    showCity(Guides.lookupCity($("city").value));
   });
   $("categories").addEventListener("change", render);
   $("radius").addEventListener("input", render);
@@ -498,7 +508,7 @@ function initTripRadar() {
     }
     if (action === "reset") { resetFilters(); $("reset").focus(); }
     if (button.dataset.city) {
-      showCity(cities.find(city => city.id === button.dataset.city));
+      showCity(Guides.guideById(button.dataset.city));
       $("city").focus();
     }
   });

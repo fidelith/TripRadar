@@ -43,7 +43,7 @@ test("city names and aliases support an optional matching country", () => {
   ]) {
     assert.equal(resolveCity(input).id, id, input);
   }
-  for (const input of ["Lisbon, Spain", "Lis", "Rome", ""]) {
+  for (const input of ["Lisbon, Spain", "Lis", "Atlantis", ""]) {
     assert.equal(resolveCity(input), undefined, input);
   }
 });
