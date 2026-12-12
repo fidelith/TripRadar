@@ -7,6 +7,7 @@ function initTripRadar() {
   const selected = new Set();
   const modal = $("modal");
   let activeCity;
+  let budget = 0;
   let chosenId = null;
   let returnToComparison = false;
 
@@ -18,7 +19,8 @@ function initTripRadar() {
   const filters = () => ({
     category: document.querySelector('input[name="category"]:checked').value,
     radius: Number($("radius").value),
-    rating: Number($("rating").value)
+    rating: Number($("rating").value),
+    minutes: budget || undefined
   });
 
   $("city-options").replaceChildren(...cities.map(city => new Option(city.country, city.name)));
@@ -27,6 +29,8 @@ function initTripRadar() {
      ${icon(symbol)}<span>${name}</span></label>`).join("");
   $("presets").innerHTML = [5, 10, 15, 20].map(km =>
     `<button type="button" data-km="${km}">${km} km</button>`).join("");
+  $("time-presets").innerHTML = [0, 10, 15, 20, 30, 45].map(min =>
+    `<button type="button" data-min="${min}">${min ? min + " min" : "Any time"}</button>`).join("");
 
   function card(place) {
     return `<article class="card" data-place="${place.id}">
@@ -66,11 +70,13 @@ function initTripRadar() {
     $("radius").setAttribute("aria-valuetext", `${options.radius} kilometres`);
     document.querySelectorAll("[data-km]").forEach(button =>
       button.setAttribute("aria-pressed", String(Number(button.dataset.km) === options.radius)));
+    document.querySelectorAll("[data-min]").forEach(button =>
+      button.setAttribute("aria-pressed", String(Number(button.dataset.min) === budget)));
     const matches = activeCity ? search(options, activeCity.places) : [];
     $("sort-note").hidden = !matches.length;
     $("results-heading").textContent = activeCity ? "Places to explore" : "City search";
     $("result-count").textContent = activeCity
-      ? `${matches.length} ${matches.length === 1 ? "place" : "places"} within ${options.radius} km`
+      ? `${matches.length} ${matches.length === 1 ? "place" : "places"} within ${options.radius} km${budget ? ` and ${budget} min on foot` : ""}`
       : "No matching destination";
     if (matches.length) {
       $("cards").innerHTML = matches.map(card).join("");
@@ -80,9 +86,14 @@ function initTripRadar() {
       const widenButton = canWiden
         ? `<button type="button" class="primary" data-action="widen">Widen to ${widerRadiusKm} km</button>`
         : "";
+      const canDropTime = budget > 0 &&
+        search({...options, minutes: undefined}, activeCity.places).length > 0;
+      const dropTimeButton = canDropTime
+        ? `<button type="button" class="primary" data-action="drop-time">Remove time limit</button>`
+        : "";
       $("cards").innerHTML = `<div class="empty"><h3>No places match these filters</h3>
-        <p>Try a wider radius or a lower minimum rating.</p>
-        ${widenButton}
+        <p>${budget ? "Try a longer walking time, a wider radius or a lower minimum rating." : "Try a wider radius or a lower minimum rating."}</p>
+        ${widenButton}${dropTimeButton}
         <button type="button" class="secondary" data-action="reset">Reset filters</button></div>`;
     } else {
       $("cards").innerHTML = `<div class="empty"><h3>Choose an available city guide</h3>
@@ -94,6 +105,11 @@ function initTripRadar() {
     updateSelection();
   }
 
+  function setBudget(minutes) {
+    budget = Number(minutes);
+    render();
+  }
+
   function setRadius(km) {
     $("radius").value = km;
     render();
@@ -103,6 +119,7 @@ function initTripRadar() {
     document.querySelector('input[value="All places"]').checked = true;
     $("radius").value = 10;
     $("rating").value = 0;
+    budget = 0;
     render();
   }
   function showCity(city) {
@@ -121,7 +138,9 @@ function initTripRadar() {
       $("destination").textContent = city.name;
       $("region").textContent = [city.region, city.country].filter(Boolean).join(", ");
       $("origin").textContent = `Exploring from ${city.origin}`;
-      hero.style.setProperty("--city-image", `url("assets/${city.hero}.jpg")`);
+      hero.style.setProperty("--city-image", city.hero
+        ? `url("assets/${city.hero}.jpg")`
+        : "linear-gradient(135deg, #184d43, #5f8f7a)");
     }
     render();
   }
@@ -176,6 +195,10 @@ function initTripRadar() {
     const button = event.target.closest("[data-km]");
     if (button) setRadius(button.dataset.km);
   });
+  $("time-presets").addEventListener("click", event => {
+    const button = event.target.closest("[data-min]");
+    if (button) setBudget(button.dataset.min);
+  });
   $("reset").addEventListener("click", resetFilters);
   $("nav-compare").addEventListener("click", openComparison);
   $("open-compare").addEventListener("click", openComparison);
@@ -215,6 +238,10 @@ function initTripRadar() {
     if (action === "widen") {
       setRadius(widerRadiusKm);
       $("radius").focus();
+    }
+    if (action === "drop-time") {
+      setBudget(0);
+      $("time-presets").querySelector('[data-min="0"]').focus();
     }
     if (action === "reset") { resetFilters(); $("reset").focus(); }
     if (button.dataset.city) {
