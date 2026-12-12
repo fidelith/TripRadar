@@ -1,10 +1,19 @@
 # TripRadar
 
-An offline city guide to fictional restaurants, attractions and stays in Barcelona, Lisbon and Madrid. Barcelona opens by default for the original checkpoint.
+TripRadar is an offline prototype of a city guide. It answers one question: **where can I be, with what I have, in the time I have?** All places, ratings, hours and prices are fictional. Distances are shown as walking time, the opening hours are checked against the time of arrival and a comparison names a pick with its reasons.
+
+## What the app does
+
+- **Find places in 2,066 cities.** Four curated guides (Barcelona, Lisbon, Madrid and Mannheim) have hand-made places. Every other city of the city database gets a generated guide of 12 fictional places. The search bar suggests cities while you type.
+- **Filter and sort.** Category, time on foot and the time to leave (with "open on arrival") are always shown. Distance, minimum rating and price sit behind "More filters". Every filter that is not at its default is a chip that removes itself. The places can be sorted by rating, distance, price or number of reviews.
+- **Decide.** Compare two or three places (the best value in each row is marked, "Our pick" gives a reason), keep a shortlist of up to seven places and open a place in the maps app of the device.
+- **Static files only.** The app works offline and over plain HTTP, needs no account and no server and tracks nothing. A request leaves the page only when the traveller selects a map link or the link to GeoNames.
+
+Status: a prototype for the course "Software Life Cycle". The demo version is the tag `demo-e196413` (requirements AC-01 and AC-02). The branch `next` continues the prototype with AC-03 to AC-16. Every step has an issue, a criterion, tests that were written first and a pull request.
 
 ## Run locally
 
-Clone the repository or extract the entire project ZIP. Open **index.html** in the project folder using a modern browser such as Chrome, Edge, Firefox or Safari. Keep the files and the `assets` directory together. All application code, images and sample data are bundled. The app works offline without installation, an account or an API key.
+Clone the repository or extract the entire project ZIP. Open **index.html** in the project folder using a current browser. Keep all files and the `assets` directory together. All application code, images and sample data are bundled. The app works offline without installation, an account or an API key.
 
 For a localhost address, open a terminal inside the folder and run:
 
@@ -12,49 +21,55 @@ For a localhost address, open a terminal inside the folder and run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open <http://127.0.0.1:8000>. Press Ctrl+C in the terminal to stop the server.
+Open <http://127.0.0.1:8000>. Press Ctrl+C in the terminal to stop the server. To publish the app, upload `index.html`, `style.css`, `app.js`, `places.js`, `cities-data.js`, `guides.js` and the folder `assets` to any web space. It does not need HTTPS.
+
+**Browsers.** The app uses `<dialog>`, the Popover API (with a fallback) and the CSS selector `:has()`, so it needs a current browser version. It was developed and tested in **Chrome** only, on a wide and on a narrow window. It has not been tested in Safari or Firefox.
 
 ## Explore a city
 
 Type a city into the search field and choose a suggestion with the mouse or with the arrow keys and Enter, or submit the text. Names accept an optional country, plain spellings and common other names ("paris fr", "koln", "Cologne", "Wien"). Suggestions are ranked: exact name first, then names that start with the text, then words and parts, and the four curated guides come first. Searching for an unknown city offers the curated guides.
 
-| Guide | Distance origin | Try at 5 km with Restaurants and Any rating |
-| --- | --- | --- |
-| Barcelona, Spain | Plaça de Catalunya | Increase to 10 km for the lunch task below |
-| Lisbon (also Lisboa), Portugal | Rossio Square | Tile Table and Quay Kitchen |
-| Madrid, Spain | Puerta del Sol | Saffron Counter and Plaza Oven |
-| Mannheim, Germany (branch `next`) | Water Tower | Twelve places at walking scale, try the 15 min budget |
+| Guide | Distance origin | Places | Try |
+| --- | --- | --- | --- |
+| Barcelona, Spain (curated, opens by default) | Plaça de Catalunya | 9 | Restaurants within 10 km for the lunch task below |
+| Lisbon (also Lisboa), Portugal (curated) | Rossio Square | 7 | Restaurants within 5 km: Tile Table and Quay Kitchen |
+| Madrid, Spain (curated) | Puerta del Sol | 7 | Restaurants within 5 km: Saffron Counter and Plaza Oven |
+| Mannheim, Germany (curated, no photo) | Water Tower | 12 | The 15 min budget on a walking scale |
+| Any other city of the database (generated) | City centre | 12 | Search for "Paris", "Köln" or "Tokyo" |
 
-Each new guide has three restaurants, two attractions and two stays. All distances are straight-line distances from the guide's origin. Switching cities keeps your filters and clears the previous city's comparison and choice.
+All distances are straight-line distances from the guide's origin. Switching cities keeps your filters and clears the previous city's comparison and choice. The shortlist is kept per guide.
 
 ## Try the Barcelona assignment
 
 1. Search for **Barcelona** in the top bar. The starting point is Plaça de Catalunya.
-2. Select **Restaurants**, choose **10 km** and leave **Minimum rating** on **Any rating**.
+2. Select **Restaurants** in the category list. The distance (10 km) and the minimum rating (Any rating) are the defaults. If you changed them, open **More filters** to set them again or select **Clear all**.
 3. The two results are **Olive Table** at **9,999 m** and **Market Kitchen** at **10,000 m**. Open **Details** for Market Kitchen to finish the lunch task.
-4. To compare, select **Compare** on two or three cards, then **Compare places**. Open a place’s details and select **Choose this place** to record your choice.
+4. To compare, select **Compare** on two or three cards, then **Compare places**. Open a place's details and select **Choose this place** to record your choice.
 
-Increasing the restaurant radius to 20 km also shows **Cedar Cafe** at **10,001 m** and **Hilltop Grill** at **18,000 m**. Attractions and stays have a separate set of sample places. The rating filter is inclusive. Results are ranked by rating, then review count, with a maximum of ten. Comparison selections stay available as you adjust filters. Reload the page for a fresh session.
+Increasing the restaurant distance to 20 km (open **More filters**) also shows **Cedar Cafe** at **10,001 m** and **Hilltop Grill** at **18,000 m**. The rating filter is inclusive. Results are ranked by the chosen sort order (by default rating, then review count) with a maximum of ten. Comparison selections stay available as you adjust filters. Reload the page for a fresh session.
 
 ## Data and source files
 
-Places, ratings, reviews, prices and positions are fictional. The bundled images are AI-generated illustrations. Some sample places share an illustration across guides.
+Places, ratings, reviews, prices, opening hours and positions are fictional. The bundled images are AI-generated illustrations. Some sample places share an illustration across guides, and generated guides use neutral illustrations only.
 
 | File | Purpose |
 | --- | --- |
 | `index.html` and `style.css` | Page layout, controls and responsive design |
-| `app.js` | City search, cards, comparison and detail views |
-| `places.js` | Demo catalogue, distance, filters and ranking |
+| `app.js` | The interface: search bar, filters, cards, details, comparison, shortlist |
+| `places.js` | The curated guides and the rules: distance, filters, sorting, walking time, opening status, comparison verdict, links to maps, shortlist and chip labels |
+| `cities-data.js` | The city database (generated, see below) |
+| `guides.js` | The lookup of a city, the suggestions and the generator of guides |
 | `assets/` | Offline destination and place imagery |
-| `tests/` | Fixed expected results, search checks and Robot Framework browser tests |
+| `tools/` | The build tool for the city database |
+| `tests/` | Node.js checks, the Robot Framework browser tests and the usability protocol |
+| `docs/` | Roadmap, AI assistance log, UX principles and the usability test sheet |
+| `.github/` | The workflow that runs all checks on every relevant push |
 
-To add a guide, append an entry to `cities` in `places.js` with a stable ID, display name, country, optional region, aliases, named origin, hero image stem and place list. Follow Lisbon's place fields and use unique place IDs within the guide. The hero and each place's image stem resolve to `assets/<stem>.jpg`. The city picker and recovery buttons use the same catalog.
-
-Set east and north offsets in metres from the city origin. Filtering compares their unrounded radial distance with the selected radius, including equality. Add independently calculated expected names and distances in the Node checks and exercise the new guide from the city field in the browser suite.
+To add a curated guide, append an entry to `cities` in `places.js` with a stable ID, display name, country, optional region, aliases, named origin, the latitude and longitude of the origin, a hero image stem (or `null`) and a place list. Each place needs a unique ID within the guide, a name, a category (`Restaurants`, `Attractions` or `Stays`), a kind, east and north offsets in metres from the origin, a rating, a number of reviews, a price (`Free`, `€`, `€€` or `€€€`), an image stem, opening hours such as `11:30-14:30 18:00-22:00` and a description. Images resolve to `assets/<stem>.jpg`. Filtering compares the unrounded radial distance with the selected radius, including equality. Add independently calculated expected names and distances in the Node checks and exercise the new guide from the search field in the browser suite. A city that has no curated guide needs nothing: it gets a generated guide.
 
 ## Verification and traceability
 
-Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c78694438`). Later commits only change documentation and test tags.
+Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c78694438`). On `main` later commits only change documentation and test tags. The branch `next` adds the features of AC-03 to AC-16 and keeps the demo version unchanged.
 
 | Requirement | Check | Evidence |
 | --- | --- | --- |
@@ -72,7 +87,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-12: only the essential filters are shown first (Category, Time on foot, Leave at), the rest sits behind "More filters" with a count of active filters, the time controls appear only when they apply and active filters are chips that remove themselves ([issue #29](https://github.com/fidelith/TripRadar/issues/29), branch `next`, see [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md)) | Node.js tests in `tests/filters.test.cjs` for the chip labels, their order and the count. Robot tests tagged `AC-12` for the first view, the expansion, the number of choices per group, the conditional controls and the chips. | CI run on the pull request into `next` |
 | AC-13: a consistent filter bar (same height, corner radius, grids and selected look, "More filters" and "Fewer filters", "Clear all", a stable results area) and an accessibility audit (axe-core, skip link, landmarks, target sizes, focus, announcements) ([issue #31](https://github.com/fidelith/TripRadar/issues/31), branch `next`, see [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md)) | Robot tests tagged `AC-13` (measurements and axe-core audits tagged `audit`). | CI run on the pull request into `next` |
 | AC-14: a city database with 2,066 cities from GeoNames and a generated guide of 12 fictional places for every city that has no hand-made guide, found by name, country, plain spelling and other names ([issue #33](https://github.com/fidelith/TripRadar/issues/33), branch `next`) | Node.js tests in `tests/cities-build.test.cjs` (selection, aliases, identifiers) and `tests/guides.test.cjs` (the data, the lookup, the generator for every city). Robot tests tagged `AC-14` for a generated guide, the other spellings, the same places on every visit and the other functions. | CI run on the pull request into `next` |
-| AC-15: the search bar has a suggestion list of its own (combobox pattern, ranked results, emphasised letters, keyboard and mouse, readable and at least 44 px per entry) instead of the list of the browser ([issue #35](https://github.com/fidelith/TripRadar/issues/35), branch `next`) | Node.js tests in `tests/suggest.test.cjs` for the ranking, accents, the country form, the limit, the emphasis and the speed. Robot tests tagged `AC-15` for the list, mouse, keyboard, the combobox attributes, the focus ring, a narrow window and an axe-core audit with the list open. | CI run on the pull request into `next` |
+| AC-15: the search bar has a suggestion list of its own (combobox pattern, ranked results, emphasised letters, keyboard and mouse, readable and at least 44 px per entry) instead of the system list ([issue #35](https://github.com/fidelith/TripRadar/issues/35), branch `next`) | Node.js tests in `tests/suggest.test.cjs` for the ranking, accents, the country form, the limit, the emphasis and the speed. Robot tests tagged `AC-15` for the list, mouse, keyboard, the combobox attributes, the focus ring, a narrow window and an axe-core audit with the list open. | CI run on the pull request into `next` |
 | AC-16: the sort list, Leave at and Minimum rating look like the rest of the app (no system look, a drawn chevron, the same height, radius, border and font) and the sort list has a visible label "Sort by" ([issue #37](https://github.com/fidelith/TripRadar/issues/37), branch `next`) | Robot tests tagged `AC-16` that measure the computed styles, the label, the focus ring and the width on a narrow screen. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
@@ -130,6 +145,7 @@ node tests/filters.test.cjs
 node tests/cities-build.test.cjs
 node tests/guides.test.cjs
 node tests/suggest.test.cjs
+node tests/docs.test.cjs
 ```
 
 For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.
