@@ -394,6 +394,56 @@ The Radar And The Map Are Retired
     Should Be Equal    ${radar}    undefined
     Place Names Should Be    Harbour Grill    River Promenade    Neckar Table    Palace Garden    Quadrat Kitchen    Garden Guesthouse    Ring Kitchen    Observatory Roof    Hotel Quadrat    Planken Counter
 
+Comparison Marks The Best Value In Each Row
+    [Tags]    AC-09
+    Compare Lunch Places
+    Element Attribute Value Should Be    css=td[data-row="walking"][data-place="quadrat-kitchen"]    data-best    true
+    Element Attribute Value Should Be    css=td[data-row="walking"][data-place="neckar-table"]    data-best    false
+    Element Attribute Value Should Be    css=td[data-row="distance"][data-place="quadrat-kitchen"]    data-best    true
+    Element Attribute Value Should Be    css=td[data-row="rating"][data-place="neckar-table"]    data-best    true
+    Element Attribute Value Should Be    css=td[data-row="reviews"][data-place="neckar-table"]    data-best    true
+    Element Attribute Value Should Be    css=td[data-row="price"][data-place="planken-counter"]    data-best    true
+    Element Attribute Value Should Be    css=td[data-row="price"][data-place="quadrat-kitchen"]    data-best    false
+    Element Text Should Be    css=td[data-row="rating"][data-place="neckar-table"] .best    Best
+
+Our Pick Names One Place With Its Reasons And A Note
+    [Tags]    AC-09
+    Compare Lunch Places
+    Element Text Should Be    id=verdict    Our pick: Quadrat Kitchen — shortest walk (8 min)
+    Element Should Contain    id=verdict-note    simple rule
+    Element Should Contain    id=verdict-note    not a review
+
+Equal Values Are Not Marked
+    [Tags]    AC-09
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Click Button    css=button[data-toggle="quadrat-kitchen"]
+    Click Button    css=button[data-toggle="neckar-table"]
+    Click Button    id=open-compare
+    Element Attribute Value Should Be    css=td[data-row="price"][data-place="quadrat-kitchen"]    data-best    false
+    Element Attribute Value Should Be    css=td[data-row="price"][data-place="neckar-table"]    data-best    false
+    Page Should Not Contain Element    css=td[data-row="price"] .best
+
+The Pick Considers The Time To Leave
+    [Tags]    AC-09
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Click Button    css=button[data-toggle="quadrat-kitchen"]
+    Click Button    css=button[data-toggle="neckar-table"]
+    Click Button    css=button[data-toggle="planken-counter"]
+    Set Leave Time    900
+    Click Button    id=open-compare
+    Element Text Should Be    id=verdict    Our pick: Neckar Table — the only place open on arrival
+
+One Place Alone Has No Verdict
+    [Tags]    AC-09
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Click Button    css=button[data-toggle="quadrat-kitchen"]
+    Click Button    id=nav-compare
+    Page Should Not Contain Element    id=verdict
+    Page Should Not Contain Element    css=td[data-best]
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -445,3 +495,11 @@ Set Leave Time
 Set Price Limit
     [Arguments]    ${level}
     Click Button    css=button[data-price="${level}"]
+
+Compare Lunch Places
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Click Button    css=button[data-toggle="quadrat-kitchen"]
+    Click Button    css=button[data-toggle="neckar-table"]
+    Click Button    css=button[data-toggle="planken-counter"]
+    Click Button    id=open-compare
