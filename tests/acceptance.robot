@@ -96,7 +96,7 @@ Switch Cities After Choosing A Lisbon Restaurant
 Recover From An Unsupported City
     Element Text Should Be    id=destination    Barcelona
     Page Should Contain Element    css=#city-options option[value="Lisbon"]
-    Search City    Rome
+    Search City    Atlantis
     Element Text Should Be    id=result-count    No matching destination
     Element Should Not Be Visible    css=.hero
     Page Should Not Contain Element    css=#cards .card
@@ -136,7 +136,7 @@ Offer Widening Only When It Can Reveal Results
     Set Filters    Restaurants    15    4.9
     Element Text Should Be    id=result-count    0 places within 15 km
     Page Should Not Contain Button    Widen to 10 km
-    Search City    Rome
+    Search City    Atlantis
     Element Text Should Be    id=result-count    No matching destination
     Page Should Not Contain Button    Widen to 10 km
 
@@ -839,6 +839,75 @@ The Automated Accessibility Audit Passes On A Narrow Screen
     Show More Filters
     Set Price Limit    1
     Run Axe Audit
+
+A City From The Database Opens A Generated Guide
+    [Tags]    AC-14
+    Search City    Paris
+    Element Text Should Be    id=destination    Paris
+    Element Text Should Be    id=origin    Exploring from City centre
+    Element Should Contain    id=region    France
+    Element Text Should Be    id=sample-note    Generated sample places
+    ${image}=    Execute Javascript    return document.querySelector('.hero').style.getPropertyValue('--city-image')
+    Should Contain    ${image}    linear-gradient
+    ${cards}=    Get Element Count    css=#cards .card
+    Should Be Equal As Integers    ${cards}    10
+    Set Filters    Restaurants    10    0
+    ${cards}=    Get Element Count    css=#cards .card
+    Should Be Equal As Integers    ${cards}    5
+    Element Text Should Contain    css=footer    GeoNames
+
+A Hand Made Guide Keeps Its Photo And Needs No Note
+    [Tags]    AC-14
+    Element Should Not Be Visible    id=sample-note
+    ${image}=    Execute Javascript    return document.querySelector('.hero').style.getPropertyValue('--city-image')
+    Should Contain    ${image}    url(
+    Search City    Mannheim
+    Element Should Not Be Visible    id=sample-note
+
+Other Names And Spellings Find The Same City
+    [Tags]    AC-14
+    ${pairs}=    Create List    Cologne|Köln    Munchen|Munich    Wien|Vienna    Prag|Prague    Paris, France|Paris    koln|Köln
+    FOR    ${pair}    IN    @{pairs}
+        ${input}    ${expected}=    Split String    ${pair}    |
+        Search City    ${input}
+        Element Text Should Be    id=destination    ${expected}
+    END
+    Search City    Paris, Germany
+    Element Text Should Be    id=result-count    No matching destination
+
+The Same City Gets The Same Places Every Time
+    [Tags]    AC-14
+    Search City    Berlin
+    ${first}=    Execute Javascript    return [...document.querySelectorAll('#cards .place-name')].map(name => name.textContent).join('|')
+    Reload Page
+    Search City    Berlin
+    ${second}=    Execute Javascript    return [...document.querySelectorAll('#cards .place-name')].map(name => name.textContent).join('|')
+    Should Be Equal    ${first}    ${second}
+    Search City    Tokyo
+    ${other}=    Execute Javascript    return [...document.querySelectorAll('#cards .place-name')].map(name => name.textContent).join('|')
+    Should Not Be Equal    ${first}    ${other}
+
+The Other Functions Work In A Generated Guide
+    [Tags]    AC-14
+    Search City    Berlin
+    Set Leave Time    720
+    ${lines}=    Get Element Count    css=#cards .hours-text
+    ${cards}=    Get Element Count    css=#cards .card
+    Should Be Equal As Integers    ${lines}    ${cards}
+    Select From List By Value    id=leave-select    any
+    Click Button    css=#cards button[data-save]
+    Element Text Should Be    id=saved-count    1
+    Reload Page
+    Search City    Berlin
+    Element Text Should Be    id=saved-count    1
+    Click Button    css=#cards .card-photo
+    ${href}=    Get Element Attribute    id=detail-maps    href
+    Should Match Regexp    ${href}    query=52\\.\\d+,13\\.\\d+
+    Click Button    css=#modal button[data-action="close"]
+    Click Button    css=#cards [data-toggle]
+    Click Button    css=#cards .card:nth-child(2) [data-toggle]
+    Click Button    id=open-compare
+    Element Should Be Visible    id=verdict
 
 *** Keywords ***
 Search City
