@@ -63,7 +63,7 @@ function initTripRadar() {
   $("price-presets").innerHTML = [["any", "Any price"], ["0", "Free"], ["1", "Up to €"], ["2", "Up to €€"]].map(([level, label]) =>
     `<button type="button" data-price="${level}">${label}</button>`).join("");
   $("time-presets").innerHTML = [0, 10, 15, 20, 30, 45].map(min =>
-    `<button type="button" data-min="${min}">${min ? min + " min" : "Any time"}</button>`).join("");
+    `<button type="button" data-min="${min}">${min ? min + " min" : "Any"}</button>`).join("");
 
   function hoursLine(place) {
     if (leave === null) return "";
@@ -125,6 +125,9 @@ function initTripRadar() {
     $("active-filters").innerHTML = chips.map(chip =>
       `<li><button type="button" class="chip" data-clear="${chip.key}" aria-label="Remove filter: ${chip.label}">${chip.label}${icon("close")}</button></li>`).join("");
     const hiddenActive = hiddenFilterCount(options);
+    $("no-filters").hidden = chips.length > 0;
+    $("reset").disabled = !chips.length && sortKey === "rating";
+    $("more-filters-toggle").querySelector(".toggle-text").textContent = moreOpen ? "Fewer filters" : "More filters";
     $("more-filters-count").hidden = !hiddenActive;
     $("more-filters-count").textContent = hiddenActive;
     $("more-filters-body").hidden = !moreOpen;

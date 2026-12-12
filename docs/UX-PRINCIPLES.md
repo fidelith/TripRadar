@@ -1,6 +1,6 @@
 # UX and UI principles in TripRadar
 
-This page links every design decision of the interface to its source, to the place where it is built and to the check that keeps it true. Sources are the Wikipedia articles [User interface](https://en.wikipedia.org/wiki/User_interface) and [User experience design](https://en.wikipedia.org/wiki/User_experience_design), read on 12 December 2026, and requests of the project owner. The two articles do not mention progressive disclosure or the limit of about seven items. Those two come from the project owner and are marked as such.
+This page links every design decision of the interface to its source, to the place where it is built and to the check that keeps it true. Sources are the Wikipedia articles [User interface](https://en.wikipedia.org/wiki/User_interface) and [User experience design](https://en.wikipedia.org/wiki/User_experience_design), the article [Filter UX and UI Design](https://www.eleken.co/blog-posts/filter-ux-and-ui-for-saas) by Eleken (all read on 12 December 2026), WCAG 2.2 and requests of the project owner. The two articles do not mention progressive disclosure or the limit of about seven items. Those two come from the project owner and are marked as such.
 
 ## Interface qualities (article "User interface")
 
@@ -23,7 +23,7 @@ This page links every design decision of the interface to its source, to the pla
 | --- | --- | --- |
 | Usability (effectiveness, efficiency, satisfaction) | The 30-second task of AC-02 was timed with three first-time users on the demo version. The new layout has not been tested with users yet. | AC-02 record; a new trial is open |
 | Information architecture and findability | Filters are grouped by how often they are used. The city search is always visible. Sorting sits next to the results. | AC-12 tests |
-| Accessibility (perceivable, operable, understandable, robust) | Native controls, labels for every control, state in `aria-pressed` and `aria-expanded`, text next to colour. A full audit with checks in CI is planned as AC-13. | AC-13 (planned) |
+| Accessibility (perceivable, operable, understandable, robust) | Native controls, labels for every control, state in `aria-pressed` and `aria-expanded`, text next to colour. The audit and its checks in CI are part of AC-13. | AC-13 tests (axe-core and measurements) |
 | Honeycomb qualities (useful, credible, valuable) | Useful: the status on arrival after the walking time. Credible: the data are fictional and say so, there are no ads and no accounts. | README and notes in the interface |
 | Testing early and often, testing the design and not the user | Every step has tests that run in CI. User tests are still needed for the new layout. | CI; open |
 
@@ -34,9 +34,43 @@ This page links every design decision of the interface to its source, to the pla
 | Show only the most important filters first and the rest on request | "More filters" holds distance, minimum rating and price and shows how many are active. | AC-12 tests |
 | Respect the limit of about seven items | Category has four choices, Time on foot six and Leave at seven. The shortlist holds seven places per guide. | AC-12 and AC-11 tests count them |
 
+## Filter design (article "Filter UX and UI Design" by Eleken)
+
+| Rule of the article | How TripRadar applies it | Check |
+| --- | --- | --- |
+| Keep frequently used filters visible and put rare ones under "More filters" | Category, Time on foot and Leave at are visible. Distance, Minimum rating and Price are behind the button. | AC-12 tests |
+| Always show that filters are active, even when they are hidden | The button shows the number of active hidden filters, and every active filter is a chip. | AC-12 and AC-13 tests |
+| Chips with removal per filter and a way to clear all | One click on a chip removes that filter. "Clear all" resets everything and is disabled while nothing is active. | AC-12 and AC-13 tests |
+| Do not collapse filter groups by themselves | "More filters" stays open while filters change and after Clear all. | AC-13 test |
+| Keep the layout stable while filtering | The line for chips has a fixed height ("No filters applied"), so the results do not move. | AC-13 test measures the position of the results |
+| Precise button labels | "More filters" becomes "Fewer filters" when it is open. "Reset" became "Clear all". | AC-13 test |
+| Instant results are preferred | Every filter applies at once, without an Apply button. | All filter tests |
+| Filtering and sorting are different things | Sorting has its own list next to the results and is not a chip. "Clear all" also restores the sort order. | AC-08 and AC-13 tests |
+| Show why an item is in the result | Every card shows walking time, price, rating and (with a time) the status on arrival. | AC-03, AC-07, AC-08 tests |
+
+The article does not give a number of options per group and does not cover accessibility or consistency. The limit of about seven items comes from the project owner. Consistency comes from the article "User interface".
+
+## Consistent controls (AC-13)
+
+Every control in the filter bar is at least 40 px high and has the same corner radius and border. Choice buttons sit in equal-width grids (three, four and two columns). A selected choice has the same fill, text colour and weight in every group, including the category rows. The values are shared tokens in `style.css` (`--control-h`, `--control-radius`, `--selected-bg`).
+
+## Accessibility audit (12 December 2026)
+
+| Check | Result |
+| --- | --- |
+| axe-core 4.10.2 with the tags WCAG 2.0, 2.1 and 2.2 A and AA and best practices, on the start views, the open filters with chips, the empty result, the details, the comparison, the shortlist and a narrow screen | no violations after the fix of the landmark (the filters were an `aside` inside `main`) |
+| Skip link | "Skip to results" is the first tab stop and moves the focus to the results heading |
+| Target size | Interactive elements are at least 36 px high and 24 px wide, the heart is 44 px. The WCAG 2.2 minimum is 24 px |
+| Focus | A dialog returns the focus to its opener when it is closed with Esc. The focus ring is a 3 px outline |
+| Status messages | Saving a place and removing it are announced in status regions |
+| Landmarks and language | one `main`, the filters are a labelled region, one top-level heading, `lang="en"` |
+
+Trade-off: the button for more filters changes its label as the project owner asked and keeps `aria-expanded`. A screen reader reads "Fewer filters, expanded".
+
 ## Known limits
 
 - No user test of the new layout and the shortlist has been run.
-- Colour contrast and keyboard use have not been audited yet (AC-13).
+- Automated checks cannot replace a test with people, including people who use a screen reader. Nobody has used TripRadar with a screen reader yet.
+- The sheet [`docs/USABILITY-TEST-FILTERS.md`](USABILITY-TEST-FILTERS.md) prepares a test of the new filter bar. It has not been run.
 - The result line repeats the active filters that the chips show. It stays because it is read out by screen readers.
-- Chips are 32 px high, the heart button is 44 px. A full check of target sizes belongs to AC-13.
+- Chips are 36 px high and the heart button is 44 px. The target for filter controls is 40 px.

@@ -11,6 +11,7 @@
   <script defer src="app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#results-heading">Skip to results</a>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m16 16 5 5"/></symbol>
@@ -48,35 +49,35 @@
       </div>
     </section>
     <section id="explore" class="workspace" aria-label="Explore places">
-      <aside class="filters" aria-label="Place filters">
-        <div class="filter-title"><h2><svg class="icon"><use href="#i-filter"/></svg> Filters</h2><button id="reset" class="text-btn" type="button">Reset</button></div>
+      <section class="filters" aria-label="Place filters">
+        <div class="filter-title"><h2><svg class="icon"><use href="#i-filter"/></svg> Filters</h2><button id="reset" class="text-btn" type="button" disabled>Clear all</button></div>
         <fieldset id="group-category"><legend>Category</legend><div id="categories"></div></fieldset>
         <fieldset id="group-time"><legend>Time on foot</legend>
-          <div id="time-presets" aria-label="Walking time budget"></div>
+          <div id="time-presets" class="choice-grid" aria-label="Walking time budget"></div>
         </fieldset>
         <fieldset id="group-leave"><legend><label for="leave-select">Leave at</label></legend>
           <select id="leave-select"></select>
           <div id="leave-custom" class="leave-custom" hidden><label for="leave-time">Time of your own</label><input type="time" id="leave-time"></div>
           <label id="open-only-row" class="check" hidden><input type="checkbox" id="open-only" checked> Only places open on arrival</label>
         </fieldset>
-        <button type="button" id="more-filters-toggle" class="more-toggle" aria-expanded="false" aria-controls="more-filters-body"><span>More filters</span><span id="more-filters-count" class="count-badge" hidden>0</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg></button>
+        <button type="button" id="more-filters-toggle" class="more-toggle" aria-expanded="false" aria-controls="more-filters-body"><span class="toggle-text">More filters</span><span id="more-filters-count" class="count-badge" hidden>0</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg></button>
         <div id="more-filters-body" hidden>
           <fieldset id="group-radius"><legend>Search radius</legend>
             <div class="radius-line"><label for="radius">Within</label><output id="radius-value" for="radius">10 km</output></div>
             <input type="range" id="radius" min="1" max="20" step="1" value="10">
             <div class="scale"><span>1 km</span><span>20 km</span></div>
-            <div id="presets" aria-label="Radius presets"></div>
+            <div id="presets" class="choice-grid" aria-label="Radius presets"></div>
           </fieldset>
           <fieldset id="group-rating"><legend><label for="rating">Minimum rating</label></legend>
             <select id="rating"><option value="0">Any rating</option><option value="4">4.0+ stars</option><option value="4.5">4.5+ stars</option><option value="4.7">4.7+ stars</option><option value="4.9">4.9+ stars</option></select>
           </fieldset>
           <fieldset id="group-price"><legend>Price</legend>
-            <div id="price-presets" aria-label="Price limit"></div>
+            <div id="price-presets" class="choice-grid" aria-label="Price limit"></div>
           </fieldset>
         </div>
-      </aside>
+      </section>
       <section class="results" aria-labelledby="results-heading">
-        <div class="results-head"><div><h2 id="results-heading" tabindex="-1">Places to explore</h2><p id="result-count" role="status"></p><ul id="active-filters" class="chips" aria-label="Filters in use" hidden></ul></div><div class="results-tools">
+        <div class="results-head"><div><h2 id="results-heading" tabindex="-1">Places to explore</h2><p id="result-count" role="status"></p><div class="chips-line"><p id="no-filters" class="chips-empty">No filters applied</p><ul id="active-filters" class="chips" aria-label="Filters in use" hidden></ul></div></div><div class="results-tools">
           <label id="sort-field" class="sort-field"><span class="sr">Sort by</span>
             <select id="sort"><option value="rating">Best rated</option><option value="nearest">Nearest first</option><option value="price">Lowest price</option><option value="reviews">Most reviewed</option></select></label></div></div>
         <div id="tray" class="tray" hidden>
