@@ -51,18 +51,34 @@ To add a guide, append an entry to `cities` in `places.js` with a stable ID, dis
 
 Set east and north offsets in metres from the city origin. Filtering compares their unrounded radial distance with the selected radius, including equality. Add independently calculated expected names and distances in the Node checks and exercise the new guide from the city field in the browser suite.
 
+## Verification and traceability
+
+Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c78694438`). Later commits only change documentation and test tags.
+
+| Requirement | Check | Evidence |
+| --- | --- | --- |
+| AC-01: each eligible Barcelona restaurant appears exactly once, including the 10,000 m boundary ([issue #1](https://github.com/fidelith/TripRadar/issues/1)) | Node.js checks in `tests/search.test.cjs`. Robot tests tagged `AC-01` in `tests/acceptance.robot` (exact boundary, 100 predefined searches). | [CI run on `e196413`](https://github.com/fidelith/TripRadar/actions/runs/47879519099): Node.js 7 of 7, Robot 9 of 9 |
+| AC-02: at least two of three first-time users open a qualifying restaurant's details unaided within 30 seconds | Manual trial, protocol in [`tests/AC-02-usability.md`](tests/AC-02-usability.md) | 3 of 3 passed, 7.89 s to 9.45 s on `e196413` |
+| Keep the traveller's filters when an empty search can be widened ([issue #5](https://github.com/fidelith/TripRadar/issues/5), [PR #4](https://github.com/fidelith/TripRadar/pull/4)) | Robot tests tagged `widen`, regression test tagged `regression` (Reset restores all defaults) | [CI run on `e196413`](https://github.com/fidelith/TripRadar/actions/runs/47879519099). The tests-only commit `05f3552` failed 7 of 9 because the button did not exist yet. |
+
+Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
+
+Tools: Robot Framework runs the user workflow in Chrome, and GitHub Actions runs the Node.js and Robot checks on every relevant push ([workflow](.github/workflows/acceptance.yml)). SonarQube Community Build was run once on the application sources for [PR #2](https://github.com/fidelith/TripRadar/pull/2): quality gate passed, no open issues, 95.8% coverage and 0.0% duplication on new code. That temporary scan workflow has since been removed from the repository.
+
+Limits: the data are fictional and the tests cover selected cases in Chrome. AC-02 rests on three participants, one laptop and an observer from the project team. Production readiness has not been assessed.
+
 ## Optional tests
 
-With Node.js 18 or newer, run the dependency-free search checks from the app folder:
+With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-free search checks from the app folder:
 
 ```sh
 node tests/search.test.cjs
 ```
 
-For the browser acceptance suite, install Python, Chrome and the two optional test packages. Selenium may need internet access the first time it obtains a matching browser driver.
+For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.
 
 ```sh
-python -m pip install robotframework robotframework-seleniumlibrary
+python -m pip install robotframework==7.3.2 robotframework-seleniumlibrary==6.7.1
 python -m robot --outputdir test-results tests/acceptance.robot
 ```
 
