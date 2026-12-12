@@ -444,6 +444,41 @@ One Place Alone Has No Verdict
     Page Should Not Contain Element    id=verdict
     Page Should Not Contain Element    css=td[data-best]
 
+The Details Open The Place In The Maps App
+    [Tags]    AC-10
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Click Button    css=button[aria-label="Details for Quadrat Kitchen"]
+    ${href}=    Get Element Attribute    id=detail-maps    href
+    Should Be Equal    ${href}    https://www.google.com/maps/search/?api=1&query=49.48721,8.47971
+    Element Attribute Value Should Be    id=detail-maps    target    _blank
+    ${rel}=    Get Element Attribute    id=detail-maps    rel
+    Should Contain    ${rel}    noopener
+    Element Text Should Be    id=detail-maps    Open in Google Maps
+    Element Should Contain    id=maps-note    Fictional place
+    Element Should Contain    id=maps-note    position only
+
+The Position Follows The Guide
+    [Tags]    AC-10
+    Set Filters    Restaurants    10    0
+    Click Button    css=button[aria-label="Details for Olive Table"]
+    ${href}=    Get Element Attribute    id=detail-maps    href
+    Should Be Equal    ${href}    https://www.google.com/maps/search/?api=1&query=41.38703,2.05015
+
+The Comparison Has A Map Link For Every Place
+    [Tags]    AC-10
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Click Button    css=button[data-toggle="quadrat-kitchen"]
+    Click Button    css=button[data-toggle="neckar-table"]
+    Click Button    id=open-compare
+    Page Should Contain Element    xpath=//table[contains(@class,"comparison")]//th[@scope="row"][normalize-space()="Map"]
+    ${first}=    Get Element Attribute    css=a[data-maps="quadrat-kitchen"]    href
+    ${second}=    Get Element Attribute    css=a[data-maps="neckar-table"]    href
+    Should Be Equal    ${first}    https://www.google.com/maps/search/?api=1&query=49.48721,8.47971
+    Should Be Equal    ${second}    https://www.google.com/maps/search/?api=1&query=49.49052,8.48353
+    Element Should Contain    id=maps-note    Fictional places
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}

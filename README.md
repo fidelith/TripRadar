@@ -67,6 +67,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-07: after choosing a time to leave every place shows the arrival time and whether it is open on arrival (open until, closes soon, opens later, opens tomorrow); by default only places open on arrival are listed ([issue #17](https://github.com/fidelith/TripRadar/issues/17), branch `next`) | Node.js tests in `tests/hours.test.cjs` for the parser, the status boundaries, hours across midnight, the search filter and the data of every guide. Robot tests tagged `AC-07` for the filter, the unchecked box, the closing-soon status, Reset, the empty result, the details, the comparison and Now. | CI run on the pull request into `next` |
 | AC-08: the traveller sorts the places (Best rated, Nearest first, Lowest price, Most reviewed) and limits the price (Free, up to €, up to €€), combined with all other filters ([issue #19](https://github.com/fidelith/TripRadar/issues/19), branch `next`) | Node.js tests in `tests/sort.test.cjs` for each order and its tie-breaks, the ten-place limit after sorting, the price limit and the price data of every guide. Robot tests tagged `AC-08` for the sort control, the price buttons, the combination, Reset, the empty result and the unchanged Barcelona results. | CI run on the pull request into `next` |
 | AC-09: the comparison marks the best value in each row and names a pick with reasons ([issue #23](https://github.com/fidelith/TripRadar/issues/23), branch `next`) | Node.js tests in `tests/verdict.test.cjs` for the marks, the points, the tie-breaks, the opening-status rule and the texts. Robot tests tagged `AC-09` for the marks, the pick with its note, equal values, the time to leave and a single place. | CI run on the pull request into `next` |
+| AC-10: the details and the comparison open a place in the maps app that fits the device (Apple Maps on iPhone and iPad, the chosen app on Android, Google Maps in the browser otherwise) ([issue #25](https://github.com/fidelith/TripRadar/issues/25), branch `next`) | Node.js tests in `tests/maps-link.test.cjs` for the positions (calculated separately), the three link formats, the platform detection and the distance of every place. Robot tests tagged `AC-10` for the details, the comparison and the note. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -82,6 +83,10 @@ Every fictional place has opening hours, written as `11:30-14:30 18:00-22:30` in
 
 The comparison of two or three places marks the best value in each row (distance, walking time, rating, reviews, price). Places that share the best value share the mark, and a row where all values are equal has none. "Our pick" is the place with the highest total of points over walking time, rating and price: one point for every other place it beats and half a point for every tie. With a time to leave, only places that are open on arrival are considered unless none is. Ties go to rating, then distance, then name. It is a simple rule with equal weights on fictional data, not a review.
 
+## Open in Maps
+
+The details and the comparison link to the maps app of the device. The app reads the platform from the user agent: Apple Maps (`https://maps.apple.com/?ll=…&q=…`) on iPhone and iPad, the maps app chosen on the device (`geo:…`) on Android and Google Maps in the browser (`https://www.google.com/maps/search/?api=1&query=…`) everywhere else. The position of a place is the origin of its guide moved by the east and north offsets. The places are fictional, so the pin marks a spot in the real city and not a real business. The app itself sends nothing. A request goes out only when the traveller selects the link.
+
 ## Optional tests
 
 With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-free search checks from the app folder:
@@ -91,6 +96,7 @@ node tests/search.test.cjs
 node tests/hours.test.cjs
 node tests/sort.test.cjs
 node tests/verdict.test.cjs
+node tests/maps-link.test.cjs
 ```
 
 For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.

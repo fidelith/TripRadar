@@ -40,9 +40,9 @@ const TripRadar = (() => {
   ];
   const cities = [
     {id: "barcelona", name: "Barcelona", country: "Spain", region: "Catalonia",
-      aliases: [], origin: "Plaça de Catalunya", hero: "barcelona", places},
+      aliases: [], origin: "Plaça de Catalunya", lat: 41.38703, lon: 2.17001, hero: "barcelona", places},
     {id: "lisbon", name: "Lisbon", country: "Portugal", region: "",
-      aliases: ["Lisboa"], origin: "Rossio Square", hero: "lisbon",
+      aliases: ["Lisboa"], origin: "Rossio Square", lat: 38.7139, lon: -9.1393, hero: "lisbon",
       places: [
         {id: "tile-table", name: "Tile Table", category: "Restaurants", kind: "Portuguese lunch counter",
           east: 720, north: 960, rating: 4.8, reviews: 182, price: "€€", image: "market",
@@ -74,7 +74,7 @@ const TripRadar = (() => {
           description: "Light timber, linen curtains and deep window seats fill the upper floor of a hillside house."}
       ]},
     {id: "madrid", name: "Madrid", country: "Spain", region: "",
-      aliases: [], origin: "Puerta del Sol", hero: "madrid",
+      aliases: [], origin: "Puerta del Sol", lat: 40.41689, lon: -3.70379, hero: "madrid",
       places: [
         {id: "saffron-counter", name: "Saffron Counter", category: "Restaurants", kind: "Market tapas",
           east: 510, north: 680, rating: 4.8, reviews: 246, price: "€€", image: "market",
@@ -106,7 +106,7 @@ const TripRadar = (() => {
           description: "Breakfast tables line a bright interior patio with climbing vines and painted shutters."}
       ]},
     {id: "mannheim", name: "Mannheim", country: "Germany", region: "Baden-Württemberg",
-      aliases: [], origin: "Water Tower", hero: null,
+      aliases: [], origin: "Water Tower", lat: 49.48361, lon: 8.47556, hero: null,
       places: [
         {id: "quadrat-kitchen", name: "Quadrat Kitchen", category: "Restaurants", kind: "Seasonal lunch kitchen",
           east: 300, north: 400, rating: 4.7, reviews: 156, price: "€€", image: "olive",
@@ -289,6 +289,34 @@ const TripRadar = (() => {
     return `Our pick: ${verdict.pick.name} — ${verdict.reasons.join(", ")}${verdict.note ? ". " + verdict.note : ""}`;
   }
 
+  /* Position of a place: the origin of the guide moved by the east and north offsets (spherical earth, five decimals). */
+  function placePosition(city, place) {
+    const earthRadius = 6371008.8;
+    const degrees = radians => radians * 180 / Math.PI;
+    const round = value => Math.round(value * 1e5) / 1e5;
+    return {
+      lat: round(city.lat + degrees(place.north / earthRadius)),
+      lon: round(city.lon + degrees(place.east / (earthRadius * Math.cos(city.lat * Math.PI / 180))))
+    };
+  }
+  /* The maps app that fits the device: Apple Maps on iPhone and iPad, the chosen maps app on Android, Google Maps
+     in the browser everywhere else. An iPad that reports itself as a Mac has touch points. */
+  function detectPlatform(userAgent = "", touchPoints = 0) {
+    if (/Android/i.test(userAgent)) return "android";
+    if (/iPhone|iPad|iPod/.test(userAgent)) return "ios";
+    if (/Macintosh/.test(userAgent) && touchPoints > 1) return "ios";
+    return "web";
+  }
+  function mapsUrl(platform, {lat, lon}, name) {
+    const label = encodeURIComponent(name);
+    if (platform === "ios") return `https://maps.apple.com/?ll=${lat},${lon}&q=${label}`;
+    if (platform === "android") return `geo:${lat},${lon}?q=${lat},${lon}(${label})`;
+    return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+  }
+  function mapsLabel(platform) {
+    return platform === "ios" ? "Open in Apple Maps" : platform === "android" ? "Open in Maps" : "Open in Google Maps";
+  }
+
   /* Estimated walking time: straight-line distance x 1.3 (detour) at 5 km/h = metres x 39 / 2500 minutes. */
   function walkingMinutes(place) {
     return Math.round(distance(place) * 39 / 2500);
@@ -305,6 +333,7 @@ const TripRadar = (() => {
       (metres / 1000).toLocaleString("en-GB", {maximumFractionDigits: 3}) + " km";
   }
   return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk,
-    parseHours, formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict};
+    parseHours, formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict,
+    placePosition, detectPlatform, mapsUrl, mapsLabel};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadar;

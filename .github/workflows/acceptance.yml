@@ -32,6 +32,8 @@ jobs:
         run: node tests/sort.test.cjs
       - name: Run comparison verdict checks
         run: node tests/verdict.test.cjs
+      - name: Run maps link checks
+        run: node tests/maps-link.test.cjs
       - name: Install browser test dependencies
         run: python -m pip install robotframework==7.3.2 robotframework-seleniumlibrary==6.7.1
       - name: Run acceptance suite in Chrome
