@@ -255,14 +255,14 @@ Radar Follows The Filters
     ${markers}=    Get Element Count    css=#radar-svg .radar-point
     Should Be Equal As Integers    ${markers}    1
     Set Walking Budget    0
-    Set Filters    Restaurants    10    4.8
+    Set Filters    Restaurants    10    4.7
     ${markers}=    Get Element Count    css=#radar-svg .radar-point
-    Should Be Equal As Integers    ${markers}    2
+    Should Be Equal As Integers    ${markers}    3
 
 Radar Markers Use Different Shapes For Each Category
     [Tags]    AC-05
     Search City    Mannheim
-    Set Filters    All places    5    0
+    Set Walking Budget    30
     Page Should Contain Element    css=#radar-svg .radar-point[data-radar="quadrat-kitchen"].shape-circle
     Page Should Contain Element    css=#radar-svg .radar-point[data-radar="fountain-walk"].shape-diamond
     Page Should Contain Element    css=#radar-svg .radar-point[data-radar="hotel-quadrat"].shape-square

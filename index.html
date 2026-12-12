@@ -64,6 +64,24 @@
       </aside>
       <section class="results" aria-labelledby="results-heading">
         <div class="results-head"><div><h2 id="results-heading">Places to explore</h2><p id="result-count" role="status"></p></div><span id="sort-note">Highest rated first</span></div>
+        <section id="radar" class="radar" aria-labelledby="radar-heading" hidden>
+          <div class="radar-head">
+            <div><h3 id="radar-heading">Radar</h3><p class="radar-sub">Minutes on foot from <span id="radar-origin"></span></p></div>
+            <button type="button" id="radar-toggle" class="text-btn" aria-expanded="true" aria-controls="radar-body">Hide radar</button>
+          </div>
+          <div id="radar-body" class="radar-body">
+            <svg id="radar-svg" viewBox="-125 -125 250 250" role="group" aria-label="Radar of the listed places. Rings show minutes on foot."></svg>
+            <div class="radar-side">
+              <ul class="radar-legend" aria-label="Marker shapes">
+                <li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="shape-fill circle" r="6"/></svg>Restaurants</li>
+                <li><svg viewBox="-8 -8 16 16" aria-hidden="true"><rect class="shape-fill diamond" x="-5" y="-5" width="10" height="10" transform="rotate(45)"/></svg>Attractions</li>
+                <li><svg viewBox="-8 -8 16 16" aria-hidden="true"><rect class="shape-fill square" x="-5" y="-5" width="10" height="10"/></svg>Stays</li>
+              </ul>
+              <p class="radar-note">Rings and positions are estimates. Select a marker to see the place.</p>
+              <div id="radar-readout" class="radar-readout" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
         <div id="tray" class="tray" hidden>
           <div><strong id="tray-count"></strong><small id="tray-help"></small></div>
           <button id="open-compare" class="primary">Compare places <svg class="icon"><use href="#i-arrow"/></svg></button>
