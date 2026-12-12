@@ -6,11 +6,11 @@ TripRadar is an offline prototype of a city guide. It answers one question: **wh
 
 - **Find places in 2,066 cities.** Four curated guides (Barcelona, Lisbon, Madrid and Mannheim) have hand-made places. Every other city of the city database gets a generated guide of 12 fictional places. The search bar suggests cities while you type.
 - **Filter and sort.** Category, time on foot and the time to leave (with "open on arrival") are always shown. Distance, minimum rating and price sit behind "More filters". Every filter that is not at its default is a chip that removes itself. The places can be sorted by rating, distance, price or number of reviews.
-- **Decide.** Compare two or three places (the best value in each row is marked, "Our pick" gives a reason), keep a shortlist of up to seven places and open a place in the maps app of the device.
-- **Swipe, match and plan with friends.** After a login (a simulated account) the Reels tab shows short videos of places, one city at a time with a range and a category. A like counts for every trip with that city. Friends are added by request, a trip is a group of friends with cities, and its podium shows the places most of the group likes. People who visited can review a place.
+- **Decide.** Compare two or three places (the best value in each row is marked, "Our pick" gives a reason), like places and add them to a trip, and open a place in the maps app of the device.
+- **Swipe, match and plan with friends.** Reels open at once with short videos of places, one city at a time, narrowed by range, minutes on foot, category and your taste. Guests can watch, compare and explore. A login (a simulated account) is needed to like, review, add friends and plan trips. A like counts for every trip with that city, a trip is a group of friends with cities, and its podium and trip board show what the group likes. A bell shows friend requests and changes on a podium.
 - **Static files only.** The app works offline and over plain HTTP, needs no account and no server and tracks nothing. A request leaves the page only when the traveller selects a map link or the link to GeoNames.
 
-Status: a prototype for the course "Software Life Cycle". The demo version is the tag `demo-e196413` (requirements AC-01 and AC-02). The branch `next` continues the prototype with AC-03 to AC-23. Every step has an issue, a criterion, tests that were written first and a pull request.
+Status: a prototype for the course "Software Life Cycle". The demo version is the tag `demo-e196413` (requirements AC-01 and AC-02). The branch `next` continues the prototype with AC-03 to AC-34. Every step has an issue, a criterion, tests that were written first and a pull request.
 
 ## Run locally
 
@@ -38,14 +38,14 @@ Type a city into the search field and choose a suggestion with the mouse or with
 | Mannheim, Germany (curated, no photo) | Water Tower | 12 | The 15 min budget on a walking scale |
 | Any other city of the database (generated) | City centre | 12 | Search for "Paris", "Köln" or "Tokyo" |
 
-All distances are straight-line distances from the guide's origin. Switching cities keeps your filters and clears the previous city's comparison and choice. The shortlist is kept per guide.
+All distances are straight-line distances from the guide's origin. Switching cities keeps your filters and clears the previous city's comparison. Likes are kept for every place of every guide.
 
 ## Try the Barcelona assignment
 
 1. Search for **Barcelona** in the top bar. The starting point is Plaça de Catalunya.
 2. Select **Restaurants** in the category list. The distance (10 km) and the minimum rating (Any rating) are the defaults. If you changed them, open **More filters** to set them again or select **Clear all**.
 3. The two results are **Olive Table** at **9,999 m** and **Market Kitchen** at **10,000 m**. Open **Details** for Market Kitchen to finish the lunch task.
-4. To compare, select **Compare** on two or three cards, then **Compare places**. Open a place's details and select **Choose this place** to record your choice.
+4. To compare, select **Compare** on two or three cards, then **Compare places**. Open a place's details to see its hours and open it in the maps app.
 
 Increasing the restaurant distance to 20 km (open **More filters**) also shows **Cedar Cafe** at **10,001 m** and **Hilltop Grill** at **18,000 m**. The rating filter is inclusive. Results are ranked by the chosen sort order (by default rating, then review count) with a maximum of ten. Comparison selections stay available as you adjust filters. Reload the page for a fresh session.
 
@@ -56,11 +56,11 @@ Places, ratings, reviews, prices, opening hours and positions are fictional. The
 | File | Purpose |
 | --- | --- |
 | `index.html` and `style.css` | Page layout, controls and responsive design |
-| `app.js` | The interface of Explore: search bar, filters, cards, details, comparison, shortlist |
+| `app.js` | The interface of Explore: search bar, filters, cards, details, comparison |
 | `social.js` | The rules of the social layer: likes, reviews, friends, trips, group ranking, login (no page code) |
-| `shell.js` | The interface of the social layer: login, reels, friends, trips with the podium, profile |
+| `shell.js` | The interface of the social layer: guest and login, reels, friends, trips with the podium and the board, the bell, profile, for restaurants, dark mode |
 | `social.css` | Login, navigation and the social views in a glass look |
-| `places.js` | The curated guides and the rules: distance, filters, sorting, walking time, opening status, comparison verdict, links to maps, shortlist and chip labels |
+| `places.js` | The curated guides and the rules: distance, filters, sorting, walking time, opening status, comparison verdict, links to maps and chip labels |
 | `cities-data.js` | The city database (generated, see below) |
 | `guides.js` | The lookup of a city, the suggestions and the generator of guides |
 | `assets/` | Offline destination and place imagery and the 35 reels in `assets/reels` |
@@ -87,7 +87,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-08: the traveller sorts the places (Best rated, Nearest first, Lowest price, Most reviewed) and limits the price (Free, up to €, up to €€), combined with all other filters ([issue #19](https://github.com/fidelith/TripRadar/issues/19), branch `next`) | Node.js tests in `tests/sort.test.cjs` for each order and its tie-breaks, the ten-place limit after sorting, the price limit and the price data of every guide. Robot tests tagged `AC-08` for the sort control, the price buttons, the combination, Reset, the empty result and the unchanged Barcelona results. | CI run on the pull request into `next` |
 | AC-09: the comparison marks the best value in each row and names a pick with reasons ([issue #23](https://github.com/fidelith/TripRadar/issues/23), branch `next`) | Node.js tests in `tests/verdict.test.cjs` for the marks, the points, the tie-breaks, the opening-status rule and the texts. Robot tests tagged `AC-09` for the marks, the pick with its note, equal values, the time to leave and a single place. | CI run on the pull request into `next` |
 | AC-10: the details and the comparison open a place in the maps app that fits the device (Apple Maps on iPhone and iPad, the chosen app on Android, Google Maps in the browser otherwise) ([issue #25](https://github.com/fidelith/TripRadar/issues/25), branch `next`) | Node.js tests in `tests/maps-link.test.cjs` for the positions (calculated separately), the three link formats, the platform detection and the distance of every place. Robot tests tagged `AC-10` for the details, the comparison and the note. | CI run on the pull request into `next` |
-| AC-11: the traveller keeps a shortlist of up to seven places per guide with a heart button, an Undo after removing, a shortlist dialog and a comparison of the saved places, kept in the browser ([issue #27](https://github.com/fidelith/TripRadar/issues/27), branch `next`) | Node.js tests in `tests/shortlist.test.cjs` for adding, the limit of seven, removing, restoring and damaged storage. Robot tests tagged `AC-11` for saving, undo, the dialog, persistence per guide, the limit, comparing, the empty state and saving from the details. | CI run on the pull request into `next` |
+| AC-11 (retired in AC-27, replaced by likes and the plus): the traveller kept a shortlist of up to seven places per guide with a heart button, an Undo after removing, a shortlist dialog and a comparison of the saved places, kept in the browser ([issue #27](https://github.com/fidelith/TripRadar/issues/27), branch `next`) | Node.js tests in `tests/shortlist.test.cjs` for adding, the limit of seven, removing, restoring and damaged storage. Robot tests tagged `AC-11` for saving, undo, the dialog, persistence per guide, the limit, comparing, the empty state and saving from the details. | CI run on the pull request into `next` |
 | AC-12: only the essential filters are shown first (Category, Time on foot, Leave at), the rest sits behind "More filters" with a count of active filters, the time controls appear only when they apply and active filters are chips that remove themselves ([issue #29](https://github.com/fidelith/TripRadar/issues/29), branch `next`, see [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md)) | Node.js tests in `tests/filters.test.cjs` for the chip labels, their order and the count. Robot tests tagged `AC-12` for the first view, the expansion, the number of choices per group, the conditional controls and the chips. | CI run on the pull request into `next` |
 | AC-13: a consistent filter bar (same height, corner radius, grids and selected look, "More filters" and "Fewer filters", "Clear all", a stable results area) and an accessibility audit (axe-core, skip link, landmarks, target sizes, focus, announcements) ([issue #31](https://github.com/fidelith/TripRadar/issues/31), branch `next`, see [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md)) | Robot tests tagged `AC-13` (measurements and axe-core audits tagged `audit`). | CI run on the pull request into `next` |
 | AC-14: a city database with 2,066 cities from GeoNames and a generated guide of 12 fictional places for every city that has no hand-made guide, found by name, country, plain spelling and other names ([issue #33](https://github.com/fidelith/TripRadar/issues/33), branch `next`) | Node.js tests in `tests/cities-build.test.cjs` (selection, aliases, identifiers) and `tests/guides.test.cjs` (the data, the lookup, the generator for every city). Robot tests tagged `AC-14` for a generated guide, the other spellings, the same places on every visit and the other functions. | CI run on the pull request into `next` |
@@ -100,6 +100,17 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-21: a trip needs a name, a city with reels and at least one friend, and only friends can join ([issue #45](https://github.com/fidelith/TripRadar/issues/45), branch `next`) | `tests/social.test.cjs`. Robot tests tagged `AC-21`. | CI run on the pull request into `next` |
 | AC-22: likes in a trip's cities count for the trip, the podium shows three places per category with "N of M like this", ties go by rating and name, a veto removes a place and can be undone ([issue #46](https://github.com/fidelith/TripRadar/issues/46), branch `next`) | `tests/social.test.cjs`. Robot tests tagged `AC-22` with a podium that was calculated by hand. | CI run on the pull request into `next` |
 | AC-23: the signed-in views have a glass look, work on a laptop and a narrow window and pass the axe-core audit ([issue #47](https://github.com/fidelith/TripRadar/issues/47), branch `next`) | Robot tests tagged `AC-23`: axe-core over login, reels with the reviews panel, a trip, friends and profile, and no horizontal scrolling at 500 px. | CI run on the pull request into `next` |
+| AC-24: a guest can use Explore, watch Reels and compare. Likes, reviews, friends, trips and the profile ask for a login in a window, and after the login the guest's action is carried out. Tabs that need a login show a lock ([issue #49](https://github.com/fidelith/TripRadar/issues/49), branch `next`) | Robot tests tagged `AC-24` for each of these paths. | CI run on the pull request into `next` |
+| AC-25: Reels open at once with the last city (Barcelona at first). The filters sit at the top left next to "Change filters". The filter window searches every city and says "There are no reels in ... yet" where none exist ([issue #50](https://github.com/fidelith/TripRadar/issues/50), branch `next`) | Robot tests tagged `AC-25`, among them the position of the filter row. | CI run on the pull request into `next` |
+| AC-26: a Compare button in the reels and in the navigation of every view fills the same selection as Explore, three places at most, one city at a time ([issue #51](https://github.com/fidelith/TripRadar/issues/51), branch `next`) | Robot tests tagged `AC-26`. | CI run on the pull request into `next` |
+| AC-27: a heart (like) and a plus (add to a trip) replace the shortlist in Explore. Any place of any guide can be liked. The "Choose this place" button is gone ([issue #52](https://github.com/fidelith/TripRadar/issues/52), branch `next`) | `tests/social.test.cjs` (likes in generated cities). Robot tests tagged `AC-27`. | CI run on the pull request into `next` |
+| AC-28: the plus lists the trips and adds a place only to a trip that has its city. The trip page has a board with one place for lunch, dinner, something to see and where to sleep ([issue #53](https://github.com/fidelith/TripRadar/issues/53), branch `next`) | `tests/social.test.cjs` (adding, the slots). Robot tests tagged `AC-28`. | CI run on the pull request into `next` |
+| AC-29: the bell shows friend requests (accept or decline), accepted requests and changes on a trip's podium, and never likes ([issue #54](https://github.com/fidelith/TripRadar/issues/54), branch `next`) | `tests/social.test.cjs` (the bell, podium changes). Robot tests tagged `AC-29`. | CI run on the pull request into `next` |
+| AC-30: a reel says which friends liked the place, and the comparison has a row "N of M friends" ([issue #55](https://github.com/fidelith/TripRadar/issues/55), branch `next`) | `tests/social.test.cjs` (friends who like). Robot tests tagged `AC-30`. | CI run on the pull request into `next` |
+| AC-31: the reels can be narrowed to minutes on foot and to places open on arrival, each reel says what happens if you leave now, and a taste moves matching places to the front ([issue #56](https://github.com/fidelith/TripRadar/issues/56), branch `next`) | `tests/social.test.cjs` (minutes, open on arrival, taste). Robot tests tagged `AC-31`. | CI run on the pull request into `next` |
+| AC-32: a restaurant joins with a name, a city and a video. Without a video the form is refused ([issue #57](https://github.com/fidelith/TripRadar/issues/57), branch `next`) | `tests/social.test.cjs`. Robot tests tagged `AC-32`. | CI run on the pull request into `next` |
+| AC-33: the profile filters the likes by city and category and groups them by city ([issue #58](https://github.com/fidelith/TripRadar/issues/58), branch `next`) | Robot tests tagged `AC-33`. | CI run on the pull request into `next` |
+| AC-34: dark mode is kept across reloads and passes the axe-core audit. The footer stays at the bottom of the window on short pages ([issue #59](https://github.com/fidelith/TripRadar/issues/59), branch `next`) | Robot tests tagged `AC-34`. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -111,10 +122,15 @@ Limits: the data are fictional and the tests cover selected cases in Chrome. AC-
 
 The social layer is a simulation that runs in the browser. Nothing is sent anywhere.
 
-- **Login.** The test account is `tom@tripradar.app` with any password. "Create an account" makes a new, empty account that is stored in the browser. Passwords are not stored or checked.
-- **Reels.** Choose a city (Barcelona, Lisbon, Madrid or Mannheim), a range from the centre and a category, then scroll through the videos. The heart or a double click likes a place. Likes are kept in the browser. The reviews panel shows reviews of people who were there. To write one, confirm a visit by location or receipt. Both checks are simulated and always succeed after a short wait.
-- **Friends.** The three friends at the start and the other people of the list are fictional. A request is accepted after ten seconds. Their likes follow a fixed rule, so a friend always likes the same places.
-- **Trips.** A trip is a group of friends with one or more cities. Every like in those cities counts for the trip, so nobody has to sort likes into groups. The trip page shows a podium per category and "N of M like this". A veto removes a place and can be undone. "Swipe for this trip" opens the feed for the cities of the trip.
+- **Guest and login.** Without a login you can use Explore, watch Reels, read reviews and compare places. Likes, reviews, friends, trips and the profile open a login window and then carry on with what you wanted to do. Tabs that need a login show a lock. The test account is `tom@tripradar.app` with any password. "Create an account" makes a new, empty account that is stored in the browser. Passwords are not stored or checked.
+- **Reels.** They open at once with the city you used last (Barcelona at first). The row at the top left shows city, range and category, and "Change filters" opens a window with a city search (every city of the database, the four with reels offered first), range, minutes on foot, "open when I arrive" and your taste. A city without reels says so. The heart or a double click likes a place, Compare adds it to the comparison (the same selection as in Explore), the plus adds it to a trip, and a line says which friends liked it and what happens if you leave now.
+- **Reviews.** The panel shows reviews of people who were there. To write one, confirm a visit by location or receipt. Both checks are simulated and always succeed after a short wait.
+- **Friends.** The three friends at the start and the other people of the list are fictional. A request is accepted after ten seconds. One person (Sofia Rossi) has already asked you, and the bell lets you accept or decline.
+- **Trips.** A trip is a group of friends with one or more cities. Every like in those cities counts for the trip. The trip page shows a board with one place for lunch, dinner, something to see and where to sleep, a podium per category with "N of M like this", a veto that can be undone, and the places added with the plus. "Swipe for this trip" opens the feed for the cities of the trip.
+- **The bell.** It shows friend requests, accepted requests and changes on a trip's podium (a new number 1 or a new place on it). It does not show likes.
+- **Profile.** Your likes, filtered by city and category and grouped by city, and the category Reels start with.
+- **For restaurants.** A page in the footer explains how a restaurant joins. The form needs a name, a city and a video and puts the entry "In review".
+- **Dark mode.** A button in the header switches the look and the choice is kept.
 - **Limits.** The people, the videos, the receipts and the location are not real. Only the four curated guides have reels. The simulation lives in one browser, so two real people cannot share a trip.
 
 ## Opening hours
@@ -129,9 +145,9 @@ The comparison of two or three places marks the best value in each row (distance
 
 The details and the comparison link to the maps app of the device. The app reads the platform from the user agent: Apple Maps (`https://maps.apple.com/?ll=…&q=…`) on iPhone and iPad, the maps app chosen on the device (`geo:…`) on Android and Google Maps in the browser (`https://www.google.com/maps/search/?api=1&query=…`) everywhere else. The position of a place is the origin of its guide moved by the east and north offsets. The places are fictional, so the pin marks a spot in the real city and not a real business. The app itself sends nothing. A request goes out only when the traveller selects the link.
 
-## Shortlist
+## Likes and the plus
 
-A heart button on every card and in the details saves a place. The shortlist keeps at most seven places per guide, in the order they were saved, in the local storage of the browser (no account, no sync, it also works over plain HTTP). Removing a place shows a message with Undo for eight seconds. The shortlist dialog lists the saved places with the walking time and the status on arrival and can compare them (the first three). Damaged storage is ignored.
+A heart on every card and in the details likes a place (it needs a login, a guest is asked to log in first). A plus adds the place to one of your trips when the trip includes the city. Your likes are listed in the profile. The earlier shortlist (AC-11) was retired and replaced by this.
 
 ## Interface design
 
@@ -139,7 +155,7 @@ The filters follow progressive disclosure: Category, Time on foot and Leave at a
 
 ## Accessibility audit
 
-The Robot suite runs axe-core (WCAG 2.0 to 2.2 A and AA and best practices) over the start views, the open filters with chips, the empty result, the details, the comparison, the shortlist and a narrow screen, and measures target sizes, the skip link and the landmarks. The package `axe-selenium-python` (version 3.0.0) provides axe-core 4.10.2, so install it together with the Robot packages. Details and limits are in [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md). A usability test sheet for the filter bar is in [`docs/USABILITY-TEST-FILTERS.md`](docs/USABILITY-TEST-FILTERS.md) and has not been run.
+The Robot suite runs axe-core (WCAG 2.0 to 2.2 A and AA and best practices) over the start views, the open filters with chips, the empty result, the details, the comparison, the login window, the reels with the filter window and the reviews panel, a trip, friends, the profile, the page for restaurants, dark mode and a narrow screen, and measures target sizes, the skip link and the landmarks. The package `axe-selenium-python` (version 3.0.0) provides axe-core 4.10.2, so install it together with the Robot packages. Details and limits are in [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md). A usability test sheet for the filter bar is in [`docs/USABILITY-TEST-FILTERS.md`](docs/USABILITY-TEST-FILTERS.md) and has not been run.
 
 ## City database
 

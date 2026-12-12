@@ -241,3 +241,121 @@ test("the distance rule of the guides is unchanged for the reel range", () => {
   const boundary = Social.reelFeed({cityIds: ["barcelona"], radiusKm: 10, category: "Restaurants"}).map(item => Places.distance(item.place)).sort((a, b) => a - b);
   assert.deepEqual(boundary.map(Math.round), [9999, 10000]);
 });
+
+test("any place of any guide can be liked and found again, also in generated cities", () => {
+  const state = fresh();
+  const generated = Social.itemFor("paris-fr/corner-cafe");
+  assert.ok(generated && generated.video === null && generated.place.name);
+  assert.equal(Social.itemFor("paris-fr/nothing"), null);
+  assert.equal(Social.itemFor("nowhere/none"), null);
+  assert.equal(Social.toggleLike(state, "tom", "paris-fr/corner-cafe"), true);
+  assert.ok(Social.hasLiked(state, "tom", "paris-fr/corner-cafe"));
+  assert.equal(Social.itemFor("barcelona/olive").video, "assets/reels/barcelona-olive.mp4");
+});
+
+test("the feed can be narrowed to minutes on foot and to places that are open on arrival", () => {
+  const walkable = Social.reelFeed({cityIds: ["mannheim"], minutes: 15});
+  const expected = Social.catalog.filter(item => item.cityId === "mannheim" && Places.walkingMinutes(item.place) <= 15);
+  assert.equal(walkable.length, expected.length);
+  assert.equal(walkable.length, 4);
+  assert.ok(walkable.every(item => Places.walkingMinutes(item.place) <= 15));
+  const noon = Social.reelFeed({cityIds: ["mannheim"], openOnly: true, leave: 12 * 60});
+  const all = Social.reelFeed({cityIds: ["mannheim"]});
+  assert.ok(noon.length > 0 && noon.length <= all.length);
+  assert.ok(noon.every(item => ["open", "closing"].includes(Places.placeStatus(item.place, 12 * 60).state)));
+  assert.equal(Social.reelFeed({cityIds: ["mannheim"], openOnly: true, leave: null}).length, all.length, "without a time nothing is filtered");
+});
+
+test("the person's taste moves matching places to the front of the feed and keeps the rest", () => {
+  const plain = Social.reelFeed({cityIds: ["barcelona"], viewer: "tom"});
+  const tasteful = Social.reelFeed({cityIds: ["barcelona"], viewer: "tom", tastes: ["markets"]});
+  assert.equal(tasteful.length, plain.length);
+  assert.deepEqual([...tasteful.map(item => item.key)].sort(), [...plain.map(item => item.key)].sort());
+  assert.equal(tasteful[0].key, "barcelona/market");
+  assert.deepEqual(Social.tasteMatches(Social.itemFor("barcelona/market"), ["markets", "views"]), ["markets"]);
+  assert.ok(Social.tasteTags(Social.itemFor("barcelona/mosaic")).includes("views"));
+  assert.ok(Social.tasteTags(Social.itemFor("barcelona/hilltop")).includes("fine"));
+  assert.deepEqual(plain.map(item => item.key), Social.reelFeed({cityIds: ["barcelona"], viewer: "tom", tastes: []}).map(item => item.key));
+});
+
+test("a place is added to a trip only when the trip has the city, and only once", () => {
+  const state = fresh();
+  const trip = Social.createTrip(state, {name: "Trip", cityIds: ["barcelona"], memberIds: ["mia"]}).trip;
+  assert.ok(Social.addToTrip(state, trip.id, "barcelona/olive").ok);
+  assert.equal(Social.addToTrip(state, trip.id, "barcelona/olive").ok, false);
+  assert.equal(Social.addToTrip(state, trip.id, "madrid/plaza-oven").ok, false);
+  assert.equal(Social.addToTrip(state, trip.id, "nowhere/none").ok, false);
+  assert.ok(Social.tripHas(trip, "barcelona/olive"));
+  Social.removeFromTrip(state, trip.id, "barcelona/olive");
+  assert.ok(!Social.tripHas(trip, "barcelona/olive"));
+  assert.deepEqual(Social.friendsWhoLike(state, "barcelona/olive"), ["lena"]);
+});
+
+test("the trip board takes one fitting place per slot and can be cleared", () => {
+  const state = fresh();
+  const trip = Social.createTrip(state, {name: "Trip", cityIds: ["barcelona"], memberIds: ["mia"]}).trip;
+  assert.deepEqual(Social.PLAN_SLOTS.map(slot => slot[0]), ["lunch", "dinner", "activity", "stay"]);
+  assert.ok(Social.setPlan(state, trip.id, "lunch", "barcelona/olive").ok);
+  assert.equal(Social.setPlan(state, trip.id, "lunch", "barcelona/mosaic").ok, false, "an attraction does not fit lunch");
+  assert.equal(Social.setPlan(state, trip.id, "lunch", "madrid/plaza-oven").ok, false, "another city");
+  assert.equal(Social.setPlan(state, trip.id, "brunch", "barcelona/olive").ok, false);
+  assert.ok(Social.setPlan(state, trip.id, "stay", "barcelona/linen").ok);
+  assert.equal(trip.plan.lunch, "barcelona/olive");
+  assert.ok(Social.setPlan(state, trip.id, "lunch", null).ok);
+  assert.equal(trip.plan.lunch, undefined);
+});
+
+test("the bell holds friend requests and podium changes, never likes", () => {
+  const state = fresh();
+  assert.deepEqual(Social.incomingRequests(state), ["sofia"]);
+  assert.equal(Social.unreadCount(state), 1);
+  assert.equal(Social.answerIncoming(state, "sofia", true), true);
+  assert.ok(Social.isFriend(state, "sofia"));
+  assert.equal(Social.answerIncoming(state, "sofia", true), false, "answered once");
+  assert.equal(Social.unreadCount(state), 0);
+  const trip = Social.createTrip(state, {name: "Lisbon days", cityIds: ["lisbon"], memberIds: ["mia"]}).trip;
+  const before = Social.podiumSnapshot(state);
+  Social.toggleLike(state, "tom", "barcelona/olive");
+  assert.deepEqual(Social.podiumChanges(before, Social.podiumSnapshot(state)), [], "a like outside the trip changes nothing");
+  const target = "lisbon/loft-do-sol";
+  assert.ok(!Social.hasLiked(state, "tom", target) && !Social.hasLiked(state, "mia", target));
+  const middle = Social.podiumSnapshot(state);
+  Social.toggleLike(state, "tom", target);
+  const messages = Social.podiumChanges(middle, Social.podiumSnapshot(state));
+  assert.deepEqual(messages, [`${trip.name}: ${Social.itemFor(target).place.name} entered the hotels podium`]);
+  Social.notify(state, messages[0], 5);
+  assert.equal(Social.unreadCount(state), 1);
+  Social.markNotesRead(state);
+  assert.equal(Social.unreadCount(state), 0);
+  const declined = Social.parseState(JSON.stringify(state));
+  assert.deepEqual(Social.incomingRequests(declined), []);
+});
+
+test("a friend request that is accepted leaves a note in the bell", () => {
+  const state = fresh();
+  Social.requestFriend(state, "noah", 0);
+  Social.resolveRequests(state, 10_000);
+  assert.equal(Social.notesOf(state)[0].text, "Noah Braun accepted your friend request");
+});
+
+test("a restaurant can join only with a name, a city and a video", () => {
+  const state = fresh();
+  assert.equal(Social.submitRestaurant(state, {name: "", cityId: "barcelona", hasVideo: true}).ok, false);
+  assert.equal(Social.submitRestaurant(state, {name: "Casa Rosa", cityId: "", hasVideo: true}).ok, false);
+  const refused = Social.submitRestaurant(state, {name: "Casa Rosa", cityId: "barcelona", hasVideo: false});
+  assert.equal(refused.ok, false);
+  assert.match(refused.error, /video is required/);
+  assert.equal((state.business || []).length, 0);
+  const made = Social.submitRestaurant(state, {name: " Casa Rosa ", cityId: "barcelona", cuisine: "Tapas", hasVideo: true}, 1);
+  assert.ok(made.ok);
+  assert.deepEqual([state.business[0].name, state.business[0].status], ["Casa Rosa", "In review"]);
+});
+
+test("a state saved before the bell existed gets the new fields", () => {
+  const old = JSON.stringify({version: 1, users: {tom: {likes: [], friends: ["mia"], requests: {}, trips: [], verified: {}, settings: {}}}});
+  const state = Social.parseState(old);
+  assert.deepEqual(state.users.tom.incoming, ["sofia"]);
+  assert.deepEqual(state.users.tom.notes, []);
+  const already = Social.parseState(JSON.stringify({version: 1, users: {tom: {likes: [], friends: ["mia", "sofia"], requests: {}, trips: [], verified: {}, settings: {}}}}));
+  assert.deepEqual(already.users.tom.incoming, [], "a friend does not ask again");
+});

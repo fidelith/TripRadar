@@ -9,11 +9,11 @@ This page links every design decision of the interface to its source, to the pla
 | Clarity | Plain labels ("Leave at", "More filters", "Our pick"). Statuses are words first and a colour second (`Arrive 14:08 · closes 14:30`). Fictional data is stated where it matters (maps note, verdict note). | Robot tests assert the texts (AC-07, AC-09, AC-10) |
 | Concision | Only the essential filters are shown first. Controls that do not apply stay hidden. | AC-12 tests: three visible groups, conditional controls |
 | Familiarity | Heart button on the photo, a list for the time, removable chips for active filters, the maps app of the device. | AC-10, AC-11, AC-12 tests |
-| Responsiveness and feedback | Counters (Saved, More filters), a message after saving or removing, a result line that names every active filter, spoken announcements. | AC-11 and AC-12 tests |
-| Consistency | Pills for presets everywhere. Details, comparison and shortlist are dialogs with the same "Back to …" pattern. | Robot tests for the return paths |
+| Responsiveness and feedback | Counters (Compare, More filters), a message after a change, a result line that names every active filter, spoken announcements. | AC-11 and AC-12 tests |
+| Consistency | Pills for presets everywhere. Details and comparison are dialogs with the same "Back to …" pattern. | Robot tests for the return paths |
 | Aesthetics | One calm palette. The radar was removed after the project owner found it visually poor (issue #21). | Review by the project owner |
-| Efficiency | One click removes a filter chip. Sorting, comparing saved places and the empty-result shortcuts save steps. | AC-08, AC-11, AC-12 tests |
-| Forgiveness | Undo after removing from the shortlist, Reset, chips, "Widen to 10 km", "Remove time limit", "Show closed places". | AC-11 tests and the earlier empty-result tests |
+| Efficiency | One click removes a filter chip. Sorting and the empty-result shortcuts save steps. | AC-08, AC-12 tests |
+| Forgiveness | Reset, chips, undo of a veto, "Widen to 10 km", "Remove time limit", "Show closed places". | AC-11 tests and the earlier empty-result tests |
 | Least astonishment | Filters never change on their own. Reset keeps "More filters" open. Sorting stays when filters change. | AC-12 and AC-08 tests |
 | Permission-driven interface | The field for a time of your own and the box "Only places open on arrival" exist only when they apply. | AC-12 test |
 
@@ -32,7 +32,7 @@ This page links every design decision of the interface to its source, to the pla
 | Request | How TripRadar applies it | Check |
 | --- | --- | --- |
 | Show only the most important filters first and the rest on request | "More filters" holds distance, minimum rating and price and shows how many are active. | AC-12 tests |
-| Respect the limit of about seven items | Category has four choices, Time on foot six and Leave at seven. The shortlist holds seven places per guide. | AC-12 and AC-11 tests count them |
+| Respect the limit of about seven items | Category has four choices, Time on foot six and Leave at seven. A trip board has four slots. | AC-12 and AC-28 tests count them |
 
 ## Filter design (article "Filter UX and UI Design" by Eleken)
 
@@ -58,7 +58,7 @@ Every control in the filter bar is at least 40 px high and has the same corner r
 
 | Check | Result |
 | --- | --- |
-| axe-core 4.10.2 with the tags WCAG 2.0, 2.1 and 2.2 A and AA and best practices, on the start views, the open filters with chips, the empty result, the details, the comparison, the shortlist and a narrow screen | no violations after the fix of the landmark (the filters were an `aside` inside `main`) |
+| axe-core 4.10.2 with the tags WCAG 2.0, 2.1 and 2.2 A and AA and best practices, on the start views, the open filters with chips, the empty result, the details, the comparison, the login window, the reels, a trip, friends, the profile and a narrow screen | no violations after the fix of the landmark (the filters were an `aside` inside `main`) |
 | Skip link | "Skip to results" is the first tab stop and moves the focus to the results heading |
 | Target size | Interactive elements are at least 36 px high and 24 px wide, the heart is 44 px. The WCAG 2.2 minimum is 24 px |
 | Focus | A dialog returns the focus to its opener when it is closed with Esc. The focus ring is a 3 px outline |
@@ -96,9 +96,21 @@ The sort list and the lists "Leave at" and "Minimum rating" no longer use the sy
 | Accessibility | Headings in order, one main landmark per view, labelled controls, focus visible, reduced motion respected. The video can be paused. | axe-core audit of all views |
 | Honesty | A review needs a visit. A veto is visible and can be undone. | AC-19 and AC-22 tests |
 
+## Guests, the filter row, dark mode and the bell (AC-24 to AC-34)
+
+| Quality | How it is applied | Check |
+| --- | --- | --- |
+| Do not block people | A guest can use Explore, Reels and Compare. The login opens only when a person is needed, and the wanted action is done after it. A lock shows what needs a login. | AC-24 tests |
+| Familiarity and clarity | The filters of the reels sit at the top left next to "Change filters", a city search works like the search bar, and a city without reels says so in plain words. | AC-25 tests |
+| Consistency | The comparison is one selection for Explore and Reels, and the heart means the same everywhere. The plus (add to a trip) is a different shape, so the two are not mixed up. | AC-26 and AC-27 tests |
+| Feedback without noise | The bell shows requests and changes on a podium. It does not show likes. | AC-29 tests |
+| Personal control | Taste, minutes on foot and open on arrival are optional. Nothing is hidden for good. | AC-31 tests |
+| Dark mode | Colour tokens and surfaces switch, the choice is kept, and the audit runs in dark mode too. | AC-34 tests |
+| Orientation | The footer stays at the bottom of the window. | AC-34 test |
+
 ## Known limits
 
-- No user test of the new layout and the shortlist has been run.
+- No user test of the new layout has been run.
 - Automated checks cannot replace a test with people, including people who use a screen reader. Nobody has used TripRadar with a screen reader yet.
 - The sheet [`docs/USABILITY-TEST-FILTERS.md`](USABILITY-TEST-FILTERS.md) prepares a test of the new filter bar. It has not been run.
 - The result line repeats the active filters that the chips show. It stays because it is read out by screen readers.

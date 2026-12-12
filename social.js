@@ -8,6 +8,7 @@
  */
 const TripRadarSocial = (() => {
   const Places = typeof TripRadar !== "undefined" ? TripRadar : require("./places.js");
+  const Guides = typeof TripRadarGuides !== "undefined" ? TripRadarGuides : require("./guides.js");
 
   const ME = "tom";
   let currentId = ME;
@@ -55,21 +56,55 @@ const TripRadarSocial = (() => {
   const catalog = reelCatalog();
   const byKey = new Map(catalog.map(item => [item.key, item]));
   const reelCities = () => Places.cities.filter(city => catalog.some(item => item.cityId === city.id));
-  const itemFor = key => byKey.get(key) || null;
+  /* Any place of any guide can be liked. Places of the hand-made guides have a reel, the generated ones do not. */
+  const extraItems = new Map();
+  function itemFor(key) {
+    if (byKey.has(key)) return byKey.get(key);
+    if (extraItems.has(key)) return extraItems.get(key);
+    const [cityId, placeId] = String(key).split("/");
+    const city = cityId && placeId ? Guides.guideById(cityId) : null;
+    const place = city ? city.places.find(entry => entry.id === placeId) : null;
+    if (!place) return null;
+    const item = {key, cityId, city, place, video: null, poster: `assets/${place.image}.jpg`};
+    extraItems.set(key, item);
+    return item;
+  }
 
   function matchesCategory(item, category) {
     return !category || category === "all" || item.place.category === category;
   }
   /* The reels of the chosen cities, limited by range and category, in a steady order that differs per viewer. */
-  function reelFeed({cityIds, radiusKm = null, category = "all", viewer = current()}) {
+  function reelFeed({cityIds, radiusKm = null, category = "all", viewer = current(), minutes = null, leave = null, openOnly = false, tastes = []}) {
     const ids = new Set(cityIds);
     return catalog
       .filter(item => ids.has(item.cityId) && matchesCategory(item, category)
-        && (radiusKm === null || radiusKm === undefined || Places.distance(item.place) <= radiusKm * 1000))
-      .map(item => ({item, order: hash(`${viewer}|${item.key}`)}))
-      .sort((a, b) => a.order - b.order)
+        && (radiusKm === null || radiusKm === undefined || Places.distance(item.place) <= radiusKm * 1000)
+        && (!minutes || Places.walkingMinutes(item.place) <= minutes)
+        && (!openOnly || leave === null || leave === undefined || ["open", "closing"].includes(Places.placeStatus(item.place, leave).state)))
+      .map(item => ({item, score: tasteScore(item, tastes), order: hash(`${viewer}|${item.key}`)}))
+      .sort((a, b) => b.score - a.score || a.order - b.order)
       .map(entry => entry.item);
   }
+
+  /* ---- taste: the person's preferences move matching places to the front of the feed ---- */
+  const TASTES = [["markets", "Markets"], ["views", "Views"], ["gardens", "Parks and gardens"], ["history", "History"], ["cafes", "Cosy cafés"],
+    ["fine", "Fine dining"], ["budget", "Budget friendly"], ["boutique", "Boutique stays"]];
+  function tasteTags(item) {
+    const {place} = item;
+    const text = `${place.name} ${place.kind} ${place.description}`.toLowerCase();
+    const tags = [];
+    if (/market/.test(text)) tags.push("markets");
+    if (/view|lookout|terrace|rooftop|roof/.test(text)) tags.push("views");
+    if (/garden|park|walk|promenade|fountain/.test(text)) tags.push("gardens");
+    if (/histor|gothic|cathedral|square|passage|tower|palace|castle/.test(text)) tags.push("history");
+    if (/caf[eé]|bakery|bistro|counter/.test(text)) tags.push("cafes");
+    if (place.category === "Restaurants" && place.price === "€€€") tags.push("fine");
+    if (place.price === "Free" || place.price === "€") tags.push("budget");
+    if (place.category === "Stays" && /boutique|design|courtyard|townhouse|lodge|guesthouse/.test(text)) tags.push("boutique");
+    return tags;
+  }
+  const tasteMatches = (item, tastes) => tasteTags(item).filter(tag => (tastes || []).includes(tag));
+  const tasteScore = (item, tastes) => ((tastes || []).length ? tasteMatches(item, tastes).length : 0);
 
   /* ---- likes ---- */
   function seededLikes(personId) {
@@ -78,7 +113,7 @@ const TripRadarSocial = (() => {
     return catalog.filter(item => hash(`${personId}|${item.key}`) % 100 < person.taste).map(item => item.key);
   }
   function blankUser(id) {
-    return {likes: id === ME ? seededLikes(ME) : [], friends: id === ME ? [...START_FRIENDS] : [], requests: {}, trips: [], verified: {},
+    return {likes: id === ME ? seededLikes(ME) : [], friends: id === ME ? [...START_FRIENDS] : [], requests: {}, incoming: id === ME ? ["sofia"] : [], notes: [], trips: [], verified: {},
       settings: {category: "all", cityId: null, radiusKm: 10}};
   }
   function createState() {
@@ -91,6 +126,10 @@ const TripRadarSocial = (() => {
         data.accounts = data.accounts || {};
         data.comments = data.comments || {};
         if (!data.users[ME]) data.users[ME] = blankUser(ME);
+        for (const [id, entry] of Object.entries(data.users)) {
+          if (!Array.isArray(entry.incoming)) entry.incoming = id === ME ? ["sofia"].filter(other => !(entry.friends || []).includes(other)) : [];
+          if (!Array.isArray(entry.notes)) entry.notes = [];
+        }
         return data;
       }
     } catch (error) { /* fall through */ }
@@ -173,8 +212,55 @@ const TripRadarSocial = (() => {
     for (const id of accepted) {
       delete user.requests[id];
       if (!user.friends.includes(id)) user.friends.push(id);
+      notify(state, `${(directory.find(person => person.id === id) || {name: "Someone"}).name} accepted your friend request`, now);
     }
     return accepted;
+  }
+  /* Requests from other people: accepting one makes the friendship, declining removes it. */
+  const incomingRequests = state => userData(state, current()).incoming || [];
+  function answerIncoming(state, id, accept, now = Date.now()) {
+    const user = userData(state, current());
+    if (!(user.incoming || []).includes(id)) return false;
+    user.incoming = user.incoming.filter(entry => entry !== id);
+    if (accept && !user.friends.includes(id)) user.friends.push(id);
+    return true;
+  }
+
+  /* ---- the bell: requests and changes on a trip's podium (never likes) ---- */
+  function notify(state, text, now = Date.now()) {
+    const user = userData(state, current());
+    user.notes = user.notes || [];
+    user.notes.unshift({id: `n${now}-${user.notes.length}`, text, at: now, read: false});
+    user.notes = user.notes.slice(0, 30);
+  }
+  const notesOf = state => userData(state, current()).notes || [];
+  const unreadCount = state => notesOf(state).filter(note => !note.read).length + incomingRequests(state).length;
+  function markNotesRead(state) { for (const note of notesOf(state)) note.read = true; }
+  /* A snapshot of every trip's podium, to tell what a like or a veto changed. */
+  function podiumSnapshot(state) {
+    const snapshot = {};
+    for (const trip of userData(state, current()).trips) {
+      snapshot[trip.id] = {name: trip.name, categories: Object.fromEntries(["Restaurants", "Attractions", "Stays"].map(category =>
+        [category, tripRanking(state, trip, category).podium.map(row => row.item.key)]))};
+    }
+    return snapshot;
+  }
+  function podiumChanges(before, after) {
+    const messages = [];
+    for (const [id, now] of Object.entries(after)) {
+      const was = before[id];
+      if (!was) continue;
+      for (const category of Object.keys(now.categories)) {
+        const [oldTop] = was.categories[category];
+        const [newTop] = now.categories[category];
+        if (newTop && newTop !== oldTop) messages.push(`${now.name}: ${itemFor(newTop).place.name} is the new number 1 for ${categoryLabel(category).toLowerCase()}`);
+        else {
+          const entered = now.categories[category].filter(key => !was.categories[category].includes(key));
+          for (const key of entered) messages.push(`${now.name}: ${itemFor(key).place.name} entered the ${categoryLabel(category).toLowerCase()} podium`);
+        }
+      }
+    }
+    return messages;
   }
 
   /* ---- trips: a group of friends with at least one city ---- */
@@ -187,10 +273,42 @@ const TripRadarSocial = (() => {
     if (!clean) return {ok: false, error: "Give the trip a name."};
     if (!cities.length) return {ok: false, error: "Choose at least one city."};
     if (!members.length) return {ok: false, error: "Add at least one friend."};
-    const trip = {id: `t${now}`, name: clean, cityIds: cities, memberIds: [current(), ...members], vetoes: {}, createdAt: now};
+    const trip = {id: `t${now}`, name: clean, cityIds: cities, memberIds: [current(), ...members], vetoes: {}, added: [], plan: {}, createdAt: now};
     user.trips.unshift(trip);
     return {ok: true, trip};
   }
+  /* A place can be added to a trip when the trip includes the place's city. */
+  function addToTrip(state, tripId, key) {
+    const trip = tripById(state, tripId);
+    const item = itemFor(key);
+    if (!trip || !item) return {ok: false, error: "Unknown trip or place."};
+    if (!trip.cityIds.includes(item.cityId)) return {ok: false, error: "This trip does not include the city."};
+    trip.added = trip.added || [];
+    if (trip.added.some(entry => entry.key === key)) return {ok: false, error: "Already added."};
+    trip.added.push({key, by: current()});
+    return {ok: true};
+  }
+  function removeFromTrip(state, tripId, key) {
+    const trip = tripById(state, tripId);
+    if (!trip) return false;
+    trip.added = (trip.added || []).filter(entry => entry.key !== key);
+    return true;
+  }
+  /* The trip board: four slots that take one place each. */
+  const PLAN_SLOTS = [["lunch", "Lunch", "Restaurants"], ["dinner", "Dinner", "Restaurants"], ["activity", "Something to see", "Attractions"], ["stay", "Where to sleep", "Stays"]];
+  function setPlan(state, tripId, slot, key) {
+    const trip = tripById(state, tripId);
+    const def = PLAN_SLOTS.find(([id]) => id === slot);
+    if (!trip || !def) return {ok: false, error: "Unknown trip or slot."};
+    trip.plan = trip.plan || {};
+    if (!key) { delete trip.plan[slot]; return {ok: true}; }
+    const item = itemFor(key);
+    if (!item || !trip.cityIds.includes(item.cityId) || item.place.category !== def[2]) return {ok: false, error: "This place does not fit the slot."};
+    trip.plan[slot] = key;
+    return {ok: true};
+  }
+  const tripHas = (trip, key) => (trip.added || []).some(entry => entry.key === key);
+  const friendsWhoLike = (state, key) => userData(state, current()).friends.filter(id => hasLiked(state, id, key));
   const tripById = (state, id) => userData(state, current()).trips.find(trip => trip.id === id) || null;
   function toggleVeto(state, tripId, key, personId = current()) {
     const trip = tripById(state, tripId);
@@ -223,6 +341,18 @@ const TripRadarSocial = (() => {
   function tripProgress(state, trip, personId) {
     const pool = catalog.filter(item => trip.cityIds.includes(item.cityId));
     return {liked: pool.filter(item => hasLiked(state, personId, item.key)).length, total: pool.length};
+  }
+
+  /* ---- restaurants: a place joins the platform with at least one short video ---- */
+  function submitRestaurant(state, {name, cityId, cuisine, hasVideo}, now = Date.now()) {
+    const clean = String(name || "").trim().slice(0, 60);
+    if (!clean) return {ok: false, error: "Enter the name of your restaurant."};
+    if (!cityId) return {ok: false, error: "Choose the city of your restaurant."};
+    if (!hasVideo) return {ok: false, error: "A video is required. Every restaurant on TripRadar shares at least one short video."};
+    const entry = {id: `b${now}`, name: clean, cityId, cuisine: String(cuisine || "").trim().slice(0, 40), at: now, status: "In review"};
+    state.business = state.business || [];
+    state.business.unshift(entry);
+    return {ok: true, entry};
   }
 
   /* ---- accounts of the mock login ---- */
@@ -260,7 +390,8 @@ const TripRadarSocial = (() => {
     seededLikes, createState, parseState, userData, likesOf, hasLiked, toggleLike, likeCount, formatCount,
     seededReviews, reviewsFor, verifiedAt, markVerified, addReview,
     personById, isFriend, findPeople, requestFriend, resolveRequests,
-    createTrip, tripById, toggleVeto, tripRanking, tripProgress, TRIP_NAME_MAX,
+    TASTES, tasteTags, tasteMatches, tasteScore, notify, notesOf, unreadCount, markNotesRead, podiumSnapshot, podiumChanges, incomingRequests, answerIncoming, PLAN_SLOTS, setPlan, submitRestaurant,
+    createTrip, tripById, addToTrip, removeFromTrip, tripHas, friendsWhoLike, toggleVeto, tripRanking, tripProgress, TRIP_NAME_MAX,
     loginAccount, registerAccount, initials, timeAgo};
 })();
 

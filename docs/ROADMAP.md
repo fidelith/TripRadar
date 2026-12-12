@@ -32,7 +32,7 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 6 | AC-08 | Sorting and price filter | done (#19) |
 | 7 | AC-09 | Comparison verdict: best value per row and a pick with reasons | done (#23) |
 | 8 | AC-10 | Open a place in the maps app of the device | done (#25) |
-| 9 | AC-11 | Shortlist of up to seven places that stays in the browser | done (#27) |
+| 9 | AC-11 | Shortlist of up to seven places that stays in the browser | retired (#52, replaced by likes and the plus) |
 | 10 | AC-12 | Essential filters first, the rest on request, with chips for active filters | done (#29) |
 | 11 | AC-13 | Consistent filter bar and accessibility audit with checks in CI | done (#31) |
 | 12 | AC-14 | City database with generated sample guides for 2,066 cities | done (#33) |
@@ -45,6 +45,17 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 19 | AC-21 | Trips with friends and cities | done (#45) |
 | 20 | AC-22 | Group ranking, podium and veto | done (#46) |
 | 21 | AC-23 | Glass design, desktop first, accessibility | done (#47) |
+| 22 | AC-24 | Guest mode and the login window | done (#49) |
+| 23 | AC-25 | Reels at once, filter row and city search | done (#50) |
+| 24 | AC-26 | Compare in the reels and in the navigation | done (#51) |
+| 25 | AC-27 | Like and plus replace the shortlist | done (#52) |
+| 26 | AC-28 | Add to a trip and the trip board | done (#53) |
+| 27 | AC-29 | The bell for requests and podium changes | done (#54) |
+| 28 | AC-30 | Friends in the reel and in the comparison | done (#55) |
+| 29 | AC-31 | Time first and taste in the reels | done (#56) |
+| 30 | AC-32 | For restaurants | done (#57) |
+| 31 | AC-33 | Likes filter in the profile | done (#58) |
+| 32 | AC-34 | Dark mode and a footer at the bottom | done (#59) |
 
 The criteria are written when each step starts, as Given / When / Then with a check. Each step follows the same loop: issue, branch, tests first, implementation, local run, CI, pull request into `next`, review comment, decision.
 
@@ -60,6 +71,8 @@ These ideas were named or are obvious next steps. None of them exists yet.
 - Tests in Safari and Firefox and tests with a screen reader.
 - Real accounts, passwords and a server. Accounts, friends, likes and trips live in one browser and the people are fictional.
 - Checks of a visit by location or receipt. They are simulated.
+- A real recommendation algorithm. The taste only moves places that match to the front.
+- Reels for cities beyond the four hand-made guides.
 - Real videos from the places and reels for the generated cities.
 - Trips that two real people share on their own devices.
 - A day-trip planner and recommendations from the likes of a person.

@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="social.css">
-  <script>try{if(localStorage.getItem("tripradar.session.v1"))document.documentElement.dataset.auth="in";}catch(e){}</script>
+  <script>try{if(localStorage.getItem("tripradar.session.v1"))document.documentElement.dataset.auth="in";var p=JSON.parse(localStorage.getItem("tripradar.prefs.v1")||"{}");if(p.theme==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script defer src="places.js"></script>
   <script defer src="cities-data.js"></script>
   <script defer src="guides.js"></script>
@@ -47,13 +47,18 @@
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
     <symbol id="i-veto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.5-4 3.5-6 7.5-6s7 2 7.5 6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17.5V11a6 6 0 0 1 12 0v6.5l1.5 1.5h-15ZM10 21h4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3Z"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
-  <main id="auth" class="auth" aria-labelledby="auth-title">
+  <dialog id="auth" class="auth-dialog" aria-labelledby="auth-title">
+    <button type="button" class="sheet-close" id="auth-close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
     <div class="auth-art" aria-hidden="true"><div class="auth-art-card glass"><p>Where do you want to go next?</p><small>Swipe through places, match with friends, plan the trip.</small></div></div>
     <div class="auth-panel">
       <a class="brand" href="./index.html" aria-label="TripRadar"><span class="mark" aria-hidden="true"></span>TripRadar</a>
-      <h1 id="auth-title">Welcome back</h1>
+      <h2 id="auth-title" class="auth-heading">Welcome back</h2>
       <p class="auth-sub" id="auth-sub">Log in to see your reels, friends and trips.</p>
       <form id="auth-form" class="auth-form" novalidate>
         <label id="auth-name-row" class="field" hidden><span>Name</span><input id="auth-name" name="name" type="text" autocomplete="name" maxlength="40"></label>
@@ -64,18 +69,18 @@
       </form>
       <p class="auth-switch"><span id="auth-switch-text">New to TripRadar?</span> <button id="auth-switch" class="text-btn" type="button">Create an account</button></p>
     </div>
-  </main>
+  </dialog>
   <header class="masthead">
     <div class="wrap mast-inner">
       <a class="brand" href="./index.html" aria-label="TripRadar home"><span class="mark" aria-hidden="true"></span>TripRadar</a>
       <nav aria-label="Main navigation" id="main-nav">
         <button type="button" class="nav-tab current" data-view="explore" aria-current="page">Explore</button>
         <button type="button" class="nav-tab" data-view="reels">Reels</button>
-        <button type="button" class="nav-tab" data-view="trips">Trips</button>
-        <button type="button" class="nav-tab" data-view="friends">Friends <span id="nav-requests" class="count-badge" hidden>0</span></button>
+        <button type="button" class="nav-tab" data-view="trips" data-gated>Trips <svg class="icon lock" aria-hidden="true"><use href="#i-lock"/></svg></button>
+        <button type="button" class="nav-tab" data-view="friends" data-gated>Friends <svg class="icon lock" aria-hidden="true"><use href="#i-lock"/></svg><span id="nav-requests" class="count-badge" hidden>0</span></button>
       </nav>
       <div class="explore-tools" id="explore-tools">
-        <button id="nav-compare" type="button">Compare <span id="nav-count">0</span></button><button id="nav-saved" type="button">Saved <span id="saved-count">0</span></button>
+        <button id="nav-compare" type="button">Compare <span id="nav-count">0</span></button>
       </div>
       <form id="city-form" class="city-form" role="search">
         <svg class="icon"><use href="#i-search"/></svg>
@@ -84,6 +89,12 @@
         <button type="submit" aria-label="Search city"><svg class="icon"><use href="#i-arrow"/></svg></button>
         <ul id="city-list" class="suggest" role="listbox" aria-label="Suggested cities" hidden></ul>
       </form>
+      <button id="theme-btn" class="icon-btn" type="button" aria-pressed="false" aria-label="Dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <div class="bell-wrap">
+        <button id="bell-btn" class="icon-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span id="bell-count" class="bell-count" hidden>0</span></button>
+        <div id="bell-panel" class="bell-panel glass" hidden></div>
+      </div>
+      <button id="login-btn" class="primary login-btn" type="button">Log in</button>
       <div class="account">
         <button id="account-btn" class="avatar" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"></button>
         <div id="account-menu" class="account-menu glass" role="menu" hidden>
@@ -136,7 +147,7 @@
           <div><strong id="tray-count"></strong><small id="tray-help"></small></div>
           <button id="open-compare" class="primary">Compare places <svg class="icon"><use href="#i-arrow"/></svg></button>
         </div>
-        <div id="chosen" hidden></div><div id="cards" class="cards"></div>
+<div id="cards" class="cards"></div>
       </section>
     </section>
   </main>
@@ -144,12 +155,12 @@
   <main id="view-trips" class="wrap view" hidden></main>
   <main id="view-friends" class="wrap view" hidden></main>
   <main id="view-profile" class="wrap view" hidden></main>
-  <footer class="wrap footer"><span>TripRadar</span><span>Offline guides · Fictional places and ratings · City data: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0)</span></footer>
+  <main id="view-business" class="wrap view" hidden></main>
+  <footer class="wrap footer"><span>TripRadar</span><button type="button" class="text-btn footer-link" data-view="business">For restaurants</button><span>Offline guides · Fictional places and ratings · City data: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0)</span></footer>
   <dialog id="modal" aria-labelledby="dialog-title"><button type="button" id="dismiss" aria-label="Close dialog"><svg class="icon"><use href="#i-close"/></svg></button><div id="dialog-body"></div></dialog>
   <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"><button type="button" id="sheet-close" class="sheet-close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button><div id="sheet-body"></div></dialog>
   <div id="shell-toast" class="shell-toast" role="status" aria-live="polite" hidden></div>
   <div id="announce" class="sr" role="status"></div>
-  <div id="toast" class="toast" popover="manual" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-undo" class="text-btn" hidden>Undo</button></div>
   <noscript>Enable JavaScript in your browser to search and compare places.</noscript>
 </body>
 </html>
