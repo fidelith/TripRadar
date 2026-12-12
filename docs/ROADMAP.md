@@ -35,6 +35,6 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 11 | AC-13 | Consistent filter bar and accessibility audit with checks in CI | done (#31) |
 | 12 | AC-14 | City database with generated sample guides for 2,066 cities | done (#33) |
 | 13 | AC-15 | Search bar with its own suggestion list | done (#35) |
-| 14 | AC-16 | Selection lists in the design of the app | planned |
+| 14 | AC-16 | Selection lists in the design of the app | done (#37) |
 
 The criteria are written when each step starts, as Given / When / Then with a check. Each step follows the same loop: issue, branch, tests first, implementation, local run, CI, pull request into `next`, review comment, decision.
