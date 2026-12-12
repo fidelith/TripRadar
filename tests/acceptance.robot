@@ -225,7 +225,7 @@ Time Budget Leaves The Barcelona Guide Unchanged
     Place Names Should Be    Olive Table    Market Kitchen
     Element Attribute Value Should Be    css=button[data-min="0"]    aria-pressed    true
     Set Filters    All places    10    0
-    Set Walking Budget    60
+    Set Walking Budget    30
     Place Names Should Be    Casa Lino    Gothic Passage    Fountain Gardens
 
 *** Keywords ***

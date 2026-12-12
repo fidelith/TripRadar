@@ -81,6 +81,46 @@ const TripRadar = (() => {
         {id: "patio-luz", name: "Patio Luz", category: "Stays", kind: "Courtyard guesthouse",
           east: 3000, north: 4000, rating: 4.5, reviews: 78, price: "€€", image: "patio",
           description: "Breakfast tables line a bright interior patio with climbing vines and painted shutters."}
+      ]},
+    {id: "mannheim", name: "Mannheim", country: "Germany", region: "Baden-Württemberg",
+      aliases: [], origin: "Water Tower", hero: null,
+      places: [
+        {id: "quadrat-kitchen", name: "Quadrat Kitchen", category: "Restaurants", kind: "Seasonal lunch kitchen",
+          east: 300, north: 400, rating: 4.7, reviews: 156, price: "€€", image: "olive",
+          description: "A short daily menu, a counter facing the street and a lunch plate that is ready in ten minutes."},
+        {id: "planken-counter", name: "Planken Counter", category: "Restaurants", kind: "Sandwich and soup counter",
+          east: -450, north: 600, rating: 4.5, reviews: 98, price: "€", image: "market",
+          description: "Fresh bread, two soups and a standing counter for anyone with a short break."},
+        {id: "neckar-table", name: "Neckar Table", category: "Restaurants", kind: "Riverside bistro",
+          east: 576, north: 768, rating: 4.8, reviews: 210, price: "€€", image: "cedar",
+          description: "Fish and potatoes with a bright terrace towards the water, a quarter of an hour from the square."},
+        {id: "ring-kitchen", name: "Ring Kitchen", category: "Restaurants", kind: "Noodle and rice bar",
+          east: -600, north: -800, rating: 4.6, reviews: 127, price: "€", image: "hilltop",
+          description: "Steaming bowls, quick service and a long shared table for a busy lunch."},
+        {id: "harbour-grill", name: "Harbour Grill", category: "Restaurants", kind: "Grill house",
+          east: 0, north: -3000, rating: 4.9, reviews: 64, price: "€€€", image: "hilltop",
+          description: "Charcoal-grilled vegetables and fish in a converted warehouse by the harbour."},
+        {id: "fountain-walk", name: "Fountain Walk", category: "Attractions", kind: "Square with fountains",
+          east: 120, north: 160, rating: 4.4, reviews: 301, price: "Free", image: "garden",
+          description: "A short walk past water jets and benches, good for a breather between appointments."},
+        {id: "palace-garden", name: "Palace Garden", category: "Attractions", kind: "Formal garden",
+          east: -900, north: 1200, rating: 4.7, reviews: 188, price: "Free", image: "garden",
+          description: "Clipped hedges, gravel paths and long views down the central avenue."},
+        {id: "river-promenade", name: "River Promenade", category: "Attractions", kind: "Riverside walk",
+          east: 1800, north: 2400, rating: 4.8, reviews: 242, price: "Free", image: "mosaic",
+          description: "A wide path along the water with benches, bike lanes and evening light."},
+        {id: "observatory-roof", name: "Observatory Roof", category: "Attractions", kind: "Rooftop viewpoint",
+          east: 2400, north: -3200, rating: 4.6, reviews: 77, price: "€", image: "gothic",
+          description: "A rooftop terrace with a view over the street grid and the river bend."},
+        {id: "hotel-quadrat", name: "Hotel Quadrat", category: "Stays", kind: "City hotel",
+          east: 0, north: -1300, rating: 4.5, reviews: 134, price: "€€", image: "hotel",
+          description: "Quiet rooms with desks, a light breakfast room and a lobby for meetings."},
+        {id: "garden-guesthouse", name: "Garden Guesthouse", category: "Stays", kind: "Guesthouse",
+          east: 1050, north: 1400, rating: 4.7, reviews: 89, price: "€€", image: "patio",
+          description: "A small guesthouse with a shaded courtyard and a shared breakfast table."},
+        {id: "campus-inn", name: "Campus Inn", category: "Stays", kind: "Budget hotel",
+          east: 1200, north: -1600, rating: 4.3, reviews: 52, price: "€", image: "hotel",
+          description: "Simple, clean rooms for students, visiting lecturers and short trips."}
       ]}
   ];
 
@@ -94,10 +134,11 @@ const TripRadar = (() => {
   function distance(place) {
     return Math.hypot(place.east, place.north);
   }
-  function search({category = "All places", radius = 10, rating = 0}, catalog = places) {
+  function search({category = "All places", radius = 10, rating = 0, minutes}, catalog = places) {
     return catalog.filter(place =>
       (category === "All places" || place.category === category) &&
-      distance(place) <= radius * 1000 && place.rating >= rating
+      distance(place) <= radius * 1000 && place.rating >= rating &&
+      (minutes == null || walkingMinutes(place) <= minutes)
     ).sort((a, b) => b.rating - a.rating || b.reviews - a.reviews || a.name.localeCompare(b.name)).slice(0, 10);
   }
   /* Estimated walking time: straight-line distance x 1.3 (detour) at 5 km/h = metres x 39 / 2500 minutes. */

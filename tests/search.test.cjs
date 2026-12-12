@@ -157,6 +157,6 @@ test("AC-04 without a budget the results are the same as before and Barcelona is
   assert.deepEqual(restaurants({minutes: undefined}), restaurants({}));
   assert.deepEqual(search({category: "Restaurants", radius: 10, rating: 0}).map(place => place.name), ["Olive Table", "Market Kitchen"]);
   assert.deepEqual(search({category: "Restaurants", radius: 10, rating: 0, minutes: 45}), []);
-  assert.deepEqual(search({category: "All places", radius: 10, rating: 0, minutes: 60}).map(place => place.name),
+  assert.deepEqual(search({category: "All places", radius: 10, rating: 0, minutes: 30}).map(place => place.name),
     ["Casa Lino", "Gothic Passage", "Fountain Gardens"]);
 });

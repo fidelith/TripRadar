@@ -65,9 +65,9 @@ legend + * { clear: both; }
 output { font-size: 14px; font-weight: 700; color: var(--green); }
 #radius { width: 100%; margin: 10px 0 2px; accent-color: var(--green); cursor: pointer; }
 .scale { color: var(--muted); font-size: 11px; }
-#presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-#presets button { background: transparent; border: 1px solid var(--rule); padding: 4px 7px; border-radius: 6px; font-size: 11px; }
-#presets [aria-pressed="true"] { background: var(--light); border-color: #739080; color: var(--green); font-weight: 700; }
+#presets, #time-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+#presets button, #time-presets button { background: transparent; border: 1px solid var(--rule); padding: 4px 7px; border-radius: 6px; font-size: 11px; }
+#presets [aria-pressed="true"], #time-presets [aria-pressed="true"] { background: var(--light); border-color: #739080; color: var(--green); font-weight: 700; }
 select { width: 100%; padding: 8px 10px; border: 1px solid #cdd3ca; border-radius: 6px; background: #fff; color: var(--ink); font-size: 14px; }
 .results-head { align-items: end; margin: 0 0 17px; }
 .results h2, .dialog-heading { font-size: clamp(29px, 2.5vw, 40px); letter-spacing: -1.3px; line-height: 1.1; }
