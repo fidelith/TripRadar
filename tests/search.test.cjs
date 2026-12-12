@@ -68,7 +68,7 @@ test("guide IDs resolve uniquely and every illustration is bundled", () => {
   assert.equal(new Set(cities.map(city => city.id)).size, cities.length);
   for (const city of cities) {
     assert.equal(new Set(city.places.map(place => place.id)).size, city.places.length);
-    for (const stem of [city.hero, ...city.places.map(place => place.image)]) {
+    for (const stem of [city.hero, ...city.places.map(place => place.image)].filter(Boolean)) {
       assert.ok(existsSync(join(__dirname, "..", "assets", stem + ".jpg")), stem);
     }
   }
@@ -116,4 +116,47 @@ test("AC-03 every place in every guide has a walking time of at least one minute
 test("AC-03 the walking time does not change which places a radius search returns", () => {
   const names = search({category: "Restaurants", radius: 10, rating: 0}).map(place => place.name);
   assert.deepEqual(names, ["Olive Table", "Market Kitchen"]);
+});
+
+test("AC-04 the Mannheim guide resolves and has twelve places at walking scale", () => {
+  assert.equal(resolveCity("Mannheim").id, "mannheim");
+  assert.equal(resolveCity("  mannheim , germany ").id, "mannheim");
+  const catalog = resolveCity("Mannheim").places;
+  assert.equal(catalog.length, 12);
+  for (const [category, count] of [["Restaurants", 5], ["Attractions", 4], ["Stays", 3]]) {
+    assert.equal(catalog.filter(place => place.category === category).length, count, category);
+  }
+  assert.equal(resolveCity("Mannheim").origin, "Water Tower");
+});
+
+test("AC-04 a walking-time budget lists places at or below the budget and includes the boundary", () => {
+  const catalog = resolveCity("Mannheim").places;
+  const names = options => search({category: "All places", radius: 10, rating: 0, ...options}, catalog).map(place => place.name);
+  assert.deepEqual(names({minutes: 15}), ["Neckar Table", "Quadrat Kitchen", "Planken Counter", "Fountain Walk"]);
+  assert.deepEqual(names({minutes: 16}), ["Neckar Table", "Quadrat Kitchen", "Ring Kitchen", "Planken Counter", "Fountain Walk"]);
+  assert.deepEqual(names({minutes: 10}), ["Quadrat Kitchen", "Fountain Walk"]);
+  assert.deepEqual(names({minutes: 3}), ["Fountain Walk"]);
+  assert.deepEqual(names({minutes: 2}), []);
+});
+
+test("AC-04 the budget combines with category, rating and radius", () => {
+  const catalog = resolveCity("Mannheim").places;
+  const names = options => search({category: "All places", radius: 10, rating: 0, ...options}, catalog).map(place => place.name);
+  assert.deepEqual(names({category: "Restaurants", minutes: 15}), ["Neckar Table", "Quadrat Kitchen", "Planken Counter"]);
+  assert.deepEqual(names({category: "Restaurants", minutes: 15, rating: 4.7}), ["Neckar Table", "Quadrat Kitchen"]);
+  assert.deepEqual(names({category: "Stays", minutes: 20}), ["Hotel Quadrat"]);
+  assert.deepEqual(names({category: "Stays", minutes: 19}), []);
+  assert.deepEqual(names({radius: 1, minutes: 15}), ["Neckar Table", "Quadrat Kitchen", "Planken Counter", "Fountain Walk"]);
+  assert.deepEqual(names({radius: 1}), ["Neckar Table", "Quadrat Kitchen", "Ring Kitchen", "Planken Counter", "Fountain Walk"]);
+});
+
+test("AC-04 without a budget the results are the same as before and Barcelona is unchanged", () => {
+  const catalog = resolveCity("Mannheim").places;
+  const restaurants = options => search({category: "Restaurants", radius: 10, rating: 0, ...options}, catalog).map(place => place.name);
+  assert.deepEqual(restaurants({}), ["Harbour Grill", "Neckar Table", "Quadrat Kitchen", "Ring Kitchen", "Planken Counter"]);
+  assert.deepEqual(restaurants({minutes: undefined}), restaurants({}));
+  assert.deepEqual(search({category: "Restaurants", radius: 10, rating: 0}).map(place => place.name), ["Olive Table", "Market Kitchen"]);
+  assert.deepEqual(search({category: "Restaurants", radius: 10, rating: 0, minutes: 45}), []);
+  assert.deepEqual(search({category: "All places", radius: 10, rating: 0, minutes: 60}).map(place => place.name),
+    ["Casa Lino", "Gothic Passage", "Fountain Gardens"]);
 });

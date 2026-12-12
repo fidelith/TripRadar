@@ -176,6 +176,58 @@ Walking Time Reads In Minutes And In Hours
     Place Names Should Be    Gothic Passage
     Element Text Should Be    css=article[data-place="arcade"] .walk-text    13 min
 
+Time Budget Lists Places Reachable In Time
+    [Tags]    AC-04
+    Search City    Mannheim
+    Element Text Should Be    id=origin    Exploring from Water Tower
+    Set Walking Budget    15
+    Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter    Fountain Walk
+    Element Text Should Be    id=result-count    4 places within 10 km and 15 min on foot
+    Element Attribute Value Should Be    css=button[data-min="15"]    aria-pressed    true
+
+Time Budget Includes The Exact Boundary
+    [Tags]    AC-04
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Set Walking Budget    15
+    Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter
+    Element Text Should Be    css=article[data-place="neckar-table"] .walk-text    15 min
+    Set Walking Budget    20
+    Place Names Should Be    Neckar Table    Quadrat Kitchen    Ring Kitchen    Planken Counter
+    Element Text Should Be    css=article[data-place="ring-kitchen"] .walk-text    16 min
+
+Any Time And Reset Clear The Time Budget
+    [Tags]    AC-04
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Set Walking Budget    10
+    Place Names Should Be    Quadrat Kitchen
+    Set Walking Budget    0
+    Place Names Should Be    Harbour Grill    Neckar Table    Quadrat Kitchen    Ring Kitchen    Planken Counter
+    Set Walking Budget    10
+    Click Button    id=reset
+    Element Attribute Value Should Be    css=button[data-min="0"]    aria-pressed    true
+    Element Text Should Be    id=result-count    10 places within 10 km
+
+Remove Time Limit From An Empty Result
+    [Tags]    AC-04
+    Search City    Mannheim
+    Set Filters    Stays    10    0
+    Set Walking Budget    10
+    Element Text Should Be    id=result-count    0 places within 10 km and 10 min on foot
+    Click Button    css=#cards button[data-action="drop-time"]
+    Place Names Should Be    Garden Guesthouse    Hotel Quadrat    Campus Inn
+    Element Attribute Value Should Be    css=button[data-min="0"]    aria-pressed    true
+
+Time Budget Leaves The Barcelona Guide Unchanged
+    [Tags]    AC-04    AC-01
+    Set Filters    Restaurants    10    0
+    Place Names Should Be    Olive Table    Market Kitchen
+    Element Attribute Value Should Be    css=button[data-min="0"]    aria-pressed    true
+    Set Filters    All places    10    0
+    Set Walking Budget    60
+    Place Names Should Be    Casa Lino    Gothic Passage    Fountain Gardens
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -215,3 +267,7 @@ Visible Place Names
         Append To List    ${names}    ${name}
     END
     RETURN    ${names}
+
+Set Walking Budget
+    [Arguments]    ${minutes}
+    Click Button    css=button[data-min="${minutes}"]
