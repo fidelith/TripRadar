@@ -9,7 +9,7 @@ function initTripRadar() {
   let activeCity;
   let budget = 0;
   let radarSelected = null;
-  let radarOpen = true;
+  let radarOpen = false;
   const radarShape = {Restaurants: "circle", Attractions: "diamond", Stays: "square"};
   let chosenId = null;
   let returnToComparison = false;
@@ -147,16 +147,22 @@ function initTripRadar() {
     const place = radarSelected && activeCity ? byId(radarSelected) : null;
     document.querySelectorAll(".radar-point").forEach(point =>
       point.classList.toggle("is-selected", point.dataset.radar === radarSelected));
+    const linked = radarOpen ? radarSelected : null;
     document.querySelectorAll("#cards .card").forEach(cardElement =>
-      cardElement.setAttribute("data-linked", String(cardElement.dataset.place === radarSelected)));
+      cardElement.setAttribute("data-linked", String(cardElement.dataset.place === linked)));
     $("radar-readout").innerHTML = place
       ? `<strong>${place.name}</strong> · ${place.kind}<br>${walk(place)} on foot · ${metres(place)} · ★ ${place.rating.toFixed(1)} (${place.reviews})
          <button type="button" class="text-btn" data-detail="${place.id}">Details</button>`
       : "No marker selected.";
   }
   function renderRadar(matches) {
-    $("radar").hidden = !matches.length;
-    if (!matches.length) { radarSelected = null; return; }
+    const toggle = $("radar-toggle");
+    toggle.hidden = !matches.length;
+    toggle.setAttribute("aria-expanded", String(radarOpen));
+    toggle.querySelector(".radar-toggle-text").textContent = radarOpen ? "Hide radar" : "Show radar";
+    $("radar").hidden = !radarOpen || !matches.length;
+    if (!matches.length) radarSelected = null;
+    if ($("radar").hidden) { updateRadarSelection(); return; }
     if (radarSelected && !matches.some(place => place.id === radarSelected)) radarSelected = null;
     const scale = radarScale(budget || Math.max(...matches.map(walkingMinutes)));
     const ring = minutes => (100 * minutes / scale.outer).toFixed(2);
@@ -184,7 +190,6 @@ function initTripRadar() {
           transform="translate(${(x * 100).toFixed(2)} ${(y * 100).toFixed(2)})"><title>${place.name} · ${walk(place)}</title>
           <circle class="hit" r="8"/>${radarMark(shape)}</g>`;
       }).join("")}`;
-    $("radar-body").hidden = !radarOpen;
     updateRadarSelection();
   }
   function selectMarker(id) {
@@ -297,11 +302,15 @@ function initTripRadar() {
       selectMarker(point.dataset.radar);
     }
   });
-  $("radar-toggle").addEventListener("click", () => {
-    radarOpen = !radarOpen;
-    $("radar-body").hidden = !radarOpen;
-    $("radar-toggle").setAttribute("aria-expanded", String(radarOpen));
-    $("radar-toggle").textContent = radarOpen ? "Hide radar" : "Show radar";
+  function setRadarOpen(open) {
+    radarOpen = open;
+    render();
+    $("announce").textContent = open ? "Radar shown" : "Radar hidden";
+  }
+  $("radar-toggle").addEventListener("click", () => setRadarOpen(!radarOpen));
+  $("radar-close").addEventListener("click", () => {
+    setRadarOpen(false);
+    $("radar-toggle").focus();
   });
   $("reset").addEventListener("click", resetFilters);
   $("nav-compare").addEventListener("click", openComparison);

@@ -152,6 +152,11 @@ dialog.wide { width: min(860px, calc(100% - 30px)); }
 }
 .radar { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 14px 18px 16px; margin: 0 0 20px; }
 .radar-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.results-tools { display: flex; align-items: center; gap: 16px; }
+.radar-button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border: 1px solid #739080; border-radius: 999px; background: #fff; color: var(--green); font-size: 13px; font-weight: 650; cursor: pointer; }
+.radar-button[hidden] { display: none; }
+.radar-button .icon { width: 16px; height: 16px; }
+.radar-button:hover, .radar-button[aria-expanded="true"] { background: var(--light); }
 .radar-head h3 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 500; }
 .radar-sub { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
 .radar-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin-top: 6px; }
