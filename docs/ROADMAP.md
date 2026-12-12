@@ -56,6 +56,7 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 30 | AC-32 | For restaurants | done (#57) |
 | 31 | AC-33 | Likes filter in the profile | done (#58) |
 | 32 | AC-34 | Dark mode and a footer at the bottom | done (#59) |
+| 33 | AC-35 | The plus is the comparison | done (#61) |
 
 The criteria are written when each step starts, as Given / When / Then with a check. Each step follows the same loop: issue, branch, tests first, implementation, local run, CI, pull request into `next`, review comment, decision.
 

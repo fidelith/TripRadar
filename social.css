@@ -479,3 +479,15 @@ html[data-theme="dark"] .kind, html[data-theme="dark"] .metrics, html[data-theme
 html[data-theme="dark"] .badge { background: rgba(30, 44, 38, .9); color: var(--ink); }
 html[data-theme="dark"] .empty h3, html[data-theme="dark"] .dialog-heading { color: var(--ink); }
 html[data-theme="dark"] .sort-field, html[data-theme="dark"] .leave-custom input, html[data-theme="dark"] .more-toggle { background-color: #1b2723; color: var(--ink); }
+
+/* the plus on a card is the comparison, the suitcase adds to a trip */
+.plus-btn[aria-pressed="true"] { background: var(--green); color: #fff; }
+.plus-btn[aria-pressed="true"] .icon { stroke: #fff; }
+.plus-btn:disabled { opacity: .45; cursor: not-allowed; }
+.rail-btn.trip-btn { width: 52px; height: 52px; border: 1px solid rgba(255, 255, 255, .9); background: var(--glass-strong); box-shadow: var(--shadow); }
+.rail-btn.trip-btn .icon { width: 22px; height: 22px; }
+button.trip-detail { width: auto; height: auto; display: inline-flex; gap: 6px; align-items: center; border-radius: 999px; padding: 9px 16px; border: 1px solid rgba(34, 84, 68, .3); background: rgba(255, 255, 255, .7); box-shadow: none; font-size: 13px; font-weight: 650; }
+button.trip-detail .icon { width: 16px; height: 16px; }
+.card-hint { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+.card-hint .icon { width: 13px; height: 13px; }
+html[data-theme="dark"] .rail-btn.trip-btn, html[data-theme="dark"] button.trip-detail { background: rgba(37, 52, 45, .88); color: var(--ink); }

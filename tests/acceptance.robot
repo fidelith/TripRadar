@@ -1434,10 +1434,10 @@ Explore Has A Like And A Plus And No Shortlist Or Choose Button
     Page Should Not Contain Element    id=nav-saved
     Page Should Not Contain Element    css=[data-save]
     Element Should Be Visible    css=button[data-like="mannheim/quadrat-kitchen"]
-    Element Should Be Visible    css=button[data-plus="mannheim/quadrat-kitchen"]
+    Element Should Be Visible    css=button.plus-btn[data-toggle="quadrat-kitchen"]
     Click Button    css=button[aria-label="Details for Quadrat Kitchen"]
     Element Should Be Visible    css=#modal button.like-detail
-    Element Should Be Visible    css=#modal button.plus-detail
+    Element Should Be Visible    css=#modal button.trip-detail
     Page Should Not Contain Element    css=[data-choose]
     ${buttons}=    Get Text    css=#modal .detail-actions
     Should Not Contain    ${buttons}    Choose
@@ -1464,29 +1464,34 @@ A Place In A Generated City Can Be Liked Too
     Wait Until Element Is Visible    id=modal
     Element Should Be Visible    id=dialog-title
 
-The Plus Offers The Trips And Adds A Place Only Where The City Fits
+The Suitcase Offers The Trips And Adds A Place Only Where The City Fits
     [Tags]    AC-28
     Create Trip    Spring in Spain    ${{ ["barcelona", "madrid"] }}    ${{ ["mia", "jonas"] }}
     Open View    explore
     Search City    Barcelona
-    Click Button    css=button[data-plus="barcelona/olive"]
+    Click Button    css=button[aria-label="Details for Olive Table"]
+    Click Button    css=#modal button.trip-detail
     Wait Until Element Is Visible    css=#sheet .picker
     Element Should Contain    css=#sheet .picker    Spring in Spain
     Click Button    css=[data-act="add-to-trip"]
     Element Should Contain    css=#sheet .picker    Added
     Click Button    css=#sheet [data-act="sheet-cancel"]
+    Click Button    css=#modal button[data-action="close"]
     Search City    Lisbon
-    Click Button    css=button[data-plus="lisbon/tile-table"]
+    Click Button    css=button[aria-label="Details for Tile Table"]
+    Click Button    css=#modal button.trip-detail
     Element Should Contain    css=#sheet .picker    Not in this trip's cities
     Click Button    css=#sheet [data-act="sheet-cancel"]
+    Click Button    css=#modal button[data-action="close"]
     Open View    trips
     Click Button    css=[data-act="open-trip"]
     Element Should Contain    css=[aria-label="Added places"]    Olive Table
 
-The Plus Without Any Trip Says So And Offers A New One
+The Suitcase Without Any Trip Says So And Offers A New One
     [Tags]    AC-28
     Open View    explore
-    Click Button    css=.plus-btn
+    Click Button    css=.card-photo
+    Click Button    css=#modal button.trip-detail
     Element Should Contain    id=sheet    You have no trips yet.
     Click Button    css=[data-act="new-trip-from-picker"]
     Wait Until Element Is Visible    id=trip-form
@@ -1684,6 +1689,39 @@ The Footer Sits At The Bottom Of A Short Page
     Open View    friends
     ${gap}=    Execute Javascript    return Math.round(window.innerHeight - document.querySelector('.footer').getBoundingClientRect().bottom)
     Should Be True    abs(${gap}) <= 1
+
+The Plus On A Card Is The Comparison
+    [Tags]    AC-35
+    Search City    Barcelona
+    Element Attribute Value Should Be    css=.plus-btn[data-toggle="olive"]    aria-pressed    false
+    Click Button    css=.plus-btn[data-toggle="olive"]
+    Element Attribute Value Should Be    css=.plus-btn[data-toggle="olive"]    aria-pressed    true
+    Element Text Should Be    id=nav-count    1
+    Click Button    css=.plus-btn[data-toggle="market"]
+    Click Button    css=.plus-btn[data-toggle="mosaic"]
+    Element Text Should Be    id=nav-count    3
+    Element Should Be Disabled    css=.plus-btn[data-toggle="arcade"]
+    Click Button    id=nav-compare
+    Element Should Contain    css=table.comparison    Olive Table
+    Element Should Contain    css=table.comparison    Mosaic Terrace
+    Click Button    css=#modal button[data-action="close"]
+    Click Button    css=.plus-btn[data-toggle="olive"]
+    Element Text Should Be    id=nav-count    2
+    Element Should Be Enabled    css=.plus-btn[data-toggle="arcade"]
+
+The Plus Works For A Guest Without A Login
+    [Tags]    AC-35
+    [Setup]    Fresh Guest Page
+    Search City    Barcelona
+    Click Button    css=.plus-btn[data-toggle="olive"]
+    Element Text Should Be    id=nav-count    1
+    Element Should Not Be Visible    id=auth
+
+Cards Have No Separate Compare Button Any More
+    [Tags]    AC-35
+    Search City    Mannheim
+    Page Should Not Contain Element    css=.card-foot button[data-toggle]
+    Element Should Contain    css=.card-foot    to compare
 
 *** Keywords ***
 Search City
