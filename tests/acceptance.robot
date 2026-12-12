@@ -13,6 +13,7 @@ ${APP_URL}         ${EMPTY}
 
 *** Test Cases ***
 Barcelona Lunch Includes The Exact Boundary
+    [Tags]    AC-01
     Input Text    id=city    Barcelona
     Click Button    css=#city-form button
     Element Text Should Be    id=origin    Exploring from Plaça de Catalunya
@@ -26,6 +27,7 @@ Barcelona Lunch Includes The Exact Boundary
     Element Should Contain    id=dialog-body    10,000 m
 
 Compare Two Restaurants And Choose One
+    [Tags]    use-case-2
     Set Filters    Restaurants    10    0
     Click Button    css=button[data-toggle="olive"]
     Click Button    css=button[data-toggle="market"]
@@ -37,6 +39,7 @@ Compare Two Restaurants And Choose One
     Element Text Should Be    id=chosen    Your choice: Market Kitchen
 
 One Hundred Predefined Searches
+    [Tags]    AC-01
     ${raw}=    Get File    ${CURDIR}/search-cases.json    encoding=UTF-8
     ${cases}=    Evaluate    json.loads($raw)    modules=json
     Length Should Be    ${cases}    100
@@ -105,6 +108,7 @@ Recover From An Unsupported City
     Place Names Should Be    Casa del Hilo    Patio Luz
 
 Widen An Empty Restaurant Search To Ten Kilometres
+    [Tags]    widen
     Set Filters    Restaurants    5    0
     Element Text Should Be    id=result-count    0 places within 5 km
     Element Text Should Be    css=#cards .empty h3    No places match these filters
@@ -118,12 +122,14 @@ Widen An Empty Restaurant Search To Ten Kilometres
     Capture Page Screenshot    restaurants-after-widening.png
 
 Widen Keeps A Nondefault Rating
+    [Tags]    widen
     Set Filters    Restaurants    5    4.7
     Click Button    Widen to 10 km
     List Selection Should Be    id=rating    4.7+ stars
     Place Names Should Be    Olive Table
 
 Offer Widening Only When It Can Reveal Results
+    [Tags]    widen
     Set Filters    Restaurants    5    4.9
     Element Text Should Be    id=result-count    0 places within 5 km
     Page Should Not Contain Button    Widen to 10 km
@@ -135,6 +141,7 @@ Offer Widening Only When It Can Reveal Results
     Page Should Not Contain Button    Widen to 10 km
 
 Reset From Empty Results Restores All Defaults
+    [Tags]    regression
     Set Filters    Restaurants    5    4.7
     Click Button    css=#cards button[data-action="reset"]
     Radio Button Should Be Set To    category    All places
