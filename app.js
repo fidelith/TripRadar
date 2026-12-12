@@ -4,7 +4,7 @@ function initTripRadar() {
   const {cities, resolveCity, search, formatDistance, distance, walkingMinutes, formatWalk,
     formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict,
     placePosition, detectPlatform, mapsUrl, mapsLabel,
-    shortlistLimit, addSaved, removeSaved, restoreSaved, parseSaved, describeFilters, hiddenFilterCount} = TripRadar;
+    describeFilters, hiddenFilterCount} = TripRadar;
   const Guides = TripRadarGuides;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
   const widerRadiusKm = 10;
@@ -18,29 +18,7 @@ function initTripRadar() {
   let leaveMode = "any";
   let openOnly = true;
   let moreOpen = false;
-  let chosenId = null;
   let returnTo = null;
-  const storageKey = "tripradar.saved.v1";
-  let storageWorks = true;
-  let lastRemoved = null;
-  let toastTimer;
-  const readStorage = () => {
-    try { return window.localStorage.getItem(storageKey); } catch (error) { storageWorks = false; return null; }
-  };
-  /* The stored shortlist may hold generated guides, so those guides are looked up before the list is read. */
-  const storedText = readStorage();
-  const storedGuides = () => {
-    try {
-      const data = JSON.parse(storedText);
-      return data && typeof data === "object" ? Object.keys(data).map(Guides.guideById).filter(Boolean) : [];
-    } catch (error) { return []; }
-  };
-  let saved = parseSaved(storedText, [...new Set([...cities, ...storedGuides()])]);
-  const persist = () => {
-    try { window.localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (error) { storageWorks = false; }
-  };
-  const savedList = () => activeCity ? saved[activeCity.id] || [] : [];
-
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   const byId = id => activeCity.places.find(place => place.id === id);
   const metres = place => `${distance(place).toLocaleString("en-GB")} m`;
@@ -78,9 +56,13 @@ function initTripRadar() {
     const status = placeStatus(place, leave);
     return `<p class="hours" data-state="${status.state}"><span class="hours-dot" aria-hidden="true"></span><span class="hours-text">${formatStatus(status)}</span></p>`;
   }
+  const placeKey = place => `${activeCity.id}/${place.id}`;
+  const shell = () => window.TripRadarShell || null;
+  const likeButton = place => `<button type="button" class="like-btn" data-like="${placeKey(place)}" aria-pressed="${shell() ? shell().isLiked(placeKey(place)) : false}" aria-label="Like ${place.name}">${icon("heart")}</button>`;
+  const plusButton = place => `<button type="button" class="plus-btn" data-plus="${placeKey(place)}" aria-haspopup="dialog" aria-label="Add ${place.name} to a trip">${icon("plus")}</button>`;
   function card(place) {
     return `<article class="card" data-place="${place.id}"${leave === null ? "" : ` data-hours="${placeStatus(place, leave).state}"`}>
-      <button type="button" class="save" data-save="${place.id}" aria-pressed="${savedList().includes(place.id)}" aria-label="Save ${place.name}">${icon("heart")}</button>
+      <div class="card-actions">${likeButton(place)}${plusButton(place)}</div>
       <button type="button" class="card-photo" data-detail="${place.id}" aria-label="View ${place.name}">
         <img src="assets/${place.image}.jpg" alt=""><span class="badge">${icon(categories[place.category])}${place.category}</span>
       </button>
@@ -110,6 +92,7 @@ function initTripRadar() {
     $("tray-count").textContent = `${selected.size} of 3 selected`;
     $("tray-help").textContent = selected.size < 2 ? "Add one more to compare" : "Ready to compare";
     $("open-compare").disabled = selected.size < 2;
+    document.dispatchEvent(new CustomEvent("tripradar:selection"));
   }
 
   function render() {
@@ -178,10 +161,7 @@ function initTripRadar() {
         <div class="city-choices">${cities.map(city =>
           `<button type="button" class="secondary" data-city="${city.id}">${city.name}</button>`).join("")}</div></div>`;
     }
-    $("chosen").hidden = !chosenId;
-    $("chosen").textContent = chosenId ? `Your choice: ${byId(chosenId).name}` : "";
     updateSelection();
-    updateSaved();
   }
 
   /* Focus only controls that are on screen: the filters behind "More filters" may be hidden. */
@@ -231,14 +211,12 @@ function initTripRadar() {
   function showCity(city) {
     if (activeCity !== city) {
       selected.clear();
-      chosenId = null;
       $("announce").textContent = "";
     }
     activeCity = city;
     const hero = document.querySelector(".hero");
     hero.hidden = !city;
     $("nav-compare").disabled = !city;
-    $("nav-saved").disabled = !city;
     $("sample-note").hidden = !city || !city.generated;
     document.title = city ? `TripRadar | Explore ${city.name}` : "TripRadar | City search";
     if (city) {
@@ -252,93 +230,9 @@ function initTripRadar() {
     }
     render();
   }
-  function updateSaved() {
-    const list = savedList();
-    $("saved-count").textContent = list.length;
-    document.querySelectorAll("[data-save]").forEach(button =>
-      button.setAttribute("aria-pressed", String(list.includes(button.dataset.save))));
-  }
-  function hideToast() {
-    clearTimeout(toastTimer);
-    const toast = $("toast");
-    if (toast.hidePopover && toast.matches(":popover-open")) toast.hidePopover();
-    toast.hidden = true;
-  }
-  /* An open modal dialog makes everything outside it inert, so the message lives inside the dialog while it is open. */
-  function placeToast() {
-    const toast = $("toast");
-    const host = modal.open ? modal : document.body;
-    if (toast.parentNode === host) return;
-    const visible = !toast.hidden;
-    if (toast.hidePopover && toast.matches(":popover-open")) toast.hidePopover();
-    host.appendChild(toast);
-    if (visible && toast.showPopover) toast.showPopover();
-  }
-  function showToast(text, withUndo) {
-    const toast = $("toast");
-    placeToast();
-    $("toast-text").textContent = text;
-    $("toast-undo").hidden = !withUndo;
-    toast.hidden = false;
-    if (toast.showPopover && !toast.matches(":popover-open")) toast.showPopover();
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, 8000);
-  }
-  function toggleSave(id) {
-    const list = savedList();
-    if (list.includes(id)) return unsave(id);
-    const result = addSaved(list, id);
-    if (result.full) return showToast(`Your shortlist is full (${shortlistLimit} places). Remove one to save another.`, false);
-    saved[activeCity.id] = result.list;
-    persist();
-    updateSaved();
-    $("announce").textContent = `${byId(id).name} saved to your shortlist`;
-  }
-  function unsave(id) {
-    const list = savedList();
-    lastRemoved = {cityId: activeCity.id, id, index: list.indexOf(id)};
-    saved[activeCity.id] = removeSaved(list, id);
-    persist();
-    updateSaved();
-    showToast(`Removed ${byId(id).name} from your shortlist.`, true);
-    if (modal.dataset.view === "saved") openShortlist();
-  }
-  function undoRemove() {
-    if (!lastRemoved) return;
-    const {cityId, id, index} = lastRemoved;
-    saved[cityId] = restoreSaved(saved[cityId], id, index);
-    lastRemoved = null;
-    persist();
-    hideToast();
-    updateSaved();
-    if (modal.dataset.view === "saved") openShortlist();
-  }
-  function openShortlist() {
-    modal.dataset.view = "saved";
-    returnTo = null;
-    const list = savedList();
-    const rows = list.map(id => {
-      const place = byId(id);
-      const status = leave === null ? "" : ` · ${formatStatus(placeStatus(place, leave))}`;
-      return `<li data-saved-item="${id}"><img src="assets/${place.image}.jpg" alt="">
-        <div class="saved-info"><strong class="saved-name">${place.name}</strong><span>${place.kind} · ${place.price}</span><span>${walk(place)} on foot${status}</span></div>
-        <div class="saved-actions"><button type="button" class="text-btn" data-detail="${id}" aria-label="Show details of ${place.name}">Details</button>
-        <button type="button" class="text-btn" data-unsave="${id}" aria-label="Remove ${place.name} from your shortlist">Remove</button></div></li>`;
-    }).join("");
-    $("dialog-body").innerHTML = `<div class="dialog-content"><p class="region">${activeCity.name}</p>
-      <h2 id="dialog-title" class="dialog-heading" tabindex="-1">Your shortlist</h2>
-      <p class="saved-intro">Up to ${shortlistLimit} places per guide, kept in this browser.</p>
-      ${storageWorks ? "" : `<p class="saved-note">This browser does not allow saving. Your list is kept until you close the page.</p>`}
-      ${list.length ? `<ul class="saved-list">${rows}</ul>` : `<p class="saved-empty">Nothing saved yet. Select the heart on a place to keep it here.</p>`}
-      <div class="detail-actions"><button class="secondary" data-action="close">Back to results</button>
-      ${list.length >= 2 ? `<button class="primary" data-action="compare-saved">Compare saved places</button>` : ""}</div>
-      ${list.length > 3 ? `<p class="saved-note">The comparison takes the first three.</p>` : ""}</div>`;
-    openModal();
-  }
   function openModal(wide = false) {
     modal.classList.toggle("wide", wide);
     if (!modal.open) modal.showModal();
-    placeToast();
     $("dialog-title").focus({preventScroll: true});
     modal.scrollTop = 0;
   }
@@ -357,10 +251,10 @@ function initTripRadar() {
         <p class="detail-hours"><strong>Opening hours</strong><span id="detail-hours">${formatHours(place.hours)}</span></p>
         ${leave === null ? "" : `<p class="detail-arrival" id="detail-arrival">${formatStatus(placeStatus(place, leave))}</p>`}
         <p class="maps-note" id="maps-note">Fictional place: the map shows its position only, not a real business.</p>
-        <div class="detail-actions"><button class="secondary" data-action="${from || "close"}">${from === "compare" ? "Back to comparison" : from === "saved" ? "Back to shortlist" : "Back to results"}</button>
-        <button type="button" class="secondary save-detail" data-save="${id}" aria-pressed="${savedList().includes(id)}" aria-label="Save ${place.name}">${icon("heart")}Save</button>
-        ${mapLink(place, 'id="detail-maps" class="secondary"')}
-        <button class="primary" data-choose="${id}">${icon("check")}Choose this place</button></div></div>`;
+        <div class="detail-actions"><button class="secondary" data-action="${from || "close"}">${from === "compare" ? "Back to comparison" : "Back to results"}</button>
+        <button type="button" class="secondary like-detail like-btn" data-like="${placeKey(place)}" aria-pressed="${shell() ? shell().isLiked(placeKey(place)) : false}" aria-label="Like ${place.name}">${icon("heart")}Like</button>
+        <button type="button" class="secondary plus-detail plus-btn" data-plus="${placeKey(place)}" aria-haspopup="dialog">${icon("plus")}Add to trip</button>
+        ${mapLink(place, 'id="detail-maps" class="secondary"')}</div></div>`;
     openModal();
   }
   function openComparison() {
@@ -378,6 +272,7 @@ function initTripRadar() {
       <tbody>${values("Type", p => p.kind)}${values("Distance", metres, "distance")}${values("Walking", walk, "walking")}${values("Rating", p => "★ " + p.rating.toFixed(1), "rating")}
       ${values("Reviews", p => p.reviews, "reviews")}${values("Price", p => p.price, "price")}
       ${values("Opening hours", p => formatHours(p.hours))}${leave === null ? "" : values("On arrival", p => formatStatus(placeStatus(p, leave)))}
+      ${values("Friends", p => (window.TripRadarShell ? window.TripRadarShell.friendsText(`${activeCity.id}/${p.id}`) : "–"))}
       ${values("Map", p => mapLink(p, `class="text-btn" data-maps="${p.id}"`))}
       ${values("Explore", p => `<button class="text-btn" data-detail="${p.id}">View details</button>`)}
       ${values("Selection", p => `<button class="text-btn" data-remove="${p.id}" aria-label="Remove ${p.name}">Remove</button>`)}</tbody></table></div>` :
@@ -512,25 +407,21 @@ function initTripRadar() {
   });
   $("reset").addEventListener("click", resetFilters);
   $("nav-compare").addEventListener("click", openComparison);
-  $("nav-saved").addEventListener("click", openShortlist);
-  $("toast-undo").addEventListener("click", undoRemove);
   $("open-compare").addEventListener("click", openComparison);
   $("dismiss").addEventListener("click", () => modal.close());
-  modal.addEventListener("close", () => { returnTo = null; modal.dataset.view = ""; placeToast(); });
+  modal.addEventListener("close", () => { returnTo = null; modal.dataset.view = ""; });
   modal.addEventListener("cancel", event => {
-    if (returnTo === "compare" || returnTo === "saved") {
+    if (returnTo === "compare") {
       event.preventDefault();
-      if (returnTo === "compare") openComparison(); else openShortlist();
+      openComparison();
     }
   });
   document.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    const {detail, toggle, action, remove, choose, save, unsave: unsaveId, clear} = button.dataset;
+    const {detail, toggle, action, remove, clear} = button.dataset;
     if (clear) clearFilter(clear);
-    if (detail) openDetail(detail, ["compare", "saved"].includes(modal.dataset.view) ? modal.dataset.view : null);
-    if (save) toggleSave(save);
-    if (unsaveId) unsave(unsaveId);
+    if (detail) openDetail(detail, modal.dataset.view === "compare" ? "compare" : null);
     if (toggle) {
       if (selected.has(toggle)) selected.delete(toggle);
       else if (selected.size < 3) selected.add(toggle);
@@ -542,21 +433,7 @@ function initTripRadar() {
       updateSelection();
       openComparison();
     }
-    if (choose) {
-      chosenId = choose;
-      modal.close();
-      $("chosen").hidden = false;
-      $("chosen").textContent = `Your choice: ${byId(choose).name}`;
-      $("announce").textContent = $("chosen").textContent;
-    }
     if (action === "compare") openComparison();
-    if (action === "saved") openShortlist();
-    if (action === "compare-saved") {
-      selected.clear();
-      savedList().slice(0, 3).forEach(id => selected.add(id));
-      updateSelection();
-      openComparison();
-    }
     if (action === "close") modal.close();
     if (action === "widen") {
       setRadius(widerRadiusKm);
@@ -583,7 +460,16 @@ function initTripRadar() {
     }
   });
   showCity(cities[0]);
-  return {showCity};
+  /* What the other views need: the city that is open, the comparison and a way to redraw. */
+  function toggleCompare(placeId) {
+    if (selected.has(placeId)) { selected.delete(placeId); updateSelection(); return {ok: true, on: false}; }
+    if (selected.size >= 3) return {ok: false, on: false};
+    selected.add(placeId);
+    updateSelection();
+    return {ok: true, on: true};
+  }
+  return {showCity, refresh: render, toggleCompare, openComparison, isSelected: id => selected.has(id), count: () => selected.size,
+    cityId: () => (activeCity ? activeCity.id : null), openDetail};
 }
 
 window.TripRadarExplore = initTripRadar();

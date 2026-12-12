@@ -27,7 +27,7 @@ Barcelona Lunch Includes The Exact Boundary
     Element Text Should Be    id=dialog-title    Market Kitchen
     Element Should Contain    id=dialog-body    10,000 m
 
-Compare Two Restaurants And Choose One
+Compare Two Restaurants
     [Tags]    use-case-2
     Set Filters    Restaurants    10    0
     Click Button    css=button[data-toggle="olive"]
@@ -36,8 +36,8 @@ Compare Two Restaurants And Choose One
     Element Should Contain    css=table.comparison    Olive Table
     Element Should Contain    css=table.comparison    Market Kitchen
     Click Button    css=#modal button[data-detail="market"]
-    Click Button    css=#modal button[data-choose="market"]
-    Element Text Should Be    id=chosen    Your choice: Market Kitchen
+    Element Text Should Be    id=dialog-title    Market Kitchen
+    Page Should Not Contain Element    css=[data-choose]
 
 One Hundred Predefined Searches
     [Tags]    AC-01
@@ -63,7 +63,7 @@ One Hundred Predefined Searches
     Log To Console    Exact ranked results: ${exact}/100
     Should Be True    $exact >= 99    Only ${exact}/100 exact matches
 
-Switch Cities After Choosing A Lisbon Restaurant
+Switch Cities After Comparing Lisbon Restaurants
     Search City    Lisboa, Portugal
     Title Should Be    TripRadar | Explore Lisbon
     Element Text Should Be    id=origin    Exploring from Rossio Square
@@ -76,9 +76,9 @@ Switch Cities After Choosing A Lisbon Restaurant
     Element Should Contain    css=table.comparison    5,000 m
     Click Button    css=#modal button[data-detail="quay-kitchen"]
     Element Should Contain    id=dialog-body    From Rossio Square
-    Click Button    css=#modal button[data-choose="quay-kitchen"]
+    Click Button    css=#modal button[data-action="compare"]
+    Click Button    css=#modal button[data-action="close"]
     Search City    Lisbon
-    Element Text Should Be    id=chosen    Your choice: Quay Kitchen
     Element Text Should Be    id=nav-count    2
     Search City    Madrid, Spain
     Title Should Be    TripRadar | Explore Madrid
@@ -87,7 +87,6 @@ Switch Cities After Choosing A Lisbon Restaurant
     Element Text Should Be    id=radius-value    5 km
     List Selection Should Be    id=rating    4.5+ stars
     Place Names Should Be    Saffron Counter    Plaza Oven
-    Element Should Not Be Visible    id=chosen
     Element Should Not Be Visible    id=tray
     Element Text Should Be    id=nav-count    0
     Click Button    css=button[aria-label="Details for Plaza Oven"]
@@ -481,104 +480,6 @@ The Comparison Has A Map Link For Every Place
     Should Be Equal    ${second}    https://www.google.com/maps/search/?api=1&query=49.49052,8.48353
     Element Should Contain    id=maps-note    Fictional places
 
-Saving A Place Marks It And Counts It
-    [Tags]    AC-11
-    Search City    Mannheim
-    Element Text Should Be    id=saved-count    0
-    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    false
-    Click Button    css=button[data-save="quadrat-kitchen"]
-    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    true
-    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-label    Save Quadrat Kitchen
-    Element Text Should Be    id=saved-count    1
-
-Removing A Place Can Be Undone
-    [Tags]    AC-11
-    Search City    Mannheim
-    Click Button    css=button[data-save="quadrat-kitchen"]
-    Click Button    css=button[data-save="quadrat-kitchen"]
-    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    false
-    Element Should Be Visible    id=toast
-    Element Should Contain    id=toast-text    Removed Quadrat Kitchen from your shortlist.
-    Click Button    id=toast-undo
-    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    true
-    Element Text Should Be    id=saved-count    1
-    Element Should Not Be Visible    id=toast
-
-The Shortlist Lists The Saved Places And Leads Back From The Details
-    [Tags]    AC-11
-    Search City    Mannheim
-    Click Button    css=button[data-save="quadrat-kitchen"]
-    Click Button    css=button[data-save="neckar-table"]
-    Click Button    id=nav-saved
-    Element Text Should Be    id=dialog-title    Your shortlist
-    ${names}=    Get WebElements    css=li[data-saved-item] .saved-name
-    ${count}=    Get Length    ${names}
-    Should Be Equal As Integers    ${count}    2
-    Element Should Contain    css=li[data-saved-item="quadrat-kitchen"]    8 min
-    Element Should Contain    css=li[data-saved-item="neckar-table"]    15 min
-    Click Button    css=li[data-saved-item="neckar-table"] button[data-detail]
-    Element Text Should Be    id=dialog-title    Neckar Table
-    Click Button    css=#modal button[data-action="saved"]
-    Element Text Should Be    id=dialog-title    Your shortlist
-
-Saved Places Survive A Reload And Belong To Their Guide
-    [Tags]    AC-11
-    Search City    Mannheim
-    Click Button    css=button[data-save="quadrat-kitchen"]
-    Reload Page
-    Search City    Mannheim
-    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    true
-    Element Text Should Be    id=saved-count    1
-    Search City    Barcelona
-    Element Text Should Be    id=saved-count    0
-
-The Shortlist Holds Seven Places
-    [Tags]    AC-11
-    Search City    Mannheim
-    FOR    ${id}    IN    harbour-grill    river-promenade    neckar-table    palace-garden    quadrat-kitchen    garden-guesthouse    ring-kitchen
-        Click Button    css=button[data-save="${id}"]
-    END
-    Element Text Should Be    id=saved-count    7
-    Click Button    css=button[data-save="observatory-roof"]
-    Element Attribute Value Should Be    css=button[data-save="observatory-roof"]    aria-pressed    false
-    Element Text Should Be    id=saved-count    7
-    Element Should Contain    id=toast-text    Your shortlist is full (7 places). Remove one to save another.
-    Element Should Not Be Visible    id=toast-undo
-
-Saved Places Can Be Compared From The Shortlist
-    [Tags]    AC-11
-    Search City    Mannheim
-    Click Button    css=button[data-save="quadrat-kitchen"]
-    Click Button    css=button[data-save="neckar-table"]
-    Click Button    id=nav-saved
-    Click Button    css=#modal button[data-action="compare-saved"]
-    Element Text Should Be    id=dialog-title    Compare places
-    Element Text Should Be    id=verdict    Our pick: Neckar Table — best rated (4.8)
-
-The Shortlist Dialog Handles Empty And Removed Lists
-    [Tags]    AC-11
-    Search City    Mannheim
-    Click Button    id=nav-saved
-    Element Should Contain    id=dialog-body    Nothing saved yet
-    Page Should Not Contain Element    css=button[data-action="compare-saved"]
-    Click Button    css=#modal button[data-action="close"]
-    Click Button    css=button[data-save="quadrat-kitchen"]
-    Click Button    id=nav-saved
-    Click Button    css=button[data-unsave="quadrat-kitchen"]
-    Element Should Contain    id=dialog-body    Nothing saved yet
-    Element Should Contain    id=toast-text    Removed Quadrat Kitchen from your shortlist.
-    Click Button    id=toast-undo
-    Element Should Contain    css=li[data-saved-item="quadrat-kitchen"]    Quadrat Kitchen
-
-Details Can Save A Place Too
-    [Tags]    AC-11
-    Search City    Mannheim
-    Click Button    css=button[aria-label="Details for Quadrat Kitchen"]
-    Element Attribute Value Should Be    css=#modal button[data-save="quadrat-kitchen"]    aria-pressed    false
-    Click Button    css=#modal button[data-save="quadrat-kitchen"]
-    Element Attribute Value Should Be    css=#modal button[data-save="quadrat-kitchen"]    aria-pressed    true
-    Element Text Should Be    id=saved-count    1
-
 Only The Essential Filters Are Shown At First
     [Tags]    AC-12
     Element Should Be Visible    id=group-category
@@ -791,11 +692,11 @@ A Dialog Returns The Focus To The Element That Opened It
     ${label}=    Execute Javascript    return document.activeElement.getAttribute('aria-label')
     Should Be Equal    ${label}    Details for Harbour Grill
 
-Saving A Place Is Announced To Screen Readers
+A Like Is Announced To Screen Readers
     [Tags]    AC-13
     Search City    Mannheim
-    Click Button    css=button[data-save="quadrat-kitchen"]
-    Element Text Should Be    id=announce    Quadrat Kitchen saved to your shortlist
+    Click Button    css=button[data-like="mannheim/quadrat-kitchen"]
+    Wait Until Element Contains    id=announce    Quadrat Kitchen
     Element Attribute Value Should Be    id=announce    role    status
 
 The Automated Accessibility Audit Passes On The Start Views
@@ -821,11 +722,7 @@ The Automated Accessibility Audit Passes In The Empty Result And In The Dialogs
     Element Text Should Be    id=result-count    0 places within 10 km · free only
     Run Axe Audit
     Click Button    id=reset
-    Click Button    css=button[data-save="quadrat-kitchen"]
     Click Button    css=button[aria-label="Details for Harbour Grill"]
-    Run Axe Audit
-    Click Button    css=#modal button[data-action="close"]
-    Click Button    id=nav-saved
     Run Axe Audit
     Click Button    css=#modal button[data-action="close"]
     Click Button    css=button[data-toggle="quadrat-kitchen"]
@@ -898,11 +795,10 @@ The Other Functions Work In A Generated Guide
     ${cards}=    Get Element Count    css=#cards .card
     Should Be Equal As Integers    ${lines}    ${cards}
     Select From List By Value    id=leave-select    any
-    Click Button    css=#cards button[data-save]
-    Element Text Should Be    id=saved-count    1
+    Click Button    css=#cards button[data-like]
     Reload Page
     Search City    Berlin
-    Element Text Should Be    id=saved-count    1
+    Element Attribute Value Should Be    css=#cards button[data-like]    aria-pressed    true
     Click Button    css=#cards .card-photo
     ${href}=    Get Element Attribute    id=detail-maps    href
     Should Match Regexp    ${href}    query=52\\.\\d+,13\\.\\d+
@@ -1057,38 +953,44 @@ The Sort Field Does Not Widen A Narrow Page
     ${over}=    Execute Javascript    return document.documentElement.scrollWidth - window.innerWidth
     Should Be True    ${over} <= 0
 
-Signed Out Visitors See Only The Login
-    [Tags]    AC-17
+A Guest Sees Explore And A Login Button
+    [Tags]    AC-17    AC-24
     [Setup]    Fresh Guest Page
-    Element Should Be Visible    id=auth
-    Element Should Not Be Visible    css=.masthead
-    Element Should Not Be Visible    id=view-explore
-    Element Text Should Be    id=auth-title    Welcome back
+    Element Should Be Visible    id=view-explore
+    Element Should Be Visible    id=login-btn
+    Element Should Not Be Visible    id=account-btn
+    Element Should Not Be Visible    id=auth
+    Element Should Be Visible    css=#main-nav button[data-view="trips"] .lock
+    Element Should Be Visible    css=#main-nav button[data-view="friends"] .lock
 
-Login With The Test Account Opens Explore
+Login With The Test Account Opens The Frame
     [Tags]    AC-17
     [Setup]    Fresh Guest Page
+    Open Login
+    Element Text Should Be    id=auth-title    Welcome back
     Input Text    id=auth-password    anything
     Click Button    id=auth-submit
-    Element Should Be Visible    id=view-explore
     Element Should Not Be Visible    id=auth
     Element Text Should Be    id=account-btn    TS
-    Element Text Should Be    id=destination    Barcelona
+    Element Should Not Be Visible    id=login-btn
+    Element Should Not Be Visible    css=#main-nav .lock
 
 Login Needs Known Email And A Password
     [Tags]    AC-17
     [Setup]    Fresh Guest Page
+    Open Login
     Click Button    id=auth-submit
     Element Should Be Visible    id=auth-error
     Input Text    id=auth-password    secret1
     Input Text    id=auth-email    nobody@example.com
     Click Button    id=auth-submit
     Element Should Contain    id=auth-error    No account with this email
-    Element Should Not Be Visible    id=view-explore
+    Element Should Not Be Visible    id=account-btn
 
 Create An Account Starts With Nothing
     [Tags]    AC-17
     [Setup]    Fresh Guest Page
+    Open Login
     Click Button    id=auth-switch
     Element Text Should Be    id=auth-title    Create your account
     Input Text    id=auth-name    Eva Muster
@@ -1106,12 +1008,14 @@ Create An Account Starts With Nothing
 Session Survives Reload And Logout Ends It
     [Tags]    AC-17
     Reload Page
-    Element Should Be Visible    id=view-explore
+    Element Should Be Visible    id=account-btn
     Click Button    id=account-btn
     Click Element    id=logout
-    Element Should Be Visible    id=auth
+    Element Should Be Visible    id=login-btn
+    Element Should Not Be Visible    id=account-btn
     Reload Page
-    Element Should Be Visible    id=auth
+    Element Should Be Visible    id=login-btn
+    Element Should Be Visible    id=view-explore
 
 Navigation Switches Between The Five Views
     [Tags]    AC-17
@@ -1124,37 +1028,66 @@ Navigation Switches Between The Five Views
     Element Should Not Be Visible    id=city-form
     Element Should Not Be Visible    id=view-explore
 
-Reels Need A City First
-    [Tags]    AC-18
+Reels Open At Once With The Last City
+    [Tags]    AC-18    AC-25
     Open View    reels
-    Element Should Be Disabled    id=setup-start
-    Element Text Should Be    id=setup-count    Pick a city to start.
-    Click Element    xpath=//label[input[@name="reel-city" and @value="barcelona"]]
-    Element Should Be Enabled    id=setup-start
-    Element Text Should Be    id=setup-count    7 reels match
+    Element Should Be Visible    id=reel-feed
+    Page Should Not Contain Element    id=setup-form
+    Element Should Contain    css=.pills    Barcelona
+    ${count}=    Get Element Count    css=#reel-feed .reel
+    Should Be Equal As Integers    ${count}    9
 
-Reel Setup Counts Follow Range And Category
-    [Tags]    AC-18
+The Filters Sit At The Top Left Next To The Change Button
+    [Tags]    AC-25
     Open View    reels
-    Click Element    xpath=//label[input[@name="reel-city" and @value="barcelona"]]
-    Click Element    xpath=//label[input[@name="reel-category" and @value="Restaurants"]]
-    Element Text Should Be    id=setup-count    2 reels match
-    Click Element    xpath=//label[input[@name="reel-range" and @value="20"]]
-    Element Text Should Be    id=setup-count    4 reels match
-    Click Element    xpath=//label[input[@name="reel-range" and @value="5"]]
-    Element Text Should Be    id=setup-count    No reels match. Try a larger range.
-    Element Should Be Disabled    id=setup-start
-    Click Element    xpath=//label[input[@name="reel-range" and @value="none"]]
-    Click Element    xpath=//label[input[@name="reel-category" and @value="all"]]
-    Element Text Should Be    id=setup-count    9 reels match
+    ${m}=    Execute Javascript    const pills = document.querySelector('.pills').getBoundingClientRect(); const first = document.querySelector('.pills .pill').getBoundingClientRect(); const change = document.querySelector('[data-act="change-reels"]').getBoundingClientRect(); const feed = document.getElementById('reel-feed').getBoundingClientRect(); return {firstLeft: first.left, changeLeft: change.left, changeTop: change.top, firstTop: first.top, feedLeft: feed.left, pillsRight: pills.right, width: window.innerWidth};
+    Should Be True    ${m}[firstLeft] < 120
+    Should Be True    ${m}[changeLeft] > ${m}[firstLeft]
+    Should Be True    ${m}[changeLeft] < ${m}[width] / 2
+    Should Be True    abs(${m}[changeTop] - ${m}[firstTop]) < 20
+    Element Should Not Be Visible    css=.stage-actions
 
-Setup Remembers The Last Choice
-    [Tags]    AC-18
-    Start Reels    madrid    20    Stays
+The Filter Window Searches Every City And Says When There Are No Reels
+    [Tags]    AC-25
+    Open View    reels
     Click Button    css=[data-act="change-reels"]
-    Radio Button Should Be Set To    reel-city    madrid
-    Radio Button Should Be Set To    reel-range    20
-    Radio Button Should Be Set To    reel-category    Stays
+    Input Text    id=fs-city    Paris
+    Wait Until Element Is Visible    css=#fs-list [role="option"]
+    Click Element    css=#fs-list [role="option"]
+    Element Should Contain    id=fs-note    There are no reels in Paris yet.
+    Click Button    css=#filter-form button[type="submit"]
+    Element Should Contain    id=reel-empty    There are no reels in Paris yet.
+    Element Should Contain    css=.pills    Paris
+
+The Filter Window Offers The Four Cities With Reels Before Typing
+    [Tags]    AC-25
+    Open View    reels
+    Click Button    css=[data-act="change-reels"]
+    Click Element    id=fs-city
+    ${names}=    Get WebElements    css=#fs-list [role="option"] .sg-name
+    Length Should Be    ${names}    4
+    Element Should Contain    id=fs-list    Mannheim
+    Element Should Contain    id=fs-list    Reels
+
+Range And Category Narrow The Feed Or Leave It Empty
+    [Tags]    AC-18
+    Start Reels    barcelona    5    Restaurants
+    Element Should Be Visible    id=reel-empty
+    Element Should Contain    id=reel-empty    There is no video for this combination
+    Click Button    css=#reel-empty [data-act="change-reels"]
+    Click Element    xpath=//label[input[@name="fs-range" and @value="20"]]
+    Click Button    css=#filter-form button[type="submit"]
+    ${count}=    Get Element Count    css=#reel-feed .reel
+    Should Be Equal As Integers    ${count}    4
+
+The Last Choice Is Remembered
+    [Tags]    AC-18    AC-25
+    Start Reels    madrid    20    Stays
+    Reload Page
+    Open View    reels
+    Element Should Contain    css=.pills    Madrid
+    Element Should Contain    css=.pills    20 km
+    Element Should Contain    css=.pills    Hotels
 
 Feed Shows Only Reels For The Chosen City Range And Category
     [Tags]    AC-19
@@ -1162,7 +1095,9 @@ Feed Shows Only Reels For The Chosen City Range And Category
     ${names}=    Reel Names
     ${expected}=    Create List    Market Kitchen    Olive Table
     Lists Should Be Equal    ${names}    ${expected}
-    Element Should Contain    css=.pill    Barcelona · 10 km · Restaurants
+    Element Should Contain    css=.pills    Barcelona
+    Element Should Contain    css=.pills    10 km
+    Element Should Contain    css=.pills    Restaurants
 
 Every Reel Is A Real Video That Plays
     [Tags]    AC-19
@@ -1305,9 +1240,12 @@ A Like In A Trip City Counts For The Trip Without Extra Steps
     Element Should Not Contain    id=podiums    Loft do Sol
     Click Button    css=[data-act="swipe-trip"]
     Element Should Contain    css=.pill.accent    Lisbon days
-    Element Should Contain    css=.pill    Lisbon · No limit · Hotels
+    Element Should Contain    css=.pills    Lisbon
+    Element Should Contain    css=.pills    No limit
+    Element Should Contain    css=.pills    Hotels
     Element Attribute Value Should Be    css=.like[data-key="lisbon/loft-do-sol"]    aria-pressed    false
-    Click Button    css=.like[data-key="lisbon/loft-do-sol"]
+    Click In Reel    .like[data-key="lisbon/loft-do-sol"]
+    Execute Javascript    window.scrollTo(0, 0);
     Click Button    css=[data-act="back-to-trip"]
     Click Element    xpath=//label[input[@name="trip-category" and @value="Stays"]]
     Element Should Contain    id=podiums    Loft do Sol
@@ -1327,13 +1265,13 @@ A Veto Removes A Place From The Podium And Can Be Undone
 The Podium Is Shown Per Category
     [Tags]    AC-22
     Create Trip    Spring in Spain    ${{ ["barcelona", "madrid"] }}    ${{ ["mia", "jonas", "lena"] }}
-    ${sections}=    Get WebElements    css=.podium-section h2
+    ${sections}=    Get WebElements    css=#podiums .podium-section[aria-label$="podium"] h2
     Length Should Be    ${sections}    3
     Element Should Contain    id=podiums    Restaurants
     Element Should Contain    id=podiums    Attractions
     Element Should Contain    id=podiums    Hotels
     Click Element    xpath=//label[input[@name="trip-category" and @value="Stays"]]
-    ${sections}=    Get WebElements    css=.podium-section h2
+    ${sections}=    Get WebElements    css=#podiums .podium-section[aria-label$="podium"] h2
     Length Should Be    ${sections}    1
 
 Trips Survive A Reload
@@ -1348,7 +1286,7 @@ Profile Preference Sets The Category Reels Start With
     Open View    profile
     Click Element    xpath=//label[input[@name="pref-category" and @value="Attractions"]]
     Open View    reels
-    Radio Button Should Be Set To    reel-category    Attractions
+    Element Should Contain    css=.pills    Attractions
 
 Liked Places Open As A Reel
     [Tags]    AC-17
@@ -1361,10 +1299,15 @@ Social Views Have No Accessibility Violations
     [Tags]    AC-23    accessibility
     [Setup]    Fresh Guest Page
     Run Axe Audit
+    Open Login
+    Run Axe Audit
     Input Text    id=auth-password    anything
     Click Button    id=auth-submit
     Open View    reels
     Run Axe Audit
+    Click Button    css=[data-act="change-reels"]
+    Run Axe Audit
+    Click Button    css=#sheet .sheet-close
     Start Reels    barcelona    none    all
     Click Button    css=#reel-feed .reel [data-act="comments"]
     Run Axe Audit
@@ -1373,6 +1316,8 @@ Social Views Have No Accessibility Violations
     Open View    friends
     Run Axe Audit
     Open View    profile
+    Run Axe Audit
+    Click Button    css=footer [data-view="business"]
     Run Axe Audit
 
 The Product Fits A Narrow Window
@@ -1390,6 +1335,355 @@ No Request Leaves The Page For The Social Features
     [Tags]    AC-17
     ${external}=    Execute Javascript    return performance.getEntriesByType('resource').filter(entry => !entry.name.startsWith(location.origin) && !entry.name.startsWith('file:')).length
     Should Be Equal As Integers    ${external}    0
+
+A Guest Can Watch Reels And Compare Without A Login
+    [Tags]    AC-24    AC-26
+    [Setup]    Fresh Guest Page
+    Open View    reels
+    ${count}=    Get Element Count    css=#reel-feed .reel
+    Should Be Equal As Integers    ${count}    9
+    Element Should Not Be Visible    id=auth
+    Click In Reel    .compare-btn[data-compare="olive"]
+    Element Text Should Be    id=nav-count    1
+    Element Should Not Be Visible    id=auth
+
+A Guest Who Taps The Heart Logs In And The Like Is Set
+    [Tags]    AC-24
+    [Setup]    Fresh Guest Page
+    Open View    reels
+    Click In Reel    .like[data-key="barcelona/arcade"]
+    Wait Until Element Is Visible    id=auth
+    Input Text    id=auth-password    anything
+    Click Button    id=auth-submit
+    Wait Until Element Is Not Visible    id=auth
+    Element Attribute Value Should Be    css=.like[data-key="barcelona/arcade"]    aria-pressed    true
+
+A Locked Tab Opens The Login And Then The Tab
+    [Tags]    AC-24
+    [Setup]    Fresh Guest Page
+    Click Button    css=#main-nav button[data-view="trips"]
+    Wait Until Element Is Visible    id=auth
+    Input Text    id=auth-password    anything
+    Click Button    id=auth-submit
+    Wait Until Element Is Visible    id=view-trips
+    Element Should Be Visible    id=trips-title
+
+A Guest Reads Reviews But Must Log In To Write One
+    [Tags]    AC-24
+    [Setup]    Fresh Guest Page
+    Open View    reels
+    Click Button    css=#reel-feed .reel [data-act="comments"]
+    Element Should Be Visible    css=#comments .review-list
+    Element Should Contain    css=#comments .locked    Log in to write a review
+    Click Button    css=[data-act="login-review"]
+    Wait Until Element Is Visible    id=auth
+
+Closing The Login Leaves The Guest Where They Were
+    [Tags]    AC-24
+    [Setup]    Fresh Guest Page
+    Click Button    css=.like-btn
+    Wait Until Element Is Visible    id=auth
+    Click Button    id=auth-close
+    Wait Until Element Is Not Visible    id=auth
+    Element Should Be Visible    id=view-explore
+    Element Should Be Visible    id=login-btn
+
+Compare In The Reels Fills The Same Selection As Explore
+    [Tags]    AC-26
+    Start Reels    barcelona    10    Restaurants
+    Click In Reel    .compare-btn[data-compare="olive"]
+    Click In Reel    .compare-btn[data-compare="market"]
+    Element Text Should Be    id=nav-count    2
+    Element Attribute Value Should Be    css=.compare-btn[data-compare="olive"]    aria-pressed    true
+    Click Button    id=nav-compare
+    Element Should Contain    css=table.comparison    Olive Table
+    Element Should Contain    css=table.comparison    Market Kitchen
+    Click Button    css=#modal button[data-action="close"]
+    Open View    explore
+    Element Should Contain    id=tray-count    2 of 3 selected
+
+The Comparison Takes Three Places At Most From The Reels
+    [Tags]    AC-26
+    Start Reels    barcelona    none    all
+    Click In Reel    .compare-btn[data-compare="olive"]
+    Click In Reel    .compare-btn[data-compare="market"]
+    Click In Reel    .compare-btn[data-compare="cedar"]
+    Click In Reel    .compare-btn[data-compare="hilltop"]
+    Element Text Should Be    id=nav-count    3
+    Wait Until Element Contains    id=shell-toast    up to 3 places    timeout=3s
+    Element Attribute Value Should Be    css=.compare-btn[data-compare="hilltop"]    aria-pressed    false
+
+Comparing A Place From Another City Starts A New Selection
+    [Tags]    AC-26
+    Start Reels    barcelona    none    all
+    Click In Reel    .compare-btn[data-compare="olive"]
+    Start Reels    madrid    none    all
+    Click In Reel    .compare-btn[data-compare="plaza-oven"]
+    Element Text Should Be    id=nav-count    1
+
+The Compare Button Is In The Navigation Of Every View
+    [Tags]    AC-26
+    FOR    ${view}    IN    reels    trips    friends    explore
+        Open View    ${view}
+        Element Should Be Visible    id=nav-compare
+    END
+
+Explore Has A Like And A Plus And No Shortlist Or Choose Button
+    [Tags]    AC-27
+    Search City    Mannheim
+    Page Should Not Contain Element    id=nav-saved
+    Page Should Not Contain Element    css=[data-save]
+    Element Should Be Visible    css=button[data-like="mannheim/quadrat-kitchen"]
+    Element Should Be Visible    css=button[data-plus="mannheim/quadrat-kitchen"]
+    Click Button    css=button[aria-label="Details for Quadrat Kitchen"]
+    Element Should Be Visible    css=#modal button.like-detail
+    Element Should Be Visible    css=#modal button.plus-detail
+    Page Should Not Contain Element    css=[data-choose]
+    ${buttons}=    Get Text    css=#modal .detail-actions
+    Should Not Contain    ${buttons}    Choose
+
+A Like On A Card Is Kept And Shows In The Profile
+    [Tags]    AC-27
+    Search City    Mannheim
+    Click Button    css=button[data-like="mannheim/neckar-table"]
+    Element Attribute Value Should Be    css=button[data-like="mannheim/neckar-table"]    aria-pressed    true
+    Reload Page
+    Search City    Mannheim
+    Element Attribute Value Should Be    css=button[data-like="mannheim/neckar-table"]    aria-pressed    true
+    Open View    profile
+    Element Should Contain    css=.like-group[aria-label="Likes in Mannheim"]    Neckar Table
+
+A Place In A Generated City Can Be Liked Too
+    [Tags]    AC-27
+    Search City    Paris
+    ${key}=    Execute Javascript    return document.querySelector('#cards button[data-like]').dataset.like
+    Click Button    css=#cards button[data-like]
+    Open View    profile
+    Page Should Contain Element    css=[data-act="open-like"][data-key="${key}"]
+    Click Button    css=[data-act="open-like"][data-key="${key}"]
+    Wait Until Element Is Visible    id=modal
+    Element Should Be Visible    id=dialog-title
+
+The Plus Offers The Trips And Adds A Place Only Where The City Fits
+    [Tags]    AC-28
+    Create Trip    Spring in Spain    ${{ ["barcelona", "madrid"] }}    ${{ ["mia", "jonas"] }}
+    Open View    explore
+    Search City    Barcelona
+    Click Button    css=button[data-plus="barcelona/olive"]
+    Wait Until Element Is Visible    css=#sheet .picker
+    Element Should Contain    css=#sheet .picker    Spring in Spain
+    Click Button    css=[data-act="add-to-trip"]
+    Element Should Contain    css=#sheet .picker    Added
+    Click Button    css=#sheet [data-act="sheet-cancel"]
+    Search City    Lisbon
+    Click Button    css=button[data-plus="lisbon/tile-table"]
+    Element Should Contain    css=#sheet .picker    Not in this trip's cities
+    Click Button    css=#sheet [data-act="sheet-cancel"]
+    Open View    trips
+    Click Button    css=[data-act="open-trip"]
+    Element Should Contain    css=[aria-label="Added places"]    Olive Table
+
+The Plus Without Any Trip Says So And Offers A New One
+    [Tags]    AC-28
+    Open View    explore
+    Click Button    css=.plus-btn
+    Element Should Contain    id=sheet    You have no trips yet.
+    Click Button    css=[data-act="new-trip-from-picker"]
+    Wait Until Element Is Visible    id=trip-form
+
+The Trip Board Takes One Place Per Slot
+    [Tags]    AC-28
+    Create Trip    Spring in Spain    ${{ ["barcelona", "madrid"] }}    ${{ ["mia", "jonas", "lena"] }}
+    Element Should Contain    css=.board-grid    Not chosen yet
+    Select From List By Value    id=plan-lunch    barcelona/hilltop
+    Element Should Contain    css=.board-slot:nth-child(1)    Hilltop Grill
+    Element Should Contain    css=.board-slot:nth-child(1)    3 of 4 like this
+    ${options}=    Get List Items    id=plan-activity
+    Should Not Contain    ${options}    Hilltop Grill
+    Click Button    css=[data-act="clear-plan"][data-slot="lunch"]
+    Element Should Contain    css=.board-slot:nth-child(1)    Not chosen yet
+
+The Bell Shows A Friend Request That Can Be Accepted
+    [Tags]    AC-29
+    Element Text Should Be    id=bell-count    1
+    Click Button    id=bell-btn
+    Element Should Contain    id=bell-panel    Sofia Rossi
+    Click Button    css=[data-act="accept-incoming"]
+    Element Should Not Be Visible    id=bell-count
+    Open View    friends
+    Element Should Contain    css=#view-friends    Sofia Rossi
+
+A Request Can Be Declined
+    [Tags]    AC-29
+    Click Button    id=bell-btn
+    Click Button    css=[data-act="decline-incoming"]
+    Element Should Contain    id=bell-panel    Nothing new
+    Open View    friends
+    Element Should Not Contain    css=#view-friends .two-col > div:first-child    Sofia Rossi
+
+A Change On The Podium Is Told In The Bell But A Like Alone Is Not
+    [Tags]    AC-29
+    Create Trip    Lisbon days    ${{ ["lisbon"] }}    ${{ ["mia"] }}
+    Click Button    id=bell-btn
+    Click Button    css=[data-act="decline-incoming"]
+    Click Button    id=bell-btn
+    Start Reels    barcelona    none    Restaurants
+    Click In Reel    .like[data-key="barcelona/olive"]
+    Element Should Not Be Visible    id=bell-count
+    Start Reels    lisbon    none    Stays
+    Element Attribute Value Should Be    css=.like[data-key="lisbon/loft-do-sol"]    aria-pressed    false
+    Click In Reel    .like[data-key="lisbon/loft-do-sol"]
+    Element Text Should Be    id=bell-count    1
+    Click Button    id=bell-btn
+    Element Should Contain    id=bell-panel    Lisbon days: Loft do Sol entered the hotels podium
+
+An Accepted Friend Request Reaches The Bell
+    [Tags]    AC-29
+    Open View    friends
+    Input Text    id=friend-search    noah
+    Click Button    css=[data-act="add-friend"][data-id="noah"]
+    Wait Until Element Contains    id=shell-toast    Noah accepted your request    timeout=15s
+    Click Button    id=bell-btn
+    Element Should Contain    id=bell-panel    Noah Braun accepted your friend request
+
+Reels Show Which Friends Liked A Place
+    [Tags]    AC-30
+    Start Reels    barcelona    none    all
+    ${lines}=    Get Element Count    css=#reel-feed .reel-friends
+    Should Be True    ${lines} > 0
+    Element Should Contain    css=#reel-feed .reel-friends    liked this
+
+The Comparison Shows How Many Friends Like Each Place
+    [Tags]    AC-30
+    Search City    Barcelona
+    Click Button    css=button[data-toggle="olive"]
+    Click Button    css=button[data-toggle="market"]
+    Click Button    id=open-compare
+    Element Should Contain    css=table.comparison    Friends
+    Element Should Contain    css=table.comparison    of 3 friends
+
+A Guest Sees No Friends In The Comparison
+    [Tags]    AC-30
+    [Setup]    Fresh Guest Page
+    Search City    Barcelona
+    Click Button    css=button[data-toggle="olive"]
+    Click Button    css=button[data-toggle="market"]
+    Click Button    id=open-compare
+    Element Should Contain    css=table.comparison    Log in to see
+
+Minutes On Foot Narrow The Reels
+    [Tags]    AC-31
+    Open View    reels
+    Click Button    css=[data-act="change-reels"]
+    Input Text    id=fs-city    Mannheim
+    Wait Until Element Is Visible    css=#fs-list [role="option"]
+    Click Element    css=#fs-list [role="option"]
+    Click Element    xpath=//label[input[@name="fs-range" and @value="none"]]
+    Click Element    xpath=//label[input[@name="fs-minutes" and @value="15"]]
+    Click Button    css=#filter-form button[type="submit"]
+    ${count}=    Get Element Count    css=#reel-feed .reel
+    Should Be Equal As Integers    ${count}    4
+    Element Should Contain    css=.pills    15 min
+
+Every Reel Says What Happens If You Leave Now
+    [Tags]    AC-31
+    Start Reels    mannheim    none    all
+    ${count}=    Get Element Count    css=#reel-feed .reel
+    ${lines}=    Get Element Count    css=#reel-feed .reel-open
+    Should Be Equal As Integers    ${lines}    ${count}
+    Element Should Contain    css=.reel-open    If you leave now: arrive
+
+Taste Moves Matching Places To The Front
+    [Tags]    AC-31
+    Open View    reels
+    Click Button    css=[data-act="change-reels"]
+    Click Element    xpath=//label[input[@name="fs-taste" and @value="markets"]]
+    Click Button    css=#filter-form button[type="submit"]
+    Element Should Contain    css=.pills    Your taste
+    ${first}=    Execute Javascript    return document.querySelector('#reel-feed .reel h2').textContent
+    Should Be Equal    ${first}    Market Kitchen
+    Element Should Contain    css=#reel-feed .reel:first-child .for-you    Markets
+
+Restaurants Need A Video To Join
+    [Tags]    AC-32
+    [Setup]    Fresh Guest Page
+    Click Button    css=footer [data-view="business"]
+    Element Should Be Visible    id=business-title
+    Click Button    css=#business-form button[type="submit"]
+    Element Should Contain    id=biz-error    Enter the name
+    Input Text    id=biz-name    Casa Rosa
+    Click Button    css=#business-form button[type="submit"]
+    Element Should Contain    id=biz-error    Choose the city
+    Select From List By Value    id=biz-city    barcelona
+    Click Button    css=#business-form button[type="submit"]
+    Element Should Contain    id=biz-error    A video is required
+
+A Restaurant With A Video Is Sent For Review
+    [Tags]    AC-32
+    Click Button    css=footer [data-view="business"]
+    Input Text    id=biz-name    Casa Rosa
+    Select From List By Value    id=biz-city    barcelona
+    ${video}=    Normalize Path    ${CURDIR}/../assets/reels/barcelona-olive.mp4
+    Choose File    id=biz-video    ${video}
+    Click Button    css=#business-form button[type="submit"]
+    Element Should Contain    css=#view-business    Your submissions
+    Element Should Contain    css=#view-business    Casa Rosa
+    Element Should Contain    css=#view-business    In review
+
+The Profile Filters The Likes By City And Category
+    [Tags]    AC-33
+    Open View    profile
+    ${cities}=    Get List Items    id=like-city
+    Should Contain    ${cities}    Barcelona
+    Should Contain    ${cities}    Madrid
+    Select From List By Value    id=like-city    madrid
+    ${groups}=    Get WebElements    css=.like-group
+    Length Should Be    ${groups}    1
+    Element Should Contain    css=.like-group    Madrid
+    Click Element    xpath=//label[input[@name="like-category" and @value="Stays"]]
+    ${items}=    Execute Javascript    return [...document.querySelectorAll('.like-grid button')].map(b => b.getAttribute('aria-label')).join('|')
+    Should Not Contain    ${items}    Plaza Oven
+    Select From List By Value    id=like-city    all
+    Click Element    xpath=//label[input[@name="like-category" and @value="all"]]
+    ${groups}=    Get WebElements    css=.like-group
+    Should Be True    len($groups) >= 3
+
+Dark Mode Switches The Look And Is Remembered
+    [Tags]    AC-34
+    Element Attribute Value Should Be    id=theme-btn    aria-pressed    false
+    Click Button    id=theme-btn
+    Element Attribute Value Should Be    id=theme-btn    aria-pressed    true
+    ${theme}=    Execute Javascript    return document.documentElement.dataset.theme
+    Should Be Equal    ${theme}    dark
+    ${background}=    Execute Javascript    return getComputedStyle(document.body).backgroundColor
+    Should Not Be Equal    ${background}    rgb(247, 248, 245)
+    Reload Page
+    ${theme}=    Execute Javascript    return document.documentElement.dataset.theme
+    Should Be Equal    ${theme}    dark
+    Click Button    id=theme-btn
+    ${theme}=    Execute Javascript    return document.documentElement.dataset.theme || 'light'
+    Should Be Equal    ${theme}    light
+
+Dark Mode Passes The Accessibility Audit
+    [Tags]    AC-34    accessibility
+    Click Button    id=theme-btn
+    Sleep    0.6s
+    Run Axe Audit
+    Search City    Mannheim
+    Run Axe Audit
+    Open View    reels
+    Run Axe Audit
+    Open View    friends
+    Run Axe Audit
+
+The Footer Sits At The Bottom Of A Short Page
+    [Tags]    AC-34
+    Open View    trips
+    ${gap}=    Execute Javascript    return Math.round(window.innerHeight - document.querySelector('.footer').getBoundingClientRect().bottom)
+    Should Be True    abs(${gap}) <= 1
+    Open View    friends
+    ${gap}=    Execute Javascript    return Math.round(window.innerHeight - document.querySelector('.footer').getBoundingClientRect().bottom)
+    Should Be True    abs(${gap}) <= 1
 
 *** Keywords ***
 Search City
@@ -1487,11 +1781,26 @@ Open View
 Start Reels
     [Arguments]    ${city}    ${range}    ${category}
     Open View    reels
-    Click Element    xpath=//label[input[@name="reel-city" and @value="${city}"]]
-    Click Element    xpath=//label[input[@name="reel-range" and @value="${range}"]]
-    Click Element    xpath=//label[input[@name="reel-category" and @value="${category}"]]
-    Click Button    id=setup-start
-    Wait Until Element Is Visible    id=reel-feed
+    Wait Until Element Is Visible    css=.stage-bar
+    Click Button    css=.stage-bar [data-act="change-reels"]
+    Wait Until Element Is Visible    id=fs-city
+    Input Text    id=fs-city    ${city}
+    Wait Until Element Is Visible    css=#fs-list [role="option"]
+    Click Element    css=#fs-list [role="option"]
+    Click Element    xpath=//label[input[@name="fs-range" and @value="${range}"]]
+    Click Element    xpath=//label[input[@name="fs-category" and @value="${category}"]]
+    Click Button    css=#filter-form button[type="submit"]
+    Wait Until Element Is Visible    css=#reel-feed, #reel-empty
+
+Open Login
+    Click Button    id=login-btn
+    Wait Until Element Is Visible    id=auth
+
+Log In
+    Open Login
+    Input Text    id=auth-password    anything
+    Click Button    id=auth-submit
+    Wait Until Element Is Not Visible    id=auth
 
 Reel Names
     ${titles}=    Get WebElements    css=#reel-feed .reel h2
@@ -1541,6 +1850,13 @@ Run Axe Audit
     Execute Javascript    ${axe}
     ${found}=    Execute Async Javascript    const done = arguments[arguments.length - 1]; axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']}}).then(result => done(result.violations.map(violation => violation.id + ' (' + violation.nodes.length + '): ' + violation.nodes[0].target.join(' '))));
     Should Be Empty    ${found}    axe-core found violations: ${found}
+
+Click In Reel
+    [Documentation]    Scrolls the reel that holds the control into view first, because the feed snaps to one reel at a time.
+    [Arguments]    ${selector}
+    Execute Javascript    document.querySelector('${selector}').closest('.reel').scrollIntoView({block: 'start'});
+    Sleep    0.7s
+    Click Button    css=${selector}
 
 Reel Is Playing
     ${playing}=    Execute Javascript    const video = document.querySelector('#reel-feed .reel video'); return video.readyState >= 2 && !video.paused && video.currentTime > 0
