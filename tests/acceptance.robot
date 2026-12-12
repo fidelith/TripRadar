@@ -550,6 +550,8 @@ Sorting Is Hidden Without Places And Barcelona Is Unchanged
     Set Filters    All places    10    0
     Place Names Should Be    Gothic Passage    Casa Lino    Fountain Gardens    Mosaic Terrace    Patio Azul    Olive Table    Market Kitchen
     Set Price Limit    0
+    Place Names Should Be    Gothic Passage    Fountain Gardens
+    Set Filters    Restaurants    10    0
     Page Should Not Contain Element    css=#cards .place-name
     Element Should Not Be Visible    id=sort
 

@@ -67,11 +67,15 @@
         <fieldset><legend><label for="rating">Minimum rating</label></legend>
           <select id="rating"><option value="0">Any rating</option><option value="4">4.0+ stars</option><option value="4.5">4.5+ stars</option><option value="4.7">4.7+ stars</option><option value="4.9">4.9+ stars</option></select>
         </fieldset>
+        <fieldset><legend>Price</legend>
+          <div id="price-presets" aria-label="Price limit"></div>
+        </fieldset>
       </aside>
       <section class="results" aria-labelledby="results-heading">
         <div class="results-head"><div><h2 id="results-heading">Places to explore</h2><p id="result-count" role="status"></p></div><div class="results-tools">
           <button type="button" id="radar-toggle" class="radar-button" aria-expanded="false" aria-controls="radar" hidden><svg class="icon" aria-hidden="true"><use href="#i-radar"></use></svg><span class="radar-toggle-text">Show radar</span></button>
-          <span id="sort-note">Highest rated first</span></div></div>
+          <label id="sort-field" class="sort-field"><span class="sr">Sort by</span>
+            <select id="sort"><option value="rating">Best rated</option><option value="nearest">Nearest first</option><option value="price">Lowest price</option><option value="reviews">Most reviewed</option></select></label></div></div>
         <section id="radar" class="radar" aria-labelledby="radar-heading" hidden>
           <div class="radar-head">
             <div><h3 id="radar-heading">Radar</h3><p class="radar-sub">Minutes on foot from <span id="radar-origin"></span></p></div>

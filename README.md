@@ -67,6 +67,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-06: under the radar the Mannheim guide shows a map from OpenStreetMap data at the scale of the rings, with the attribution; guides without a map keep the plain radar ([issue #13](https://github.com/fidelith/TripRadar/issues/13), branch `next`) | Node.js tests in `tests/map.test.cjs` for the build and the built map. Robot tests tagged `AC-06` for the layers, the attribution, the scale, hidden minor streets when zoomed out and guides without a map. | CI run on the pull request into `next` |
 | Feedback from Tom Schneider (12 December 2026): the radar is hidden until the traveller opens it with "Show radar"; the map loads on first opening (amends AC-05 and AC-06, [issue #15](https://github.com/fidelith/TripRadar/issues/15), branch `next`) | Robot tests tagged `AC-05` and `AC-06` for the hidden start state, the toggle and close buttons, the linked card, an open radar that stays open, the button without places and the map that is not loaded before the first opening. | CI run on the pull request into `next` |
 | AC-07: after choosing a time to leave every place shows the arrival time and whether it is open on arrival (open until, closes soon, opens later, opens tomorrow); by default only places open on arrival are listed ([issue #17](https://github.com/fidelith/TripRadar/issues/17), branch `next`) | Node.js tests in `tests/hours.test.cjs` for the parser, the status boundaries, hours across midnight, the search filter and the data of every guide. Robot tests tagged `AC-07` for the filter, the unchecked box, the closing-soon status, Reset, the empty result, the details, the comparison and Now. | CI run on the pull request into `next` |
+| AC-08: the traveller sorts the places (Best rated, Nearest first, Lowest price, Most reviewed) and limits the price (Free, up to €, up to €€), combined with all other filters ([issue #19](https://github.com/fidelith/TripRadar/issues/19), branch `next`) | Node.js tests in `tests/sort.test.cjs` for each order and its tie-breaks, the ten-place limit after sorting, the price limit and the price data of every guide. Robot tests tagged `AC-08` for the sort control, the price buttons, the combination, Reset, the empty result and the unchanged Barcelona results. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -90,6 +91,7 @@ With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-f
 node tests/search.test.cjs
 node tests/map.test.cjs
 node tests/hours.test.cjs
+node tests/sort.test.cjs
 ```
 
 For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.

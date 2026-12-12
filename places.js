@@ -169,13 +169,22 @@ const TripRadar = (() => {
   function distance(place) {
     return Math.hypot(place.east, place.north);
   }
-  function search({category = "All places", radius = 10, rating = 0, minutes, leave, openOnly}, catalog = places) {
+  /* Price levels from cheapest to dearest, and the sort orders with fixed tie-breaks. */
+  const priceRank = {"Free": 0, "€": 1, "€€": 2, "€€€": 3};
+  const sorters = {
+    rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews || a.name.localeCompare(b.name),
+    nearest: (a, b) => distance(a) - distance(b) || b.rating - a.rating || b.reviews - a.reviews || a.name.localeCompare(b.name),
+    price: (a, b) => priceRank[a.price] - priceRank[b.price] || sorters.rating(a, b),
+    reviews: (a, b) => b.reviews - a.reviews || b.rating - a.rating || a.name.localeCompare(b.name)
+  };
+  function search({category = "All places", radius = 10, rating = 0, minutes, leave, openOnly, sort = "rating", maxPrice}, catalog = places) {
     return catalog.filter(place =>
       (category === "All places" || place.category === category) &&
       distance(place) <= radius * 1000 && place.rating >= rating &&
       (minutes == null || walkingMinutes(place) <= minutes) &&
+      (maxPrice == null || priceRank[place.price] <= maxPrice) &&
       (leave == null || !openOnly || isOpenOnArrival(placeStatus(place, leave)))
-    ).sort((a, b) => b.rating - a.rating || b.reviews - a.reviews || a.name.localeCompare(b.name)).slice(0, 10);
+    ).sort(sorters[sort] || sorters.rating).slice(0, 10);
   }
   /* Opening hours are written as "11:30-14:30 18:00-22:30": 24:00 is midnight and "18:00-02:00" runs past midnight.
      Minutes since midnight; an interval that runs past midnight has an end above 1440. */
