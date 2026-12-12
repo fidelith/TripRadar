@@ -170,7 +170,10 @@ function initTripRadar() {
     const key = activeCity.map;
     const map = key && (window.TripRadarMaps || {})[key];
     if (key && !map) {
-      loadMap(key).then(() => { if (activeCity && activeCity.map === key) render(); }).catch(() => {});
+      /* Redraw only the radar when the map arrives, so the cards are not replaced under the user's hands. */
+      loadMap(key).then(() => {
+        if (activeCity && activeCity.map === key && radarOpen) renderRadar(search(filters(), activeCity.places));
+      }).catch(() => {});
     }
     $("radar-svg").classList.toggle("has-map", Boolean(map));
     $("radar-attribution").hidden = !map;

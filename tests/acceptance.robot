@@ -232,6 +232,7 @@ Radar Shows One Marker Per Listed Place And Rings In Minutes
     [Tags]    AC-05
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Set Walking Budget    15
     Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter    Fountain Walk
     Element Should Be Visible    id=radar-svg
@@ -250,6 +251,7 @@ Radar Follows The Filters
     [Tags]    AC-05
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Set Filters    Restaurants    10    0
     ${markers}=    Get Element Count    css=#radar-svg .radar-point
     Should Be Equal As Integers    ${markers}    5
@@ -265,6 +267,7 @@ Radar Markers Use Different Shapes For Each Category
     [Tags]    AC-05
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Set Walking Budget    30
     Page Should Contain Element    css=#radar-svg .radar-point[data-radar="quadrat-kitchen"].shape-circle
     Page Should Contain Element    css=#radar-svg .radar-point[data-radar="fountain-walk"].shape-diamond
@@ -274,6 +277,7 @@ Selecting A Marker Shows The Place And Marks Its Card
     [Tags]    AC-05
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Click Element    css=#radar-svg .radar-point[data-radar="quadrat-kitchen"]
     Element Should Contain    id=radar-readout    Quadrat Kitchen
     Element Should Contain    id=radar-readout    8 min
@@ -307,6 +311,7 @@ Hiding The Radar Removes The Outline Of The Linked Card
     [Tags]    AC-05
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Click Element    css=#radar-svg .radar-point[data-radar="quadrat-kitchen"]
     Element Attribute Value Should Be    css=article[data-place="quadrat-kitchen"]    data-linked    true
     Click Button    id=radar-toggle
@@ -316,6 +321,7 @@ An Open Radar Stays Open When Filters Or The Guide Change
     [Tags]    AC-05
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Set Filters    Restaurants    10    0
     Element Should Be Visible    id=radar
     Search City    Barcelona
@@ -326,6 +332,7 @@ Radar Button And Panel Are Not Shown Without Places
     [Tags]    AC-05
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Set Filters    Stays    10    0
     Set Walking Budget    10
     Element Should Not Be Visible    id=radar
@@ -348,6 +355,7 @@ Mannheim Radar Draws A Map Under The Rings
     [Tags]    AC-06
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Wait Until Page Contains Element    css=#radar-svg .radar-map path.map-major    timeout=15s
     FOR    ${layer}    IN    main    minor    rail    water    parks    river
         Page Should Contain Element    css=#radar-svg .radar-map path.map-${layer}
@@ -361,6 +369,7 @@ Map Uses The Same Scale As The Rings
     [Tags]    AC-06
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Set Walking Budget    15
     Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
     Element Attribute Value Should Be    css=#radar-svg .radar-map    data-outer-minutes    15
@@ -373,6 +382,7 @@ Minor Streets Are Hidden When The Radar Is Zoomed Out
     [Tags]    AC-06
     Search City    Mannheim
     Open Radar
+    Wait For Radar Map
     Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
     Element Attribute Value Should Be    css=#radar-svg .radar-map    data-zoom    far
     Element Should Not Be Visible    css=#radar-svg .radar-map path.map-minor
@@ -442,3 +452,6 @@ Open Radar
         Click Button    id=radar-toggle
     END
     Element Should Be Visible    id=radar
+
+Wait For Radar Map
+    Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
