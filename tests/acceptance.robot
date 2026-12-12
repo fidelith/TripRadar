@@ -150,6 +150,32 @@ Reset From Empty Results Restores All Defaults
     Element Text Should Be    id=result-count    7 places within 10 km
     Place Names Should Be    Mosaic Terrace    Olive Table    Casa Lino    Gothic Passage    Market Kitchen    Patio Azul    Fountain Gardens
 
+Walking Time Appears On Cards Details And Comparison
+    [Tags]    AC-03
+    Set Filters    Restaurants    10    0
+    Place Names Should Be    Olive Table    Market Kitchen
+    Element Text Should Be    css=article[data-place="olive"] .walk-text    2 h 36 min
+    Element Text Should Be    css=article[data-place="market"] .walk-text    2 h 36 min
+    Click Button    css=button[aria-label="Details for Market Kitchen"]
+    Element Text Should Be    id=detail-walk    2 h 36 min
+    Element Should Contain    id=dialog-body    straight-line distance × 1.3 at 5 km/h
+    Click Button    css=#modal button[data-action="close"]
+    Click Button    css=button[data-toggle="olive"]
+    Click Button    css=button[data-toggle="market"]
+    Click Button    id=open-compare
+    Page Should Contain Element    xpath=//table[contains(@class,"comparison")]//th[@scope="row"][normalize-space()="Walking"]
+    Element Should Contain    css=table.comparison    2 h 36 min
+
+Walking Time Reads In Minutes And In Hours
+    [Tags]    AC-03
+    Set Filters    Stays    10    0
+    Place Names Should Be    Casa Lino    Patio Azul
+    Element Text Should Be    css=article[data-place="linen"] .walk-text    19 min
+    Element Text Should Be    css=article[data-place="patio"] .walk-text    1 h 34 min
+    Set Filters    Attractions    1    0
+    Place Names Should Be    Gothic Passage
+    Element Text Should Be    css=article[data-place="arcade"] .walk-text    13 min
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
