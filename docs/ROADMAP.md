@@ -31,7 +31,7 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 7 | AC-09 | Comparison verdict: best value per row and a pick with reasons | done (#23) |
 | 8 | AC-10 | Open a place in the maps app of the device | done (#25) |
 | 9 | AC-11 | Shortlist of up to seven places that stays in the browser | done (#27) |
-| 10 | AC-12 | Essential filters first, the rest on request, with chips for active filters | planned |
+| 10 | AC-12 | Essential filters first, the rest on request, with chips for active filters | done (#29) |
 | 11 | AC-13 | Accessibility and usability audit with checks in CI | planned |
 
 The criteria are written when each step starts, as Given / When / Then with a check. Each step follows the same loop: issue, branch, tests first, implementation, local run, CI, pull request into `next`, review comment, decision.

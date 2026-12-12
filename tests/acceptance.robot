@@ -255,7 +255,7 @@ A Place That Closes Soon Is Marked
     [Tags]    AC-07
     Search City    Mannheim
     Set Walking Budget    15
-    Set Leave Time    840
+    Set Custom Leave Time    14:00
     Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter    Fountain Walk
     Element Text Should Be    css=article[data-place="quadrat-kitchen"] .hours-text    Arrive 14:08 · closes 14:30
     Element Attribute Value Should Be    css=article[data-place="quadrat-kitchen"]    data-hours    closing
@@ -265,13 +265,13 @@ Reset Clears The Time And Without A Time Nothing New Is Shown
     [Tags]    AC-07
     Search City    Mannheim
     Page Should Not Contain Element    css=.hours-text
-    Element Attribute Value Should Be    css=button[data-leave="any"]    aria-pressed    true
-    Element Should Be Disabled    id=open-only
+    List Selection Should Be    id=leave-select    Any time
+    Element Should Not Be Visible    id=open-only
     Set Leave Time    720
-    Element Should Be Enabled    id=open-only
+    Element Should Be Visible    id=open-only
     Click Button    id=reset
-    Element Attribute Value Should Be    css=button[data-leave="any"]    aria-pressed    true
-    Element Should Be Disabled    id=open-only
+    List Selection Should Be    id=leave-select    Any time
+    Element Should Not Be Visible    id=open-only
     Page Should Not Contain Element    css=.hours-text
 
 Empty Result Offers To Show Closed Places
@@ -279,7 +279,7 @@ Empty Result Offers To Show Closed Places
     Search City    Mannheim
     Set Filters    Restaurants    10    0
     Set Walking Budget    15
-    Set Leave Time    1320
+    Set Custom Leave Time    22:00
     Element Text Should Be    id=result-count    0 places within 10 km and 15 min on foot · leaving 22:00 · open on arrival
     Click Button    css=#cards button[data-action="show-closed"]
     Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter
@@ -302,8 +302,8 @@ Details And Comparison Show The Opening Hours
 Now Uses The Clock Of The Device
     [Tags]    AC-07
     Search City    Mannheim
-    Click Button    css=button[data-leave="now"]
-    Element Attribute Value Should Be    css=button[data-leave="now"]    aria-pressed    true
+    Select From List By Value    id=leave-select    now
+    List Selection Should Be    id=leave-select    Now
     ${text}=    Get Text    id=result-count
     Should Match Regexp    ${text}    leaving \\d{2}:\\d{2} · open on arrival
     Page Should Contain Element    css=article .hours-text
@@ -577,6 +577,86 @@ Details Can Save A Place Too
     Element Attribute Value Should Be    css=#modal button[data-save="quadrat-kitchen"]    aria-pressed    true
     Element Text Should Be    id=saved-count    1
 
+Only The Essential Filters Are Shown At First
+    [Tags]    AC-12
+    Element Should Be Visible    id=group-category
+    Element Should Be Visible    id=group-time
+    Element Should Be Visible    id=group-leave
+    Element Should Not Be Visible    id=more-filters-body
+    Element Should Not Be Visible    id=group-radius
+    Element Should Not Be Visible    id=group-rating
+    Element Should Not Be Visible    id=group-price
+    Element Attribute Value Should Be    id=more-filters-toggle    aria-expanded    false
+    Element Should Not Be Visible    id=more-filters-count
+    ${visible}=    Execute Javascript    return [...document.querySelectorAll('.filters fieldset')].filter(group => group.offsetParent !== null).length
+    Should Be Equal As Integers    ${visible}    3
+
+More Filters Open On Request And Count The Hidden Active Filters
+    [Tags]    AC-12
+    Click Button    id=more-filters-toggle
+    Element Attribute Value Should Be    id=more-filters-toggle    aria-expanded    true
+    Element Should Be Visible    id=group-radius
+    Element Should Be Visible    id=group-rating
+    Element Should Be Visible    id=group-price
+    Select From List By Value    id=rating    4.5
+    Click Button    css=button[data-price="1"]
+    Element Text Should Be    id=more-filters-count    2
+    Click Button    id=more-filters-toggle
+    Element Should Not Be Visible    id=more-filters-body
+    Element Text Should Be    id=more-filters-count    2
+    Click Button    id=more-filters-toggle
+    Click Button    css=button[data-km="5"]
+    Element Text Should Be    id=more-filters-count    3
+
+Every Visible Group Offers At Most Seven Choices
+    [Tags]    AC-12
+    ${category}=    Get Element Count    css=#categories input
+    ${time}=    Get Element Count    css=#time-presets button
+    ${leave}=    Get Element Count    css=#leave-select option
+    Should Be Equal As Integers    ${category}    4
+    Should Be Equal As Integers    ${time}    6
+    Should Be Equal As Integers    ${leave}    7
+
+Time Details Appear Only When They Apply
+    [Tags]    AC-12
+    Element Should Not Be Visible    id=leave-time
+    Element Should Not Be Visible    id=open-only
+    Select From List By Value    id=leave-select    custom
+    Element Should Be Visible    id=leave-time
+    Element Should Not Be Visible    id=open-only
+    Select From List By Value    id=leave-select    720
+    Element Should Not Be Visible    id=leave-time
+    Element Should Be Visible    id=open-only
+    Select From List By Value    id=leave-select    any
+    Element Should Not Be Visible    id=open-only
+
+Chips Show The Active Filters And Remove Them One By One
+    [Tags]    AC-12
+    Search City    Mannheim
+    Element Should Not Be Visible    id=active-filters
+    Set Filters    Restaurants    5    4.5
+    Set Walking Budget    15
+    Set Leave Time    900
+    Set Price Limit    1
+    ${texts}=    Chip Texts
+    ${expected}=    Create List    Restaurants    Within 5 km    4.5+ stars    Up to 15 min    Leaving 15:00    Up to €
+    Lists Should Be Equal    ${texts}    ${expected}
+    Click Button    css=#active-filters button[data-clear="price"]
+    Element Attribute Value Should Be    css=button[data-price="any"]    aria-pressed    true
+    Click Button    css=#active-filters button[data-clear="leave"]
+    List Selection Should Be    id=leave-select    Any time
+    Click Button    css=#active-filters button[data-clear="radius"]
+    Element Text Should Be    id=radius-value    10 km
+    Click Button    css=#active-filters button[data-clear="category"]
+    Radio Button Should Be Set To    category    All places
+    Click Button    css=#active-filters button[data-clear="rating"]
+    List Selection Should Be    id=rating    Any rating
+    ${texts}=    Chip Texts
+    ${left}=    Create List    Up to 15 min
+    Lists Should Be Equal    ${texts}    ${left}
+    Click Button    css=#active-filters button[data-clear="minutes"]
+    Element Should Not Be Visible    id=active-filters
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -599,6 +679,7 @@ Open TripRadar
 
 Set Filters
     [Arguments]    ${category}    ${radius}    ${rating}
+    Show More Filters
     Click Element    xpath=//label[input[@name="category" and @value="${category}"]]
     IF    int($radius) == 1
         Press Keys    id=radius    HOME
@@ -623,10 +704,22 @@ Set Walking Budget
 
 Set Leave Time
     [Arguments]    ${minutes}
-    Click Button    css=button[data-leave="${minutes}"]
+    Select From List By Value    id=leave-select    ${minutes}
+
+Set Custom Leave Time
+    [Arguments]    ${clock}
+    Select From List By Value    id=leave-select    custom
+    Execute Javascript    const input = document.getElementById('leave-time'); input.value = '${clock}'; input.dispatchEvent(new Event('change', {bubbles: true}));
+
+Show More Filters
+    ${expanded}=    Get Element Attribute    id=more-filters-toggle    aria-expanded
+    IF    '${expanded}' != 'true'
+        Click Button    id=more-filters-toggle
+    END
 
 Set Price Limit
     [Arguments]    ${level}
+    Show More Filters
     Click Button    css=button[data-price="${level}"]
 
 Compare Lunch Places
@@ -641,3 +734,12 @@ Fresh Page
     Go To    ${APP_URL}
     Execute Javascript    window.localStorage.clear()
     Reload Page
+
+Chip Texts
+    ${chips}=    Get WebElements    css=#active-filters .chip
+    ${texts}=    Create List
+    FOR    ${chip}    IN    @{chips}
+        ${text}=    Get Text    ${chip}
+        Append To List    ${texts}    ${text}
+    END
+    RETURN    ${texts}

@@ -22,6 +22,7 @@
     <symbol id="i-stay" viewBox="0 0 24 24"><path d="M3 19V6m0 9h18v4m0-4v-4a2 2 0 0 0-2-2h-6v6M3 13h9"/><circle cx="7.5" cy="9.5" r="2"/></symbol>
     <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="m9.5 21 2.5-6-2-3 1.5-4.5 3.5 1.5 2.5 3M12 15l3 2.5 1 3.5M7.5 12 9 8"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.2 6.6-1.7 4.8-9.2 9.4-9.2 9.4Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
@@ -49,30 +50,33 @@
     <section id="explore" class="workspace" aria-label="Explore places">
       <aside class="filters" aria-label="Place filters">
         <div class="filter-title"><h2><svg class="icon"><use href="#i-filter"/></svg> Filters</h2><button id="reset" class="text-btn" type="button">Reset</button></div>
-        <fieldset><legend>Category</legend><div id="categories"></div></fieldset>
-        <fieldset><legend>Search radius</legend>
-          <div class="radius-line"><label for="radius">Within</label><output id="radius-value" for="radius">10 km</output></div>
-          <input type="range" id="radius" min="1" max="20" step="1" value="10">
-          <div class="scale"><span>1 km</span><span>20 km</span></div>
-          <div id="presets" aria-label="Radius presets"></div>
-        </fieldset>
-        <fieldset><legend>Time on foot</legend>
+        <fieldset id="group-category"><legend>Category</legend><div id="categories"></div></fieldset>
+        <fieldset id="group-time"><legend>Time on foot</legend>
           <div id="time-presets" aria-label="Walking time budget"></div>
         </fieldset>
-        <fieldset><legend>Leave at</legend>
-          <div id="leave-presets" aria-label="Time to leave"></div>
-          <div class="leave-custom"><label for="leave-time">or a time of your own</label><input type="time" id="leave-time"></div>
-          <label class="check"><input type="checkbox" id="open-only" checked disabled> Only places open on arrival</label>
+        <fieldset id="group-leave"><legend><label for="leave-select">Leave at</label></legend>
+          <select id="leave-select"></select>
+          <div id="leave-custom" class="leave-custom" hidden><label for="leave-time">Time of your own</label><input type="time" id="leave-time"></div>
+          <label id="open-only-row" class="check" hidden><input type="checkbox" id="open-only" checked> Only places open on arrival</label>
         </fieldset>
-        <fieldset><legend><label for="rating">Minimum rating</label></legend>
-          <select id="rating"><option value="0">Any rating</option><option value="4">4.0+ stars</option><option value="4.5">4.5+ stars</option><option value="4.7">4.7+ stars</option><option value="4.9">4.9+ stars</option></select>
-        </fieldset>
-        <fieldset><legend>Price</legend>
-          <div id="price-presets" aria-label="Price limit"></div>
-        </fieldset>
+        <button type="button" id="more-filters-toggle" class="more-toggle" aria-expanded="false" aria-controls="more-filters-body"><span>More filters</span><span id="more-filters-count" class="count-badge" hidden>0</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg></button>
+        <div id="more-filters-body" hidden>
+          <fieldset id="group-radius"><legend>Search radius</legend>
+            <div class="radius-line"><label for="radius">Within</label><output id="radius-value" for="radius">10 km</output></div>
+            <input type="range" id="radius" min="1" max="20" step="1" value="10">
+            <div class="scale"><span>1 km</span><span>20 km</span></div>
+            <div id="presets" aria-label="Radius presets"></div>
+          </fieldset>
+          <fieldset id="group-rating"><legend><label for="rating">Minimum rating</label></legend>
+            <select id="rating"><option value="0">Any rating</option><option value="4">4.0+ stars</option><option value="4.5">4.5+ stars</option><option value="4.7">4.7+ stars</option><option value="4.9">4.9+ stars</option></select>
+          </fieldset>
+          <fieldset id="group-price"><legend>Price</legend>
+            <div id="price-presets" aria-label="Price limit"></div>
+          </fieldset>
+        </div>
       </aside>
       <section class="results" aria-labelledby="results-heading">
-        <div class="results-head"><div><h2 id="results-heading">Places to explore</h2><p id="result-count" role="status"></p></div><div class="results-tools">
+        <div class="results-head"><div><h2 id="results-heading" tabindex="-1">Places to explore</h2><p id="result-count" role="status"></p><ul id="active-filters" class="chips" aria-label="Filters in use" hidden></ul></div><div class="results-tools">
           <label id="sort-field" class="sort-field"><span class="sr">Sort by</span>
             <select id="sort"><option value="rating">Best rated</option><option value="nearest">Nearest first</option><option value="price">Lowest price</option><option value="reviews">Most reviewed</option></select></label></div></div>
         <div id="tray" class="tray" hidden>
