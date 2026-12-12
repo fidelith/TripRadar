@@ -657,6 +657,189 @@ Chips Show The Active Filters And Remove Them One By One
     Click Button    css=#active-filters button[data-clear="minutes"]
     Element Should Not Be Visible    id=active-filters
 
+The Button For Hidden Filters Names Its Action In Both States
+    [Tags]    AC-13
+    Element Text Should Be    css=#more-filters-toggle .toggle-text    More filters
+    Element Attribute Value Should Be    id=more-filters-toggle    aria-expanded    false
+    Click Button    id=more-filters-toggle
+    Element Text Should Be    css=#more-filters-toggle .toggle-text    Fewer filters
+    Element Attribute Value Should Be    id=more-filters-toggle    aria-expanded    true
+    Click Button    css=button[data-price="1"]
+    Element Text Should Be    id=more-filters-count    1
+    Element Text Should Be    css=#more-filters-toggle .toggle-text    Fewer filters
+    Click Button    id=more-filters-toggle
+    Element Text Should Be    css=#more-filters-toggle .toggle-text    More filters
+    Element Text Should Be    id=more-filters-count    1
+
+Every Control In The Filter Bar Looks The Same
+    [Tags]    AC-13
+    Show More Filters
+    ${m}=    Execute Javascript    return (function () {
+    ...    const bar = document.querySelector('.filters');
+    ...    const shown = element => element.offsetParent !== null;
+    ...    const controls = [...bar.querySelectorAll('select, .choice-grid button, .more-toggle, label.category')].filter(shown);
+    ...    const rounded = [...bar.querySelectorAll('select, .choice-grid button, .more-toggle')].filter(shown);
+    ...    const look = element => { const style = getComputedStyle(element); return [style.backgroundColor, style.color, style.fontWeight].join('|'); };
+    ...    const grid = id => { const buttons = [...document.getElementById(id).querySelectorAll('button')]; const widths = buttons.map(button => Math.round(button.getBoundingClientRect().width)); const lefts = new Set(buttons.map(button => Math.round(button.getBoundingClientRect().left))); return {columns: lefts.size, spread: Math.max(...widths) - Math.min(...widths)}; };
+    ...    return {
+    ...      minHeight: Math.min(...controls.map(element => Math.round(element.getBoundingClientRect().height))),
+    ...      radii: [...new Set(rounded.map(element => getComputedStyle(element).borderTopLeftRadius))],
+    ...      time: grid('time-presets'), distance: grid('presets'), price: grid('price-presets'),
+    ...      lookCategory: look(bar.querySelector('.category:has(input:checked)')),
+    ...      lookTime: look(bar.querySelector('#time-presets [aria-pressed="true"]')),
+    ...      lookDistance: look(bar.querySelector('#presets [aria-pressed="true"]')),
+    ...      lookPrice: look(bar.querySelector('#price-presets [aria-pressed="true"]'))
+    ...    };
+    ...    })()
+    Should Be True    ${m}[minHeight] >= 40
+    Length Should Be    ${m}[radii]    1
+    Should Be Equal As Integers    ${m}[time][columns]    3
+    Should Be Equal As Integers    ${m}[distance][columns]    4
+    Should Be Equal As Integers    ${m}[price][columns]    2
+    Should Be True    ${m}[time][spread] <= 1
+    Should Be True    ${m}[distance][spread] <= 1
+    Should Be True    ${m}[price][spread] <= 1
+    Should Be Equal    ${m}[lookTime]    ${m}[lookCategory]
+    Should Be Equal    ${m}[lookDistance]    ${m}[lookCategory]
+    Should Be Equal    ${m}[lookPrice]    ${m}[lookCategory]
+
+Clear All Waits For A Filter And The Layout Stays Still
+    [Tags]    AC-13
+    Search City    Mannheim
+    Element Text Should Be    id=reset    Clear all
+    Element Should Be Disabled    id=reset
+    Element Should Be Visible    id=no-filters
+    Element Text Should Be    id=no-filters    No filters applied
+    ${before}=    Execute Javascript    return Math.round(document.getElementById('cards').getBoundingClientRect().top)
+    Set Walking Budget    45
+    ${after}=    Execute Javascript    return Math.round(document.getElementById('cards').getBoundingClientRect().top)
+    Should Be Equal As Integers    ${before}    ${after}
+    Element Should Be Enabled    id=reset
+    Element Should Not Be Visible    id=no-filters
+    Click Button    id=reset
+    Element Should Be Disabled    id=reset
+    Element Should Be Visible    id=no-filters
+    Select From List By Value    id=sort    nearest
+    Element Should Be Enabled    id=reset
+    Click Button    id=reset
+    List Selection Should Be    id=sort    Best rated
+    Element Should Be Disabled    id=reset
+
+More Filters Stays Open While The Filters Change
+    [Tags]    AC-13
+    Click Button    id=more-filters-toggle
+    Select From List By Value    id=rating    4.5
+    Click Button    css=button[data-price="1"]
+    Click Button    css=button[data-km="5"]
+    Element Should Be Visible    id=group-price
+    Element Should Be Visible    id=group-radius
+    Element Attribute Value Should Be    id=more-filters-toggle    aria-expanded    true
+    Click Button    id=reset
+    Element Should Be Visible    id=group-price
+    Element Attribute Value Should Be    id=more-filters-toggle    aria-expanded    true
+
+A Skip Link Leads To The Results
+    [Tags]    AC-13
+    Press Keys    None    TAB
+    ${first}=    Execute Javascript    return document.activeElement.className
+    Should Contain    ${first}    skip-link
+    Press Keys    None    ENTER
+    ${id}=    Execute Javascript    return document.activeElement.id
+    Should Be Equal    ${id}    results-heading
+
+The Page Has Clear Landmarks And One Top Level Heading
+    [Tags]    AC-13
+    ${m}=    Execute Javascript    return {
+    ...    mains: document.querySelectorAll('main').length,
+    ...    asidesInMain: document.querySelectorAll('main aside').length,
+    ...    headings: [...document.querySelectorAll('h1')].filter(element => element.offsetParent !== null).length,
+    ...    language: document.documentElement.lang,
+    ...    region: document.querySelectorAll('main section[aria-label="Place filters"]').length
+    ...    }
+    Should Be Equal As Integers    ${m}[mains]    1
+    Should Be Equal As Integers    ${m}[asidesInMain]    0
+    Should Be Equal As Integers    ${m}[headings]    1
+    Should Be Equal    ${m}[language]    en
+    Should Be Equal As Integers    ${m}[region]    1
+
+Interactive Elements Are Big Enough To Hit
+    [Tags]    AC-13
+    Search City    Mannheim
+    Show More Filters
+    Set Leave Time    720
+    Set Price Limit    1
+    ${small}=    Execute Javascript    return (function () {
+    ...    const selector = '.filters button, .filters select, .filters input:not([type=radio]):not([type=checkbox]):not([type=range]), .filters label.category, .filters label.check, .chips button, .card-foot button, .card .save, nav button, nav a, .results-tools select, #city-form button';
+    ...    const found = [];
+    ...    for (const element of document.querySelectorAll(selector)) {
+    ...      if (element.offsetParent === null) continue;
+    ...      const box = element.getBoundingClientRect();
+    ...      const needed = element.classList.contains('save') ? 44 : 36;
+    ...      if (box.height < needed || box.width < 24) found.push((element.id || element.className || element.tagName) + ' ' + Math.round(box.width) + 'x' + Math.round(box.height));
+    ...    }
+    ...    return found;
+    ...    })()
+    Should Be Empty    ${small}    Too small: ${small}
+
+A Dialog Returns The Focus To The Element That Opened It
+    [Tags]    AC-13
+    Search City    Mannheim
+    Click Button    css=button[aria-label="Details for Harbour Grill"]
+    Press Keys    None    ESCAPE
+    ${label}=    Execute Javascript    return document.activeElement.getAttribute('aria-label')
+    Should Be Equal    ${label}    Details for Harbour Grill
+
+Saving A Place Is Announced To Screen Readers
+    [Tags]    AC-13
+    Search City    Mannheim
+    Click Button    css=button[data-save="quadrat-kitchen"]
+    Element Text Should Be    id=announce    Quadrat Kitchen saved to your shortlist
+    Element Attribute Value Should Be    id=announce    role    status
+
+The Automated Accessibility Audit Passes On The Start Views
+    [Tags]    AC-13    audit
+    Run Axe Audit
+    Search City    Mannheim
+    Run Axe Audit
+
+The Automated Accessibility Audit Passes With Filters And Chips
+    [Tags]    AC-13    audit
+    Search City    Mannheim
+    Set Filters    Restaurants    5    4.5
+    Set Walking Budget    15
+    Set Leave Time    900
+    Set Price Limit    1
+    Run Axe Audit
+
+The Automated Accessibility Audit Passes In The Empty Result And In The Dialogs
+    [Tags]    AC-13    audit
+    Search City    Mannheim
+    Set Filters    Stays    10    0
+    Set Price Limit    0
+    Element Text Should Be    id=result-count    0 places within 10 km · free only
+    Run Axe Audit
+    Click Button    id=reset
+    Click Button    css=button[data-save="quadrat-kitchen"]
+    Click Button    css=button[aria-label="Details for Harbour Grill"]
+    Run Axe Audit
+    Click Button    css=#modal button[data-action="close"]
+    Click Button    id=nav-saved
+    Run Axe Audit
+    Click Button    css=#modal button[data-action="close"]
+    Click Button    css=button[data-toggle="quadrat-kitchen"]
+    Click Button    css=button[data-toggle="neckar-table"]
+    Click Button    id=open-compare
+    Run Axe Audit
+
+The Automated Accessibility Audit Passes On A Narrow Screen
+    [Tags]    AC-13    audit
+    [Teardown]    Set Window Size    1366    900
+    Set Window Size    500    900
+    Search City    Mannheim
+    Show More Filters
+    Set Price Limit    1
+    Run Axe Audit
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -743,3 +926,10 @@ Chip Texts
         Append To List    ${texts}    ${text}
     END
     RETURN    ${texts}
+
+Run Axe Audit
+    ${folder}=    Evaluate    os.path.dirname(axe_selenium_python.__file__)    modules=os,axe_selenium_python
+    ${axe}=    Get File    ${folder}/node_modules/axe-core/axe.min.js    encoding=UTF-8
+    Execute Javascript    ${axe}
+    ${found}=    Execute Async Javascript    const done = arguments[arguments.length - 1]; axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']}}).then(result => done(result.violations.map(violation => violation.id + ' (' + violation.nodes.length + '): ' + violation.nodes[0].target.join(' '))));
+    Should Be Empty    ${found}    axe-core found violations: ${found}
