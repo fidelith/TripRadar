@@ -228,180 +228,6 @@ Time Budget Leaves The Barcelona Guide Unchanged
     Set Walking Budget    30
     Place Names Should Be    Casa Lino    Gothic Passage    Fountain Gardens
 
-Radar Shows One Marker Per Listed Place And Rings In Minutes
-    [Tags]    AC-05
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Set Walking Budget    15
-    Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter    Fountain Walk
-    Element Should Be Visible    id=radar-svg
-    ${markers}=    Get Element Count    css=#radar-svg .radar-point
-    Should Be Equal As Integers    ${markers}    4
-    FOR    ${id}    IN    neckar-table    quadrat-kitchen    planken-counter    fountain-walk
-        Page Should Contain Element    css=#radar-svg .radar-point[data-radar="${id}"]
-    END
-    Page Should Not Contain Element    css=#radar-svg .radar-point[data-radar="ring-kitchen"]
-    ${rings}=    Get Element Count    css=#radar-svg .radar-ring-label
-    Should Be Equal As Integers    ${rings}    3
-    Element Text Should Be    css=#radar-svg .radar-ring-label[data-minutes="5"]    5 min
-    Element Text Should Be    css=#radar-svg .radar-ring-label[data-minutes="15"]    15 min
-
-Radar Follows The Filters
-    [Tags]    AC-05
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Set Filters    Restaurants    10    0
-    ${markers}=    Get Element Count    css=#radar-svg .radar-point
-    Should Be Equal As Integers    ${markers}    5
-    Set Walking Budget    10
-    ${markers}=    Get Element Count    css=#radar-svg .radar-point
-    Should Be Equal As Integers    ${markers}    1
-    Set Walking Budget    0
-    Set Filters    Restaurants    10    4.7
-    ${markers}=    Get Element Count    css=#radar-svg .radar-point
-    Should Be Equal As Integers    ${markers}    3
-
-Radar Markers Use Different Shapes For Each Category
-    [Tags]    AC-05
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Set Walking Budget    30
-    Page Should Contain Element    css=#radar-svg .radar-point[data-radar="quadrat-kitchen"].shape-circle
-    Page Should Contain Element    css=#radar-svg .radar-point[data-radar="fountain-walk"].shape-diamond
-    Page Should Contain Element    css=#radar-svg .radar-point[data-radar="hotel-quadrat"].shape-square
-
-Selecting A Marker Shows The Place And Marks Its Card
-    [Tags]    AC-05
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Click Element    css=#radar-svg .radar-point[data-radar="quadrat-kitchen"]
-    Element Should Contain    id=radar-readout    Quadrat Kitchen
-    Element Should Contain    id=radar-readout    8 min
-    Element Should Contain    id=radar-readout    500 m
-    Element Attribute Value Should Be    css=article[data-place="quadrat-kitchen"]    data-linked    true
-    Click Button    css=#radar-readout button[data-detail="quadrat-kitchen"]
-    Element Text Should Be    id=dialog-title    Quadrat Kitchen
-
-Radar Is Hidden Until The Traveller Opens It
-    [Tags]    AC-05
-    Element Should Not Be Visible    id=radar
-    Element Should Be Visible    id=radar-toggle
-    Element Text Should Be    css=#radar-toggle .radar-toggle-text    Show radar
-    Element Attribute Value Should Be    id=radar-toggle    aria-expanded    false
-    Click Button    id=radar-toggle
-    Element Should Be Visible    id=radar
-    Element Text Should Be    css=#radar-toggle .radar-toggle-text    Hide radar
-    Element Attribute Value Should Be    id=radar-toggle    aria-expanded    true
-    ${markers}=    Get Element Count    css=#radar-svg .radar-point
-    Should Be Equal As Integers    ${markers}    7
-    Page Should Contain Element    css=#cards .place-name
-    Click Button    id=radar-toggle
-    Element Should Not Be Visible    id=radar
-    Element Attribute Value Should Be    id=radar-toggle    aria-expanded    false
-    Click Button    id=radar-toggle
-    Click Button    id=radar-close
-    Element Should Not Be Visible    id=radar
-    Element Attribute Value Should Be    id=radar-toggle    aria-expanded    false
-
-Hiding The Radar Removes The Outline Of The Linked Card
-    [Tags]    AC-05
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Click Element    css=#radar-svg .radar-point[data-radar="quadrat-kitchen"]
-    Element Attribute Value Should Be    css=article[data-place="quadrat-kitchen"]    data-linked    true
-    Click Button    id=radar-toggle
-    Element Attribute Value Should Be    css=article[data-place="quadrat-kitchen"]    data-linked    false
-
-An Open Radar Stays Open When Filters Or The Guide Change
-    [Tags]    AC-05
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Set Filters    Restaurants    10    0
-    Element Should Be Visible    id=radar
-    Search City    Barcelona
-    Element Should Be Visible    id=radar
-    Element Attribute Value Should Be    id=radar-toggle    aria-expanded    true
-
-Radar Button And Panel Are Not Shown Without Places
-    [Tags]    AC-05
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Set Filters    Stays    10    0
-    Set Walking Budget    10
-    Element Should Not Be Visible    id=radar
-    Element Should Not Be Visible    id=radar-toggle
-    Click Button    css=#cards button[data-action="drop-time"]
-    Element Should Be Visible    id=radar-toggle
-    Element Should Be Visible    id=radar
-
-The Map Is Not Loaded Before The Radar Is Opened
-    [Tags]    AC-06
-    Search City    Mannheim
-    Sleep    1s
-    Page Should Not Contain Element    css=script[src="maps/mannheim.js"]
-    Page Should Not Contain Element    css=#radar-svg .radar-map
-    Open Radar
-    Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
-    Page Should Contain Element    css=script[src="maps/mannheim.js"]
-
-Mannheim Radar Draws A Map Under The Rings
-    [Tags]    AC-06
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Wait Until Page Contains Element    css=#radar-svg .radar-map path.map-major    timeout=15s
-    FOR    ${layer}    IN    main    minor    rail    water    parks    river
-        Page Should Contain Element    css=#radar-svg .radar-map path.map-${layer}
-    END
-    Element Should Be Visible    id=radar-attribution
-    Element Should Contain    id=radar-attribution    © OpenStreetMap contributors
-    ${markers}=    Get Element Count    css=#radar-svg .radar-point
-    Should Be Equal As Integers    ${markers}    10
-
-Map Uses The Same Scale As The Rings
-    [Tags]    AC-06
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Set Walking Budget    15
-    Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
-    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-outer-minutes    15
-    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-outer-metres    962
-    Set Walking Budget    0
-    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-outer-minutes    90
-    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-outer-metres    5769
-
-Minor Streets Are Hidden When The Radar Is Zoomed Out
-    [Tags]    AC-06
-    Search City    Mannheim
-    Open Radar
-    Wait For Radar Map
-    Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
-    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-zoom    far
-    Element Should Not Be Visible    css=#radar-svg .radar-map path.map-minor
-    Set Walking Budget    15
-    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-zoom    near
-    Element Should Be Visible    css=#radar-svg .radar-map path.map-minor
-
-Guides Without A Map Keep The Plain Radar
-    [Tags]    AC-06
-    Open Radar
-    Page Should Not Contain Element    css=#radar-svg .radar-map
-    Element Should Not Be Visible    id=radar-attribution
-    Search City    Mannheim
-    Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
-    Search City    Barcelona
-    Page Should Not Contain Element    css=#radar-svg .radar-map
-    Element Should Not Be Visible    id=radar-attribution
-    Page Should Contain Element    css=#radar-svg .radar-point
-
 Leave Time Lists Only Places Open On Arrival
     [Tags]    AC-07
     Search City    Mannheim
@@ -555,6 +381,19 @@ Sorting Is Hidden Without Places And Barcelona Is Unchanged
     Page Should Not Contain Element    css=#cards .place-name
     Element Should Not Be Visible    id=sort
 
+The Radar And The Map Are Retired
+    [Tags]    retired
+    Page Should Not Contain Element    id=radar
+    Page Should Not Contain Element    id=radar-toggle
+    Page Should Not Contain Element    css=.radar-point
+    Search City    Mannheim
+    Sleep    1s
+    Page Should Not Contain Element    id=radar-toggle
+    Page Should Not Contain Element    css=script[src="maps/mannheim.js"]
+    ${radar}=    Execute Javascript    return typeof window.TripRadarMaps
+    Should Be Equal    ${radar}    undefined
+    Place Names Should Be    Harbour Grill    River Promenade    Neckar Table    Palace Garden    Quadrat Kitchen    Garden Guesthouse    Ring Kitchen    Observatory Roof    Hotel Quadrat    Planken Counter
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -598,16 +437,6 @@ Visible Place Names
 Set Walking Budget
     [Arguments]    ${minutes}
     Click Button    css=button[data-min="${minutes}"]
-
-Open Radar
-    ${expanded}=    Get Element Attribute    id=radar-toggle    aria-expanded
-    IF    '${expanded}' != 'true'
-        Click Button    id=radar-toggle
-    END
-    Element Should Be Visible    id=radar
-
-Wait For Radar Map
-    Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
 
 Set Leave Time
     [Arguments]    ${minutes}

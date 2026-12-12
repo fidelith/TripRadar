@@ -6,8 +6,6 @@ on:
       - '*.html'
       - '*.css'
       - 'tests/**'
-      - 'maps/**'
-      - 'tools/**'
       - '.github/workflows/acceptance.yml'
   workflow_dispatch:
 
@@ -28,8 +26,6 @@ jobs:
           python-version: '3.12'
       - name: Run search checks
         run: node tests/search.test.cjs
-      - name: Run map checks
-        run: node tests/map.test.cjs
       - name: Run opening-hours checks
         run: node tests/hours.test.cjs
       - name: Run sorting and price checks

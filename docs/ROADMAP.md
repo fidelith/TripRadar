@@ -24,8 +24,8 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | --- | --- | --- | --- |
 | 1 | AC-03 | Estimated walking time on cards, details and comparison | done (#7) |
 | 2 | AC-04 | Time budget: filter by minutes on foot, with a new Mannheim guide at walking scale | done (#9) |
-| 3 | AC-05 | Radar view: every place on rings that show minutes | done (#11) |
-| 4 | AC-06 | Map background for the radar from OpenStreetMap data (Mannheim) | done (#13) |
+| 3 | AC-05 | Radar view: every place on rings that show minutes | retired (#21) |
+| 4 | AC-06 | Map background for the radar from OpenStreetMap data (Mannheim) | retired (#21) |
 | 5 | AC-07 | Opening hours: status on arrival after the walking time | done (#17) |
 | 6 | AC-08 | Sorting and price filter | done (#19) |
 | 7 | AC-09 | Comparison verdict: best value per row and a pick with reasons | planned |

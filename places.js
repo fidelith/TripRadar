@@ -106,7 +106,7 @@ const TripRadar = (() => {
           description: "Breakfast tables line a bright interior patio with climbing vines and painted shutters."}
       ]},
     {id: "mannheim", name: "Mannheim", country: "Germany", region: "Baden-Württemberg",
-      aliases: [], origin: "Water Tower", hero: null, map: "mannheim",
+      aliases: [], origin: "Water Tower", hero: null,
       places: [
         {id: "quadrat-kitchen", name: "Quadrat Kitchen", category: "Restaurants", kind: "Seasonal lunch kitchen",
           east: 300, north: 400, rating: 4.7, reviews: 156, price: "€€", image: "olive",
@@ -237,37 +237,18 @@ const TripRadar = (() => {
   function walkingMinutes(place) {
     return Math.round(distance(place) * 39 / 2500);
   }
-  /* Metres from the origin that match a number of walking minutes, the inverse of walkingMinutes. */
-  function metresForMinutes(minutes) {
-    return minutes * 2500 / 39;
-  }
   function formatWalk(minutes) {
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
     if (!hours) return `${rest} min`;
     return rest ? `${hours} h ${rest} min` : `${hours} h`;
   }
-  /* Radar: rings in minutes (at most four) and a marker per place. A marker lies in the direction of the
-     place at a radius that matches the displayed walking time, so a "15 min" place sits on the 15 min ring. */
-  const radarSteps = [1, 2, 5, 10, 15, 30, 60, 120, 240, 480, 960];
-  function radarScale(maxMinutes) {
-    const max = Math.max(1, Math.ceil(maxMinutes));
-    const step = radarSteps.find(candidate => Math.ceil(max / candidate) <= 4) || radarSteps[radarSteps.length - 1];
-    const rings = Array.from({length: Math.ceil(max / step)}, (_, i) => step * (i + 1));
-    return {step, outer: rings[rings.length - 1], rings};
-  }
-  function radarPoint(place, outer) {
-    const metres = distance(place);
-    if (!metres) return {x: 0, y: 0};
-    const radius = walkingMinutes(place) / outer;
-    return {x: radius * place.east / metres, y: -radius * place.north / metres};
-  }
   function formatDistance(place) {
     const metres = distance(place);
     return metres < 1000 ? metres.toLocaleString("en-GB") + " m" :
       (metres / 1000).toLocaleString("en-GB", {maximumFractionDigits: 3}) + " km";
   }
-  return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, metresForMinutes, formatWalk, radarScale, radarPoint,
+  return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk,
     parseHours, formatClock, formatHours, placeStatus, formatStatus};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadar;

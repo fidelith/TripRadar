@@ -1,7 +1,7 @@
 function initTripRadar() {
   "use strict";
   const $ = id => document.getElementById(id);
-  const {cities, resolveCity, search, formatDistance, distance, walkingMinutes, metresForMinutes, formatWalk, radarScale, radarPoint,
+  const {cities, resolveCity, search, formatDistance, distance, walkingMinutes, formatWalk,
     formatClock, formatHours, placeStatus, formatStatus} = TripRadar;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
   const widerRadiusKm = 10;
@@ -14,9 +14,6 @@ function initTripRadar() {
   let sortKey = "rating";
   let leaveMode = "any";
   let openOnly = true;
-  let radarSelected = null;
-  let radarOpen = false;
-  const radarShape = {Restaurants: "circle", Attractions: "diamond", Stays: "square"};
   let chosenId = null;
   let returnToComparison = false;
 
@@ -141,101 +138,9 @@ function initTripRadar() {
         <div class="city-choices">${cities.map(city =>
           `<button type="button" class="secondary" data-city="${city.id}">${city.name}</button>`).join("")}</div></div>`;
     }
-    renderRadar(matches);
     $("chosen").hidden = !chosenId;
     $("chosen").textContent = chosenId ? `Your choice: ${byId(chosenId).name}` : "";
     updateSelection();
-  }
-
-  function radarMark(shape) {
-    return shape === "circle" ? `<circle class="radar-mark" r="6"/>`
-      : `<rect class="radar-mark" x="-5" y="-5" width="10" height="10"${shape === "diamond" ? ` transform="rotate(45)"` : ""}/>`;
-  }
-  /* Maps are loaded as scripts (they also work from file:// and plain HTTP) when a guide with a map is opened. */
-  const mapLoads = {};
-  function loadMap(key) {
-    const known = () => (window.TripRadarMaps || {})[key];
-    if (known()) return Promise.resolve(known());
-    mapLoads[key] = mapLoads[key] || new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = `maps/${key}.js`;
-      script.onload = () => known() ? resolve(known()) : reject(new Error(`Map ${key} is empty`));
-      script.onerror = () => { delete mapLoads[key]; reject(new Error(`Map ${key} not found`)); };
-      document.head.appendChild(script);
-    });
-    return mapLoads[key];
-  }
-  /* The map shares the scale of the rings: the outer ring is the walking time in metres, drawn as 100 units. */
-  function mapMarkup(map, scale) {
-    const outerMetres = metresForMinutes(scale.outer);
-    const factor = 100 / outerMetres;
-    const {layers} = map;
-    return `<defs><clipPath id="radar-clip"><circle r="100"/></clipPath></defs>
-      <g clip-path="url(#radar-clip)"><circle class="radar-land" r="100"/>
-        <g class="radar-map" data-outer-minutes="${scale.outer}" data-outer-metres="${Math.round(outerMetres)}"
-           data-zoom="${scale.outer > 45 ? "far" : "near"}" transform="scale(${factor} ${-factor})">
-          <path class="map-water" d="${layers.water}"/><path class="map-parks" d="${layers.parks}"/>
-          ${map.rivers.map(river => `<path class="map-river" stroke-width="${river.width}" d="${river.d}"/>`).join("")}
-          <path class="map-rail" d="${layers.rail}"/><path class="map-minor" d="${layers.minor}"/>
-          <path class="map-main-casing" d="${layers.main}"/><path class="map-main" d="${layers.main}"/>
-          <path class="map-major-casing" d="${layers.major}"/><path class="map-major" d="${layers.major}"/>
-        </g></g>`;
-  }
-  function updateRadarSelection() {
-    const place = radarSelected && activeCity ? byId(radarSelected) : null;
-    document.querySelectorAll(".radar-point").forEach(point =>
-      point.classList.toggle("is-selected", point.dataset.radar === radarSelected));
-    const linked = radarOpen ? radarSelected : null;
-    document.querySelectorAll("#cards .card").forEach(cardElement =>
-      cardElement.setAttribute("data-linked", String(cardElement.dataset.place === linked)));
-    $("radar-readout").innerHTML = place
-      ? `<strong>${place.name}</strong> · ${place.kind}<br>${walk(place)} on foot · ${metres(place)} · ★ ${place.rating.toFixed(1)} (${place.reviews})
-         <button type="button" class="text-btn" data-detail="${place.id}">Details</button>`
-      : "No marker selected.";
-  }
-  function renderRadar(matches) {
-    const toggle = $("radar-toggle");
-    toggle.hidden = !matches.length;
-    toggle.setAttribute("aria-expanded", String(radarOpen));
-    toggle.querySelector(".radar-toggle-text").textContent = radarOpen ? "Hide radar" : "Show radar";
-    $("radar").hidden = !radarOpen || !matches.length;
-    if (!matches.length) radarSelected = null;
-    if ($("radar").hidden) { updateRadarSelection(); return; }
-    if (radarSelected && !matches.some(place => place.id === radarSelected)) radarSelected = null;
-    const scale = radarScale(budget || Math.max(...matches.map(walkingMinutes)));
-    const ring = minutes => (100 * minutes / scale.outer).toFixed(2);
-    $("radar-origin").textContent = activeCity.origin;
-    const key = activeCity.map;
-    const map = key && (window.TripRadarMaps || {})[key];
-    if (key && !map) {
-      /* Redraw only the radar when the map arrives, so the cards are not replaced under the user's hands. */
-      loadMap(key).then(() => {
-        if (activeCity && activeCity.map === key && radarOpen) renderRadar(search(filters(), activeCity.places));
-      }).catch(() => {});
-    }
-    $("radar-svg").classList.toggle("has-map", Boolean(map));
-    $("radar-attribution").hidden = !map;
-    $("radar-svg").innerHTML = `${map ? mapMarkup(map, scale) : ""}
-      <line class="radar-axis" x1="-100" y1="0" x2="100" y2="0"/><line class="radar-axis" x1="0" y1="-100" x2="0" y2="100"/>
-      ${scale.rings.slice().reverse().map(minutes =>
-        `<circle class="radar-ring${minutes === scale.outer ? " outer" : ""}" r="${ring(minutes)}"/>`).join("")}
-      ${scale.rings.map(minutes =>
-        `<text class="radar-ring-label" data-minutes="${minutes}" x="0" y="${-ring(minutes) - 2.5}">${formatWalk(minutes)}</text>`).join("")}
-      <text class="radar-north" x="0" y="-116">N</text>
-      <circle class="radar-origin" r="3.5"><title>${activeCity.origin}</title></circle>
-      ${matches.map(place => {
-        const {x, y} = radarPoint(place, scale.outer);
-        const shape = radarShape[place.category];
-        return `<g class="radar-point shape-${shape}" data-radar="${place.id}" tabindex="0" role="button"
-          aria-label="${place.name}, ${walk(place)} on foot, rating ${place.rating.toFixed(1)}"
-          transform="translate(${(x * 100).toFixed(2)} ${(y * 100).toFixed(2)})"><title>${place.name} · ${walk(place)}</title>
-          <circle class="hit" r="8"/>${radarMark(shape)}</g>`;
-      }).join("")}`;
-    updateRadarSelection();
-  }
-  function selectMarker(id) {
-    radarSelected = radarSelected === id ? null : id;
-    updateRadarSelection();
   }
 
   function setLeave(mode) {
@@ -349,27 +254,6 @@ function initTripRadar() {
   $("time-presets").addEventListener("click", event => {
     const button = event.target.closest("[data-min]");
     if (button) setBudget(button.dataset.min);
-  });
-  $("radar-svg").addEventListener("click", event => {
-    const point = event.target.closest(".radar-point");
-    if (point) selectMarker(point.dataset.radar);
-  });
-  $("radar-svg").addEventListener("keydown", event => {
-    const point = event.target.closest(".radar-point");
-    if (point && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault();
-      selectMarker(point.dataset.radar);
-    }
-  });
-  function setRadarOpen(open) {
-    radarOpen = open;
-    render();
-    $("announce").textContent = open ? "Radar shown" : "Radar hidden";
-  }
-  $("radar-toggle").addEventListener("click", () => setRadarOpen(!radarOpen));
-  $("radar-close").addEventListener("click", () => {
-    setRadarOpen(false);
-    $("radar-toggle").focus();
   });
   $("leave-presets").addEventListener("click", event => {
     const button = event.target.closest("[data-leave]");
