@@ -3,7 +3,7 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {existsSync} = require("node:fs");
 const {join} = require("node:path");
-const {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk, radarScale, radarPoint} = require("../places.js");
+const {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk} = require("../places.js");
 const cases = require("./search-cases.json");
 
 test("10 km lunch search includes exactly the two qualifying restaurants", () => {
@@ -161,46 +161,12 @@ test("AC-04 without a budget the results are the same as before and Barcelona is
     ["Casa Lino", "Gothic Passage", "Fountain Gardens"]);
 });
 
-test("AC-05 the radar scale uses at most four rings and covers the largest walking time", () => {
-  assert.deepEqual(radarScale(15), {step: 5, outer: 15, rings: [5, 10, 15]});
-  assert.deepEqual(radarScale(16), {step: 5, outer: 20, rings: [5, 10, 15, 20]});
-  assert.deepEqual(radarScale(20), {step: 5, outer: 20, rings: [5, 10, 15, 20]});
-  assert.deepEqual(radarScale(21), {step: 10, outer: 30, rings: [10, 20, 30]});
-  assert.deepEqual(radarScale(62), {step: 30, outer: 90, rings: [30, 60, 90]});
-  assert.deepEqual(radarScale(156), {step: 60, outer: 180, rings: [60, 120, 180]});
-  assert.deepEqual(radarScale(281), {step: 120, outer: 360, rings: [120, 240, 360]});
-  assert.deepEqual(radarScale(1), {step: 1, outer: 1, rings: [1]});
-  assert.deepEqual(radarScale(0), radarScale(1));
-  for (let max = 1; max <= 600; max++) {
-    const scale = radarScale(max);
-    assert.ok(scale.rings.length >= 1 && scale.rings.length <= 4, "rings for " + max);
-    assert.ok(scale.outer >= max, "outer for " + max);
+test("the radar and the map are retired", () => {
+  const TripRadar = require("../places.js");
+  for (const name of ["radarScale", "radarPoint", "metresForMinutes"]) {
+    assert.equal(TripRadar[name], undefined, name);
   }
-});
-
-test("AC-05 a marker lies in the direction of its place at a radius that matches its walking time", () => {
-  const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-9, label + " " + actual);
-  const neckar = resolveCity("Mannheim").places.find(place => place.name === "Neckar Table");
-  const onRing = radarPoint(neckar, 15);
-  close(onRing.x, 0.6, "x");
-  close(onRing.y, -0.8, "y");
-  const north = radarPoint({east: 0, north: 500}, 16);
-  close(north.x, 0, "north x");
-  close(north.y, -0.5, "north y");
-  const east = radarPoint({east: 1000, north: 0}, 32);
-  close(east.x, 0.5, "east x");
-  close(east.y, 0, "east y");
-  const west = radarPoint({east: -1000, north: 0}, 32);
-  close(west.x, -0.5, "west x");
-  assert.deepEqual(radarPoint({east: 0, north: 0}, 10), {x: 0, y: 0});
-});
-
-test("AC-05 every place of every guide fits inside the outer ring of its own scale", () => {
-  for (const city of cities) {
-    const scale = radarScale(Math.max(...city.places.map(walkingMinutes)));
-    for (const place of city.places) {
-      const {x, y} = radarPoint(place, scale.outer);
-      assert.ok(Math.hypot(x, y) <= 1 + 1e-9, city.name + " " + place.name);
-    }
-  }
+  assert.ok(cities.every(city => city.map === undefined));
+  assert.ok(!existsSync(join(__dirname, "..", "maps")), "maps folder");
+  assert.ok(!existsSync(join(__dirname, "..", "tools", "build-map.cjs")), "build script");
 });
