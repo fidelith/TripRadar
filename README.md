@@ -23,7 +23,7 @@ Type a city into the search field or select a suggestion, then submit the search
 | Barcelona, Spain | Plaça de Catalunya | Increase to 10 km for the lunch task below |
 | Lisbon (also Lisboa), Portugal | Rossio Square | Tile Table and Quay Kitchen |
 | Madrid, Spain | Puerta del Sol | Saffron Counter and Plaza Oven |
-| Mannheim, Germany (branch `next`) | Water Tower | Twelve places at walking scale on a real map, try the 15 min budget |
+| Mannheim, Germany (branch `next`) | Water Tower | Twelve places at walking scale, try the 15 min budget |
 
 Each new guide has three restaurants, two attractions and two stays. All distances are straight-line distances from the guide's origin. Switching cities keeps your filters and clears the previous city's comparison and choice.
 
@@ -63,9 +63,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | Keep the traveller's filters when an empty search can be widened ([issue #5](https://github.com/fidelith/TripRadar/issues/5), [PR #4](https://github.com/fidelith/TripRadar/pull/4)) | Robot tests tagged `widen`, regression test tagged `regression` (Reset restores all defaults) | [CI run on `e196413`](https://github.com/fidelith/TripRadar/actions/runs/47879519099). The tests-only commit `05f3552` failed 7 of 9 because the button did not exist yet. |
 | AC-03: every place shows an estimated walking time (straight-line distance × 1.3 at 5 km/h) ([issue #7](https://github.com/fidelith/TripRadar/issues/7), branch `next`) | Node.js tests for the rule and the formatting boundary at one hour. Robot tests tagged `AC-03` for cards, details and comparison. | CI run on the pull request into `next` |
 | AC-04: a walking-time budget (10, 15, 20, 30 or 45 min) lists only places reachable in that time, including the boundary, and the new Mannheim guide has walking-scale places ([issue #9](https://github.com/fidelith/TripRadar/issues/9), branch `next`) | Node.js tests for the rule, the boundary at 15 and 16 minutes and the combinations. Robot tests tagged `AC-04` for the filter, the boundary, Any time, Reset and Remove time limit. | CI run on the pull request into `next` |
-| AC-05: a radar shows every listed place as a marker at the direction and walking-time distance of its place, with rings in minutes, filters, selection and hiding ([issue #11](https://github.com/fidelith/TripRadar/issues/11), branch `next`) | Node.js tests for the ring scale and the marker position. Robot tests tagged `AC-05` for markers, rings, filters, shapes, selection, hiding and the empty result. | CI run on the pull request into `next` |
-| AC-06: under the radar the Mannheim guide shows a map from OpenStreetMap data at the scale of the rings, with the attribution; guides without a map keep the plain radar ([issue #13](https://github.com/fidelith/TripRadar/issues/13), branch `next`) | Node.js tests in `tests/map.test.cjs` for the build and the built map. Robot tests tagged `AC-06` for the layers, the attribution, the scale, hidden minor streets when zoomed out and guides without a map. | CI run on the pull request into `next` |
-| Feedback from Tom Schneider (12 December 2026): the radar is hidden until the traveller opens it with "Show radar"; the map loads on first opening (amends AC-05 and AC-06, [issue #15](https://github.com/fidelith/TripRadar/issues/15), branch `next`) | Robot tests tagged `AC-05` and `AC-06` for the hidden start state, the toggle and close buttons, the linked card, an open radar that stays open, the button without places and the map that is not loaded before the first opening. | CI run on the pull request into `next` |
+| AC-05 (radar) and AC-06 (map under the radar): retired on 12 December 2026 after feedback from Tom Schneider, who does not want the radar ([issue #21](https://github.com/fidelith/TripRadar/issues/21), branch `next`) | The radar, the map, their tests and the map data were removed. A check asserts that nothing of them is left. They were built in [#11](https://github.com/fidelith/TripRadar/issues/11), [#13](https://github.com/fidelith/TripRadar/issues/13) and [#15](https://github.com/fidelith/TripRadar/issues/15) and stay in the history. | CI run on the pull request into `next` |
 | AC-07: after choosing a time to leave every place shows the arrival time and whether it is open on arrival (open until, closes soon, opens later, opens tomorrow); by default only places open on arrival are listed ([issue #17](https://github.com/fidelith/TripRadar/issues/17), branch `next`) | Node.js tests in `tests/hours.test.cjs` for the parser, the status boundaries, hours across midnight, the search filter and the data of every guide. Robot tests tagged `AC-07` for the filter, the unchecked box, the closing-soon status, Reset, the empty result, the details, the comparison and Now. | CI run on the pull request into `next` |
 | AC-08: the traveller sorts the places (Best rated, Nearest first, Lowest price, Most reviewed) and limits the price (Free, up to €, up to €€), combined with all other filters ([issue #19](https://github.com/fidelith/TripRadar/issues/19), branch `next`) | Node.js tests in `tests/sort.test.cjs` for each order and its tie-breaks, the ten-place limit after sorting, the price limit and the price data of every guide. Robot tests tagged `AC-08` for the sort control, the price buttons, the combination, Reset, the empty result and the unchanged Barcelona results. | CI run on the pull request into `next` |
 
@@ -74,10 +72,6 @@ Run only the tests for one requirement with `python -m robot --include AC-01 --o
 Tools: Robot Framework runs the user workflow in Chrome, and GitHub Actions runs the Node.js and Robot checks on every relevant push ([workflow](.github/workflows/acceptance.yml)). SonarQube Community Build was run once on the application sources for [PR #2](https://github.com/fidelith/TripRadar/pull/2): quality gate passed, no open issues, 95.8% coverage and 0.0% duplication on new code. That temporary scan workflow has since been removed from the repository.
 
 Limits: the data are fictional and the tests cover selected cases in Chrome. AC-02 rests on three participants, one laptop and an observer from the project team. Production readiness has not been assessed.
-
-## Map data
-
-The Mannheim guide draws a real map (OpenStreetMap, ODbL) under the radar. It loads from `maps/mannheim.js` when the guide opens, works offline and over plain HTTP and is built by `tools/build-map.cjs` from an Overpass export. See [`maps/NOTICE.md`](maps/NOTICE.md) for the licence, the query and the rebuild command. The places stay fictional.
 
 ## Opening hours
 
@@ -89,7 +83,6 @@ With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-f
 
 ```sh
 node tests/search.test.cjs
-node tests/map.test.cjs
 node tests/hours.test.cjs
 node tests/sort.test.cjs
 ```
