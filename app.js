@@ -2,7 +2,7 @@ function initTripRadar() {
   "use strict";
   const $ = id => document.getElementById(id);
   const {cities, resolveCity, search, formatDistance, distance, walkingMinutes, formatWalk,
-    formatClock, formatHours, placeStatus, formatStatus} = TripRadar;
+    formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict} = TripRadar;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
   const widerRadiusKm = 10;
   const selected = new Set();
@@ -223,19 +223,25 @@ function initTripRadar() {
   function openComparison() {
     returnToComparison = false;
     const picks = [...selected].map(byId);
-    const values = (label, fn) =>
-      `<tr><th scope="row">${label}</th>${picks.map(p => `<td>${fn(p)}</td>`).join("")}</tr>`;
+    const verdict = picks.length >= 2 ? compareVerdict(picks, leave === null ? undefined : leave) : null;
+    const values = (label, fn, row) =>
+      `<tr><th scope="row">${label}</th>${picks.map(p => {
+        const isBest = Boolean(row) && verdict.best[row].includes(p.id);
+        return `<td${row ? ` data-row="${row}" data-place="${p.id}" data-best="${isBest}"` : ""}>${fn(p)}${isBest ? `<span class="best">Best</span>` : ""}</td>`;
+      }).join("")}</tr>`;
     const rows = picks.length >= 2 ? `<div class="table-scroll"><table class="comparison" aria-label="Selected places">
       <thead><tr><td></td>${picks.map(p => `<th scope="col"><img src="assets/${p.image}.jpg" alt=""><div class="compare-title">${p.name}</div></th>`).join("")}</tr></thead>
-      <tbody>${values("Type", p => p.kind)}${values("Distance", metres)}${values("Walking", walk)}${values("Rating", p => "★ " + p.rating.toFixed(1))}
-      ${values("Reviews", p => p.reviews)}${values("Price", p => p.price)}
+      <tbody>${values("Type", p => p.kind)}${values("Distance", metres, "distance")}${values("Walking", walk, "walking")}${values("Rating", p => "★ " + p.rating.toFixed(1), "rating")}
+      ${values("Reviews", p => p.reviews, "reviews")}${values("Price", p => p.price, "price")}
       ${values("Opening hours", p => formatHours(p.hours))}${leave === null ? "" : values("On arrival", p => formatStatus(placeStatus(p, leave)))}
       ${values("Explore", p => `<button class="text-btn" data-detail="${p.id}">View details</button>`)}
       ${values("Selection", p => `<button class="text-btn" data-remove="${p.id}" aria-label="Remove ${p.name}">Remove</button>`)}</tbody></table></div>` :
       (picks.length ? `<p>${picks[0].name} <button class="text-btn" data-remove="${picks[0].id}">Remove</button></p>` : "");
     $("dialog-body").innerHTML = `<div class="dialog-content"><p class="region">Your selection</p>
       <h2 id="dialog-title" class="dialog-heading" tabindex="-1">Compare places</h2>
-      <p class="intro">${picks.length >= 2 ? `Distances are measured from ${activeCity.origin}.` : "Select Compare on two or three place cards to see them side by side."}</p>${rows}
+      <p class="intro">${picks.length >= 2 ? `Distances are measured from ${activeCity.origin}.` : "Select Compare on two or three place cards to see them side by side."}</p>${verdict ? `
+      <p class="verdict" id="verdict"><strong>Our pick:</strong> ${formatVerdict(verdict).slice("Our pick: ".length)}</p>
+      <p class="verdict-note" id="verdict-note">A simple rule with equal weights for walking time, rating and price, and for the opening status when you chose a time. It is not a review.</p>` : ""}${rows}
       <button class="secondary" data-action="close">Back to results</button></div>`;
     openModal(picks.length >= 2);
   }

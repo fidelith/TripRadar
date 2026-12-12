@@ -66,6 +66,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-05 (radar) and AC-06 (map under the radar): retired on 12 December 2026 after feedback from Tom Schneider, who does not want the radar ([issue #21](https://github.com/fidelith/TripRadar/issues/21), branch `next`) | The radar, the map, their tests and the map data were removed. A check asserts that nothing of them is left. They were built in [#11](https://github.com/fidelith/TripRadar/issues/11), [#13](https://github.com/fidelith/TripRadar/issues/13) and [#15](https://github.com/fidelith/TripRadar/issues/15) and stay in the history. | CI run on the pull request into `next` |
 | AC-07: after choosing a time to leave every place shows the arrival time and whether it is open on arrival (open until, closes soon, opens later, opens tomorrow); by default only places open on arrival are listed ([issue #17](https://github.com/fidelith/TripRadar/issues/17), branch `next`) | Node.js tests in `tests/hours.test.cjs` for the parser, the status boundaries, hours across midnight, the search filter and the data of every guide. Robot tests tagged `AC-07` for the filter, the unchecked box, the closing-soon status, Reset, the empty result, the details, the comparison and Now. | CI run on the pull request into `next` |
 | AC-08: the traveller sorts the places (Best rated, Nearest first, Lowest price, Most reviewed) and limits the price (Free, up to €, up to €€), combined with all other filters ([issue #19](https://github.com/fidelith/TripRadar/issues/19), branch `next`) | Node.js tests in `tests/sort.test.cjs` for each order and its tie-breaks, the ten-place limit after sorting, the price limit and the price data of every guide. Robot tests tagged `AC-08` for the sort control, the price buttons, the combination, Reset, the empty result and the unchanged Barcelona results. | CI run on the pull request into `next` |
+| AC-09: the comparison marks the best value in each row and names a pick with reasons ([issue #23](https://github.com/fidelith/TripRadar/issues/23), branch `next`) | Node.js tests in `tests/verdict.test.cjs` for the marks, the points, the tie-breaks, the opening-status rule and the texts. Robot tests tagged `AC-09` for the marks, the pick with its note, equal values, the time to leave and a single place. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -77,6 +78,10 @@ Limits: the data are fictional and the tests cover selected cases in Chrome. AC-
 
 Every fictional place has opening hours, written as `11:30-14:30 18:00-22:30` in `places.js` (`24:00` is midnight, `18:00-02:00` runs past midnight). They are the same on every day and ignore public holidays. When the traveller chooses a time to leave, the app adds the walking time and shows whether the place is open on arrival. A place is open in the minute it opens and closed in the minute it closes. "Now" uses the clock of the device.
 
+## Comparison verdict
+
+The comparison of two or three places marks the best value in each row (distance, walking time, rating, reviews, price). Places that share the best value share the mark, and a row where all values are equal has none. "Our pick" is the place with the highest total of points over walking time, rating and price: one point for every other place it beats and half a point for every tie. With a time to leave, only places that are open on arrival are considered unless none is. Ties go to rating, then distance, then name. It is a simple rule with equal weights on fictional data, not a review.
+
 ## Optional tests
 
 With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-free search checks from the app folder:
@@ -85,6 +90,7 @@ With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-f
 node tests/search.test.cjs
 node tests/hours.test.cjs
 node tests/sort.test.cjs
+node tests/verdict.test.cjs
 ```
 
 For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.

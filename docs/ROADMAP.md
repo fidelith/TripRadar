@@ -28,7 +28,7 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 4 | AC-06 | Map background for the radar from OpenStreetMap data (Mannheim) | retired (#21) |
 | 5 | AC-07 | Opening hours: status on arrival after the walking time | done (#17) |
 | 6 | AC-08 | Sorting and price filter | done (#19) |
-| 7 | AC-09 | Comparison verdict: best value per row and a pick with reasons | in progress |
+| 7 | AC-09 | Comparison verdict: best value per row and a pick with reasons | done (#23) |
 | 8 | AC-10 | Open a place in the maps app of the device | planned |
 | 9 | AC-11 | Short list that stays in the browser | planned |
 | 10 | AC-12 | Accessibility checks in CI | planned |
