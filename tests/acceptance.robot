@@ -298,6 +298,50 @@ Radar Is Not Shown Without Places
     Click Button    css=#cards button[data-action="drop-time"]
     Element Should Be Visible    id=radar
 
+Mannheim Radar Draws A Map Under The Rings
+    [Tags]    AC-06
+    Search City    Mannheim
+    Wait Until Page Contains Element    css=#radar-svg .radar-map path.map-major    timeout=15s
+    FOR    ${layer}    IN    main    minor    rail    water    parks    river
+        Page Should Contain Element    css=#radar-svg .radar-map path.map-${layer}
+    END
+    Element Should Be Visible    id=radar-attribution
+    Element Should Contain    id=radar-attribution    © OpenStreetMap contributors
+    ${markers}=    Get Element Count    css=#radar-svg .radar-point
+    Should Be Equal As Integers    ${markers}    10
+
+Map Uses The Same Scale As The Rings
+    [Tags]    AC-06
+    Search City    Mannheim
+    Set Walking Budget    15
+    Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
+    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-outer-minutes    15
+    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-outer-metres    962
+    Set Walking Budget    0
+    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-outer-minutes    90
+    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-outer-metres    5769
+
+Minor Streets Are Hidden When The Radar Is Zoomed Out
+    [Tags]    AC-06
+    Search City    Mannheim
+    Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
+    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-zoom    far
+    Element Should Not Be Visible    css=#radar-svg .radar-map path.map-minor
+    Set Walking Budget    15
+    Element Attribute Value Should Be    css=#radar-svg .radar-map    data-zoom    near
+    Element Should Be Visible    css=#radar-svg .radar-map path.map-minor
+
+Guides Without A Map Keep The Plain Radar
+    [Tags]    AC-06
+    Page Should Not Contain Element    css=#radar-svg .radar-map
+    Element Should Not Be Visible    id=radar-attribution
+    Search City    Mannheim
+    Wait Until Page Contains Element    css=#radar-svg .radar-map    timeout=15s
+    Search City    Barcelona
+    Page Should Not Contain Element    css=#radar-svg .radar-map
+    Element Should Not Be Visible    id=radar-attribution
+    Page Should Contain Element    css=#radar-svg .radar-point
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}

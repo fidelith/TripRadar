@@ -83,7 +83,7 @@ const TripRadar = (() => {
           description: "Breakfast tables line a bright interior patio with climbing vines and painted shutters."}
       ]},
     {id: "mannheim", name: "Mannheim", country: "Germany", region: "Baden-Württemberg",
-      aliases: [], origin: "Water Tower", hero: null,
+      aliases: [], origin: "Water Tower", hero: null, map: "mannheim",
       places: [
         {id: "quadrat-kitchen", name: "Quadrat Kitchen", category: "Restaurants", kind: "Seasonal lunch kitchen",
           east: 300, north: 400, rating: 4.7, reviews: 156, price: "€€", image: "olive",
@@ -145,6 +145,10 @@ const TripRadar = (() => {
   function walkingMinutes(place) {
     return Math.round(distance(place) * 39 / 2500);
   }
+  /* Metres from the origin that match a number of walking minutes, the inverse of walkingMinutes. */
+  function metresForMinutes(minutes) {
+    return minutes * 2500 / 39;
+  }
   function formatWalk(minutes) {
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
@@ -171,6 +175,6 @@ const TripRadar = (() => {
     return metres < 1000 ? metres.toLocaleString("en-GB") + " m" :
       (metres / 1000).toLocaleString("en-GB", {maximumFractionDigits: 3}) + " km";
   }
-  return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk, radarScale, radarPoint};
+  return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, metresForMinutes, formatWalk, radarScale, radarPoint};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadar;
