@@ -96,7 +96,8 @@ Switch Cities After Choosing A Lisbon Restaurant
 
 Recover From An Unsupported City
     Element Text Should Be    id=destination    Barcelona
-    Page Should Contain Element    css=#city-options option[value="Lisbon"]
+    Click Element    id=city
+    Page Should Contain Element    css=#city-list [role="option"][data-guide="lisbon"]
     Search City    Atlantis
     Element Text Should Be    id=result-count    No matching destination
     Element Should Not Be Visible    css=.hero
