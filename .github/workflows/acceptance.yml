@@ -32,6 +32,8 @@ jobs:
         run: node tests/map.test.cjs
       - name: Run opening-hours checks
         run: node tests/hours.test.cjs
+      - name: Run sorting and price checks
+        run: node tests/sort.test.cjs
       - name: Install browser test dependencies
         run: python -m pip install robotframework==7.3.2 robotframework-seleniumlibrary==6.7.1
       - name: Run acceptance suite in Chrome

@@ -27,7 +27,7 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 3 | AC-05 | Radar view: every place on rings that show minutes | done (#11) |
 | 4 | AC-06 | Map background for the radar from OpenStreetMap data (Mannheim) | done (#13) |
 | 5 | AC-07 | Opening hours: status on arrival after the walking time | done (#17) |
-| 6 | AC-08 | Sorting and price filter | planned |
+| 6 | AC-08 | Sorting and price filter | in progress |
 | 7 | AC-09 | Comparison verdict: best value per row and a pick with reasons | planned |
 | 8 | AC-10 | Short list that stays in the browser | planned |
 | 9 | AC-11 | Accessibility checks in CI | planned |
