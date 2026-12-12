@@ -43,6 +43,8 @@ jobs:
         run: node tests/cities-build.test.cjs
       - name: Run city guide checks
         run: node tests/guides.test.cjs
+      - name: Run city suggestion checks
+        run: node tests/suggest.test.cjs
       - name: Install browser test dependencies
         run: python -m pip install robotframework==7.3.2 robotframework-seleniumlibrary==6.7.1 axe-selenium-python==3.0.0
       - name: Run acceptance suite in Chrome

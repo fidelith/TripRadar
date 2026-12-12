@@ -911,6 +911,105 @@ The Other Functions Work In A Generated Guide
     Click Button    id=open-compare
     Element Should Be Visible    id=verdict
 
+The Search Bar Offers Suggestions Of Its Own
+    [Tags]    AC-15
+    Page Should Not Contain Element    id=city-options
+    Element Should Not Be Visible    id=city-list
+    Click Element    id=city
+    Element Should Be Visible    id=city-list
+    ${count}=    Get Element Count    css=#city-list [role="option"]
+    Should Be Equal As Integers    ${count}    8
+    ${first}=    Execute Javascript    return [...document.querySelectorAll('#city-list .sg-name')].slice(0, 4).map(name => name.textContent).join('|')
+    Should Be Equal    ${first}    Barcelona|Lisbon|Madrid|Mannheim
+    Element Should Contain    css=#city-list [role="option"]:nth-child(1)    Spain
+    Element Should Contain    css=#city-list [role="option"]:nth-child(1)    Curated
+    Input Text    id=city    Ber
+    Element Should Contain    css=#city-list [role="option"]:nth-child(1)    Berlin
+    Element Should Contain    css=#city-list [role="option"]:nth-child(1)    Germany
+    Element Text Should Be    css=#city-list [role="option"]:nth-child(1) mark    Ber
+    Input Text    id=city    zzzzzz
+    Element Should Contain    id=city-list    No city found. Try another spelling.
+    ${options}=    Get Element Count    css=#city-list [role="option"][aria-disabled="true"]
+    Should Be Equal As Integers    ${options}    1
+
+A Suggestion Opens Its City With The Mouse
+    [Tags]    AC-15
+    Input Text    id=city    Ham
+    Click Element    css=#city-list [role="option"]:nth-child(1)
+    Element Text Should Be    id=destination    Hamburg
+    Element Should Not Be Visible    id=city-list
+    ${value}=    Get Value    id=city
+    Should Be Equal    ${value}    Hamburg
+
+The Suggestions Work With The Keyboard
+    [Tags]    AC-15
+    Input Text    id=city    Mun
+    Press Keys    id=city    ARROW_DOWN
+    ${active}=    Execute Javascript    return document.getElementById('city').getAttribute('aria-activedescendant')
+    Should Not Be Empty    ${active}
+    Element Attribute Value Should Be    id=${active}    aria-selected    true
+    Press Keys    id=city    ARROW_DOWN
+    Press Keys    id=city    ARROW_UP
+    Press Keys    id=city    ENTER
+    Element Text Should Be    id=destination    Munich
+    Element Should Not Be Visible    id=city-list
+    Input Text    id=city    Par
+    Press Keys    id=city    ESCAPE
+    Element Should Not Be Visible    id=city-list
+    ${value}=    Get Value    id=city
+    Should Be Equal    ${value}    Par
+    Press Keys    id=city    ARROW_DOWN
+    Element Should Be Visible    id=city-list
+    Press Keys    id=city    TAB
+    Element Should Not Be Visible    id=city-list
+
+Enter Without A Chosen Suggestion Searches The Typed Text
+    [Tags]    AC-15
+    Input Text    id=city    Cologne
+    Press Keys    id=city    ENTER
+    Element Text Should Be    id=destination    Köln
+    Input Text    id=city    Atlantis
+    Press Keys    id=city    ENTER
+    Element Text Should Be    id=result-count    No matching destination
+
+The Search Bar Follows The Combobox Pattern
+    [Tags]    AC-15
+    Element Attribute Value Should Be    id=city    role    combobox
+    Element Attribute Value Should Be    id=city    aria-controls    city-list
+    Element Attribute Value Should Be    id=city    aria-autocomplete    list
+    Element Attribute Value Should Be    id=city    aria-expanded    false
+    Element Attribute Value Should Be    id=city-list    role    listbox
+    Click Element    id=city
+    Element Attribute Value Should Be    id=city    aria-expanded    true
+    Input Text    id=city    Ber
+    ${live}=    Get Text    id=announce
+    Should Contain    ${live}    suggestions
+    ${height}=    Execute Javascript    return Math.round(document.querySelector('#city-list [role="option"]').getBoundingClientRect().height)
+    Should Be True    ${height} >= 44
+
+The Focus Is Shown Around The Whole Search Bar
+    [Tags]    AC-15
+    Click Element    id=city
+    ${shadow}=    Execute Javascript    return getComputedStyle(document.getElementById('city-form')).boxShadow
+    Should Not Be Equal    ${shadow}    none
+    ${outline}=    Execute Javascript    return getComputedStyle(document.getElementById('city')).outlineStyle
+    Should Be Equal    ${outline}    none
+
+The Suggestion List Stays Inside A Narrow Window
+    [Tags]    AC-15
+    [Teardown]    Set Window Size    1366    900
+    Set Window Size    500    900
+    Click Element    id=city
+    ${inside}=    Execute Javascript    const box = document.getElementById('city-list').getBoundingClientRect(); return box.left >= 0 && box.right <= window.innerWidth
+    Should Be True    ${inside}
+
+The Automated Accessibility Audit Passes With The Suggestion List Open
+    [Tags]    AC-15    audit
+    Click Element    id=city
+    Input Text    id=city    San
+    Element Should Be Visible    id=city-list
+    Run Axe Audit
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
