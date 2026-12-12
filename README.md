@@ -68,6 +68,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-08: the traveller sorts the places (Best rated, Nearest first, Lowest price, Most reviewed) and limits the price (Free, up to €, up to €€), combined with all other filters ([issue #19](https://github.com/fidelith/TripRadar/issues/19), branch `next`) | Node.js tests in `tests/sort.test.cjs` for each order and its tie-breaks, the ten-place limit after sorting, the price limit and the price data of every guide. Robot tests tagged `AC-08` for the sort control, the price buttons, the combination, Reset, the empty result and the unchanged Barcelona results. | CI run on the pull request into `next` |
 | AC-09: the comparison marks the best value in each row and names a pick with reasons ([issue #23](https://github.com/fidelith/TripRadar/issues/23), branch `next`) | Node.js tests in `tests/verdict.test.cjs` for the marks, the points, the tie-breaks, the opening-status rule and the texts. Robot tests tagged `AC-09` for the marks, the pick with its note, equal values, the time to leave and a single place. | CI run on the pull request into `next` |
 | AC-10: the details and the comparison open a place in the maps app that fits the device (Apple Maps on iPhone and iPad, the chosen app on Android, Google Maps in the browser otherwise) ([issue #25](https://github.com/fidelith/TripRadar/issues/25), branch `next`) | Node.js tests in `tests/maps-link.test.cjs` for the positions (calculated separately), the three link formats, the platform detection and the distance of every place. Robot tests tagged `AC-10` for the details, the comparison and the note. | CI run on the pull request into `next` |
+| AC-11: the traveller keeps a shortlist of up to seven places per guide with a heart button, an Undo after removing, a shortlist dialog and a comparison of the saved places, kept in the browser ([issue #27](https://github.com/fidelith/TripRadar/issues/27), branch `next`) | Node.js tests in `tests/shortlist.test.cjs` for adding, the limit of seven, removing, restoring and damaged storage. Robot tests tagged `AC-11` for saving, undo, the dialog, persistence per guide, the limit, comparing, the empty state and saving from the details. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -87,6 +88,10 @@ The comparison of two or three places marks the best value in each row (distance
 
 The details and the comparison link to the maps app of the device. The app reads the platform from the user agent: Apple Maps (`https://maps.apple.com/?ll=…&q=…`) on iPhone and iPad, the maps app chosen on the device (`geo:…`) on Android and Google Maps in the browser (`https://www.google.com/maps/search/?api=1&query=…`) everywhere else. The position of a place is the origin of its guide moved by the east and north offsets. The places are fictional, so the pin marks a spot in the real city and not a real business. The app itself sends nothing. A request goes out only when the traveller selects the link.
 
+## Shortlist
+
+A heart button on every card and in the details saves a place. The shortlist keeps at most seven places per guide, in the order they were saved, in the local storage of the browser (no account, no sync, it also works over plain HTTP). Removing a place shows a message with Undo for eight seconds. The shortlist dialog lists the saved places with the walking time and the status on arrival and can compare them (the first three). Damaged storage is ignored.
+
 ## Optional tests
 
 With Node.js 18 or newer (the CI workflow uses Node.js 22), run the dependency-free search checks from the app folder:
@@ -97,6 +102,7 @@ node tests/hours.test.cjs
 node tests/sort.test.cjs
 node tests/verdict.test.cjs
 node tests/maps-link.test.cjs
+node tests/shortlist.test.cjs
 ```
 
 For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.
