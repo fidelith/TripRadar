@@ -228,6 +228,76 @@ Time Budget Leaves The Barcelona Guide Unchanged
     Set Walking Budget    30
     Place Names Should Be    Casa Lino    Gothic Passage    Fountain Gardens
 
+Radar Shows One Marker Per Listed Place And Rings In Minutes
+    [Tags]    AC-05
+    Search City    Mannheim
+    Set Walking Budget    15
+    Place Names Should Be    Neckar Table    Quadrat Kitchen    Planken Counter    Fountain Walk
+    Element Should Be Visible    id=radar-svg
+    ${markers}=    Get Element Count    css=#radar-svg .radar-point
+    Should Be Equal As Integers    ${markers}    4
+    FOR    ${id}    IN    neckar-table    quadrat-kitchen    planken-counter    fountain-walk
+        Page Should Contain Element    css=#radar-svg .radar-point[data-radar="${id}"]
+    END
+    Page Should Not Contain Element    css=#radar-svg .radar-point[data-radar="ring-kitchen"]
+    ${rings}=    Get Element Count    css=#radar-svg .radar-ring-label
+    Should Be Equal As Integers    ${rings}    3
+    Element Text Should Be    css=#radar-svg .radar-ring-label[data-minutes="5"]    5 min
+    Element Text Should Be    css=#radar-svg .radar-ring-label[data-minutes="15"]    15 min
+
+Radar Follows The Filters
+    [Tags]    AC-05
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    ${markers}=    Get Element Count    css=#radar-svg .radar-point
+    Should Be Equal As Integers    ${markers}    5
+    Set Walking Budget    10
+    ${markers}=    Get Element Count    css=#radar-svg .radar-point
+    Should Be Equal As Integers    ${markers}    1
+    Set Walking Budget    0
+    Set Filters    Restaurants    10    4.7
+    ${markers}=    Get Element Count    css=#radar-svg .radar-point
+    Should Be Equal As Integers    ${markers}    3
+
+Radar Markers Use Different Shapes For Each Category
+    [Tags]    AC-05
+    Search City    Mannheim
+    Set Walking Budget    30
+    Page Should Contain Element    css=#radar-svg .radar-point[data-radar="quadrat-kitchen"].shape-circle
+    Page Should Contain Element    css=#radar-svg .radar-point[data-radar="fountain-walk"].shape-diamond
+    Page Should Contain Element    css=#radar-svg .radar-point[data-radar="hotel-quadrat"].shape-square
+
+Selecting A Marker Shows The Place And Marks Its Card
+    [Tags]    AC-05
+    Search City    Mannheim
+    Click Element    css=#radar-svg .radar-point[data-radar="quadrat-kitchen"]
+    Element Should Contain    id=radar-readout    Quadrat Kitchen
+    Element Should Contain    id=radar-readout    8 min
+    Element Should Contain    id=radar-readout    500 m
+    Element Attribute Value Should Be    css=article[data-place="quadrat-kitchen"]    data-linked    true
+    Click Button    css=#radar-readout button[data-detail="quadrat-kitchen"]
+    Element Text Should Be    id=dialog-title    Quadrat Kitchen
+
+Radar Can Be Hidden And Shown Again
+    [Tags]    AC-05
+    Element Should Be Visible    id=radar-body
+    Element Attribute Value Should Be    id=radar-toggle    aria-expanded    true
+    Click Button    id=radar-toggle
+    Element Should Not Be Visible    id=radar-body
+    Element Attribute Value Should Be    id=radar-toggle    aria-expanded    false
+    Page Should Contain Element    css=#cards .place-name
+    Click Button    id=radar-toggle
+    Element Should Be Visible    id=radar-body
+
+Radar Is Not Shown Without Places
+    [Tags]    AC-05
+    Search City    Mannheim
+    Set Filters    Stays    10    0
+    Set Walking Budget    10
+    Element Should Not Be Visible    id=radar
+    Click Button    css=#cards button[data-action="drop-time"]
+    Element Should Be Visible    id=radar
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}

@@ -151,11 +151,26 @@ const TripRadar = (() => {
     if (!hours) return `${rest} min`;
     return rest ? `${hours} h ${rest} min` : `${hours} h`;
   }
+  /* Radar: rings in minutes (at most four) and a marker per place. A marker lies in the direction of the
+     place at a radius that matches the displayed walking time, so a "15 min" place sits on the 15 min ring. */
+  const radarSteps = [1, 2, 5, 10, 15, 30, 60, 120, 240, 480, 960];
+  function radarScale(maxMinutes) {
+    const max = Math.max(1, Math.ceil(maxMinutes));
+    const step = radarSteps.find(candidate => Math.ceil(max / candidate) <= 4) || radarSteps[radarSteps.length - 1];
+    const rings = Array.from({length: Math.ceil(max / step)}, (_, i) => step * (i + 1));
+    return {step, outer: rings[rings.length - 1], rings};
+  }
+  function radarPoint(place, outer) {
+    const metres = distance(place);
+    if (!metres) return {x: 0, y: 0};
+    const radius = walkingMinutes(place) / outer;
+    return {x: radius * place.east / metres, y: -radius * place.north / metres};
+  }
   function formatDistance(place) {
     const metres = distance(place);
     return metres < 1000 ? metres.toLocaleString("en-GB") + " m" :
       (metres / 1000).toLocaleString("en-GB", {maximumFractionDigits: 3}) + " km";
   }
-  return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk};
+  return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk, radarScale, radarPoint};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadar;
