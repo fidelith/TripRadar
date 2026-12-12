@@ -233,6 +233,62 @@ const TripRadar = (() => {
     return `${head} · opens tomorrow ${formatClock(status.opensAt)}`;
   }
 
+  /* Comparison: the best value per row and a pick. The pick has the highest total of points over walking time,
+     rating and price (one point per other place it beats, half a point per tie). With a time to leave only places
+     that are open on arrival are considered, unless none is. Ties go to rating, then distance, then name. */
+  function compareVerdict(picks, leave) {
+    const bestIds = (value, direction) => {
+      const values = picks.map(value);
+      if (values.every(candidate => candidate === values[0])) return [];
+      const target = direction === "low" ? Math.min(...values) : Math.max(...values);
+      return picks.filter((_, i) => values[i] === target).map(place => place.id);
+    };
+    const best = {
+      distance: bestIds(distance, "low"),
+      walking: bestIds(walkingMinutes, "low"),
+      rating: bestIds(place => place.rating, "high"),
+      reviews: bestIds(place => place.reviews, "high"),
+      price: bestIds(place => priceRank[place.price], "low")
+    };
+    let candidates = picks;
+    let note = "";
+    let leftOut = false;
+    if (leave != null) {
+      const open = picks.filter(place => isOpenOnArrival(placeStatus(place, leave)));
+      if (open.length) { candidates = open; leftOut = open.length < picks.length; }
+      else note = "None of these places is open on arrival.";
+    }
+    const criteria = [
+      {value: walkingMinutes, direction: "low", reason: place => `shortest walk (${walkingMinutes(place)} min)`},
+      {value: place => place.rating, direction: "high", reason: place => `best rated (${place.rating.toFixed(1)})`},
+      {value: place => priceRank[place.price], direction: "low", reason: place => place.price === "Free" ? "free" : `lowest price (${place.price})`}
+    ];
+    const points = place => criteria.reduce((sum, {value, direction}) => sum + candidates.reduce((total, other) => {
+      if (other === place) return total;
+      const mine = value(place);
+      const theirs = value(other);
+      return total + (mine === theirs ? 0.5 : (direction === "low" ? mine < theirs : mine > theirs) ? 1 : 0);
+    }, 0), 0);
+    const chosen = candidates.slice().sort((a, b) => points(b) - points(a) || b.rating - a.rating ||
+      distance(a) - distance(b) || a.name.localeCompare(b.name))[0];
+    let reasons = [];
+    if (candidates.length === 1 && picks.length > 1) {
+      reasons = ["the only place open on arrival"];
+    } else {
+      for (const {value, direction, reason} of criteria) {
+        const values = candidates.map(value);
+        const target = direction === "low" ? Math.min(...values) : Math.max(...values);
+        if (value(chosen) === target && values.filter(candidate => candidate === target).length === 1) reasons.push(reason(chosen));
+      }
+      if (leftOut) reasons.push("open on arrival");
+      if (!reasons.length) reasons = ["a close call, decided by rating and distance"];
+    }
+    return {best, pick: chosen, reasons, note};
+  }
+  function formatVerdict(verdict) {
+    return `Our pick: ${verdict.pick.name} — ${verdict.reasons.join(", ")}${verdict.note ? ". " + verdict.note : ""}`;
+  }
+
   /* Estimated walking time: straight-line distance x 1.3 (detour) at 5 km/h = metres x 39 / 2500 minutes. */
   function walkingMinutes(place) {
     return Math.round(distance(place) * 39 / 2500);
@@ -249,6 +305,6 @@ const TripRadar = (() => {
       (metres / 1000).toLocaleString("en-GB", {maximumFractionDigits: 3}) + " km";
   }
   return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk,
-    parseHours, formatClock, formatHours, placeStatus, formatStatus};
+    parseHours, formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadar;

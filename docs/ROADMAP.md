@@ -7,7 +7,7 @@ The abgegebene demo version is the tag `demo-e196413`. This branch (`next`) cont
 Review sites such as Tripadvisor answer "what is good?" with long lists, ads and reviews from unknown people. TripRadar answers a different question: **"Where can I be, with what I have, in the time I have?"**
 
 - **Time first.** Walking minutes instead of kilometres.
-- **See it at a glance.** A radar view that shows every place around the starting point and how long it takes to reach it.
+- **See it at a glance.** Every card shows the walking time and, for a chosen time, whether the place is open when you arrive.
 - **Honest ranking.** The ranking explains itself. It never hides a low number of reviews.
 - **Decide fast.** Compare two or three places, get a clear pick with reasons and keep a short list.
 - **No ads, no account, no tracking.** Everything runs in the browser and works offline.
@@ -28,8 +28,9 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 4 | AC-06 | Map background for the radar from OpenStreetMap data (Mannheim) | retired (#21) |
 | 5 | AC-07 | Opening hours: status on arrival after the walking time | done (#17) |
 | 6 | AC-08 | Sorting and price filter | done (#19) |
-| 7 | AC-09 | Comparison verdict: best value per row and a pick with reasons | planned |
-| 8 | AC-10 | Short list that stays in the browser | planned |
-| 9 | AC-11 | Accessibility checks in CI | planned |
+| 7 | AC-09 | Comparison verdict: best value per row and a pick with reasons | done (#23) |
+| 8 | AC-10 | Open a place in the maps app of the device | planned |
+| 9 | AC-11 | Short list that stays in the browser | planned |
+| 10 | AC-12 | Accessibility checks in CI | planned |
 
 The criteria are written when each step starts, as Given / When / Then with a check. Each step follows the same loop: issue, branch, tests first, implementation, local run, CI, pull request into `next`, review comment, decision.
