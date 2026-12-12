@@ -37,10 +37,10 @@
       <nav aria-label="Main navigation"><a class="current" href="#explore">Explore</a><button id="nav-compare" type="button">Compare <span id="nav-count">0</span></button><button id="nav-saved" type="button">Saved <span id="saved-count">0</span></button></nav>
       <form id="city-form" class="city-form" role="search">
         <svg class="icon"><use href="#i-search"/></svg>
-        <label class="sr" for="city">Search city</label>
-        <input id="city" name="city" type="search" placeholder="Search a city" list="city-options" autocomplete="off" maxlength="80" required>
-        <datalist id="city-options"></datalist>
+        <label class="sr" for="city">Search a city</label>
+        <input id="city" name="city" type="text" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="city-list" placeholder="Search a city" autocomplete="off" maxlength="80" required>
         <button type="submit" aria-label="Search city"><svg class="icon"><use href="#i-arrow"/></svg></button>
+        <ul id="city-list" class="suggest" role="listbox" aria-label="Suggested cities" hidden></ul>
       </form>
     </div>
   </header>

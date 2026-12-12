@@ -140,6 +140,43 @@ const TripRadarGuides = (() => {
     return best ? guideFor(best) : undefined;
   }
 
-  return {cityRecords, normalize, lookupCity, guideById, generateGuide, featured: handMade};
+  /* ---- suggestions while typing: exact name, then names that start with the text, then words, then parts ---- */
+  const populationOf = guide => (cityRecords.find(record => record.name === guide.name && record.country === guide.country) || {population: 0}).population;
+  const entries = [
+    ...handMade.map(guide => ({id: guide.id, name: guide.name, country: guide.country, featured: true, population: populationOf(guide),
+      keys: [guide.name, ...(guide.aliases || [])].map(normalize), full: normalize(`${guide.name} ${guide.country}`)})),
+    ...cityRecords.filter(record => !handFor(record)).map(record => ({id: record.id, name: record.name, country: record.country,
+      featured: false, population: record.population, keys: [record.name, ...record.aliases].map(normalize),
+      full: normalize(`${record.name} ${record.country}`)}))
+  ];
+  function rankOf(entry, query) {
+    if (entry.keys.includes(query) || entry.full === query) return 0;
+    if (entry.keys.some(key => key.startsWith(query)) || entry.full.startsWith(query)) return 1;
+    if (entry.keys.some(key => key.split(" ").slice(1).some(word => word.startsWith(query)))) return 2;
+    if (entry.keys.some(key => key.includes(query))) return 3;
+    return -1;
+  }
+  /* Number of leading letters of the name that the text matches, for the emphasis in the list. */
+  function highlightOf(name, query) {
+    if (!query) return 0;
+    for (let length = 1; length <= name.length; length++) if (normalize(name.slice(0, length)) === query) return length;
+    return 0;
+  }
+  function suggestCities(text, limit = 8) {
+    const query = normalize(text || "");
+    const byPopularity = (a, b) => Number(b.featured) - Number(a.featured) || b.population - a.population || a.name.localeCompare(b.name);
+    let chosen;
+    if (!query) {
+      /* The hand-made guides in their own order, then the cities with the most inhabitants. */
+      chosen = [...entries.filter(entry => entry.featured), ...entries.filter(entry => !entry.featured).sort(byPopularity)];
+    } else {
+      chosen = entries.map(entry => ({entry, rank: rankOf(entry, query)})).filter(item => item.rank >= 0)
+        .sort((a, b) => a.rank - b.rank || byPopularity(a.entry, b.entry)).map(item => item.entry);
+    }
+    return chosen.slice(0, limit).map(entry => ({id: entry.id, name: entry.name, country: entry.country, featured: entry.featured,
+      highlight: highlightOf(entry.name, query)}));
+  }
+
+  return {cityRecords, normalize, lookupCity, guideById, generateGuide, suggestCities, featured: handMade};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadarGuides;

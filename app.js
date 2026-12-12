@@ -61,7 +61,6 @@ function initTripRadar() {
     maxPrice: maxPrice === null ? undefined : maxPrice
   });
 
-  $("city-options").replaceChildren(...cities.map(city => new Option(city.country, city.name)));
   $("categories").innerHTML = Object.entries(categories).map(([name, symbol], i) =>
     `<label class="category"><input type="radio" name="category" value="${name}" ${i === 0 ? "checked" : ""}>
      ${icon(symbol)}<span>${name}</span></label>`).join("");
@@ -393,9 +392,80 @@ function initTripRadar() {
     openModal(picks.length >= 2);
   }
 
+  /* The search bar is a combobox with a list of its own (the list of the browser cannot be styled and is hard to read). */
+  const cityInput = $("city");
+  const cityList = $("city-list");
+  let suggestions = [];
+  let activeSuggestion = -1;
+  const escapeHtml = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function closeSuggestions() {
+    cityList.hidden = true;
+    cityInput.setAttribute("aria-expanded", "false");
+    cityInput.removeAttribute("aria-activedescendant");
+    activeSuggestion = -1;
+  }
+  function setActiveSuggestion(index) {
+    activeSuggestion = index;
+    cityList.querySelectorAll('[role="option"]').forEach((option, i) => option.setAttribute("aria-selected", String(i === index)));
+    if (index >= 0) {
+      const option = $(`city-option-${index}`);
+      cityInput.setAttribute("aria-activedescendant", option.id);
+      option.scrollIntoView({block: "nearest"});
+    } else cityInput.removeAttribute("aria-activedescendant");
+  }
+  /* While the field still holds the name of the open city the list offers the standard choice and not only that city. */
+  const unchangedCity = () => Boolean(activeCity) && cityInput.value === activeCity.name;
+  function showSuggestions() {
+    suggestions = Guides.suggestCities(unchangedCity() ? "" : cityInput.value, 8);
+    activeSuggestion = -1;
+    cityList.innerHTML = suggestions.length
+      ? suggestions.map((item, i) => `<li role="option" id="city-option-${i}" data-guide="${item.id}" aria-selected="false">
+          <span class="sg-main"><span class="sg-name">${item.highlight ? `<mark>${escapeHtml(item.name.slice(0, item.highlight))}</mark>` : ""}${escapeHtml(item.name.slice(item.highlight))}</span>
+          <span class="sg-country">${escapeHtml(item.country)}</span></span>${item.featured ? `<span class="sg-tag">Curated</span>` : ""}</li>`).join("")
+      : `<li role="option" aria-disabled="true">No city found. Try another spelling.</li>`;
+    cityList.hidden = false;
+    cityInput.setAttribute("aria-expanded", "true");
+    cityInput.removeAttribute("aria-activedescendant");
+    $("announce").textContent = suggestions.length ? `${suggestions.length} suggestions` : "No city found";
+  }
+  function chooseSuggestion(index) {
+    const item = suggestions[index];
+    if (!item) return;
+    closeSuggestions();
+    showCity(Guides.guideById(item.id));
+  }
+  cityInput.addEventListener("input", showSuggestions);
+  cityInput.addEventListener("focus", () => { cityInput.select(); showSuggestions(); });
+  cityInput.addEventListener("click", () => { if (cityList.hidden) showSuggestions(); });
+  cityInput.addEventListener("keydown", event => {
+    const open = !cityList.hidden;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!open) return showSuggestions();
+      setActiveSuggestion(suggestions.length ? (activeSuggestion + 1) % suggestions.length : -1);
+    } else if (event.key === "ArrowUp" && open) {
+      event.preventDefault();
+      setActiveSuggestion(suggestions.length ? (activeSuggestion - 1 + suggestions.length) % suggestions.length : -1);
+    } else if (event.key === "Enter" && open && activeSuggestion >= 0) {
+      event.preventDefault();
+      chooseSuggestion(activeSuggestion);
+    } else if (event.key === "Escape" && open) {
+      event.preventDefault();
+      closeSuggestions();
+    } else if (event.key === "Tab") closeSuggestions();
+  });
+  cityList.addEventListener("mousedown", event => event.preventDefault());
+  cityList.addEventListener("click", event => {
+    const option = event.target.closest('[role="option"]');
+    if (option && !option.hasAttribute("aria-disabled")) chooseSuggestion([...cityList.children].indexOf(option));
+  });
+  $("city-form").addEventListener("focusout", event => {
+    if (!$("city-form").contains(event.relatedTarget)) closeSuggestions();
+  });
   $("city-form").addEventListener("submit", event => {
     event.preventDefault();
-    showCity(Guides.lookupCity($("city").value));
+    closeSuggestions();
+    showCity(Guides.lookupCity(cityInput.value));
   });
   $("categories").addEventListener("change", render);
   $("radius").addEventListener("input", render);

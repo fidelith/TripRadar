@@ -16,7 +16,7 @@ Open <http://127.0.0.1:8000>. Press Ctrl+C in the terminal to stop the server.
 
 ## Explore a city
 
-Type a city into the search field or select a suggestion, then submit the search. Names accept an optional country. Searching for an unsupported city offers all available guides.
+Type a city into the search field and choose a suggestion with the mouse or with the arrow keys and Enter, or submit the text. Names accept an optional country, plain spellings and common other names ("paris fr", "koln", "Cologne", "Wien"). Suggestions are ranked: exact name first, then names that start with the text, then words and parts, and the four curated guides come first. Searching for an unknown city offers the curated guides.
 
 | Guide | Distance origin | Try at 5 km with Restaurants and Any rating |
 | --- | --- | --- |
@@ -72,6 +72,7 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-12: only the essential filters are shown first (Category, Time on foot, Leave at), the rest sits behind "More filters" with a count of active filters, the time controls appear only when they apply and active filters are chips that remove themselves ([issue #29](https://github.com/fidelith/TripRadar/issues/29), branch `next`, see [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md)) | Node.js tests in `tests/filters.test.cjs` for the chip labels, their order and the count. Robot tests tagged `AC-12` for the first view, the expansion, the number of choices per group, the conditional controls and the chips. | CI run on the pull request into `next` |
 | AC-13: a consistent filter bar (same height, corner radius, grids and selected look, "More filters" and "Fewer filters", "Clear all", a stable results area) and an accessibility audit (axe-core, skip link, landmarks, target sizes, focus, announcements) ([issue #31](https://github.com/fidelith/TripRadar/issues/31), branch `next`, see [`docs/UX-PRINCIPLES.md`](docs/UX-PRINCIPLES.md)) | Robot tests tagged `AC-13` (measurements and axe-core audits tagged `audit`). | CI run on the pull request into `next` |
 | AC-14: a city database with 2,066 cities from GeoNames and a generated guide of 12 fictional places for every city that has no hand-made guide, found by name, country, plain spelling and other names ([issue #33](https://github.com/fidelith/TripRadar/issues/33), branch `next`) | Node.js tests in `tests/cities-build.test.cjs` (selection, aliases, identifiers) and `tests/guides.test.cjs` (the data, the lookup, the generator for every city). Robot tests tagged `AC-14` for a generated guide, the other spellings, the same places on every visit and the other functions. | CI run on the pull request into `next` |
+| AC-15: the search bar has a suggestion list of its own (combobox pattern, ranked results, emphasised letters, keyboard and mouse, readable and at least 44 px per entry) instead of the list of the browser ([issue #35](https://github.com/fidelith/TripRadar/issues/35), branch `next`) | Node.js tests in `tests/suggest.test.cjs` for the ranking, accents, the country form, the limit, the emphasis and the speed. Robot tests tagged `AC-15` for the list, mouse, keyboard, the combobox attributes, the focus ring, a narrow window and an axe-core audit with the list open. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -127,6 +128,7 @@ node tests/shortlist.test.cjs
 node tests/filters.test.cjs
 node tests/cities-build.test.cjs
 node tests/guides.test.cjs
+node tests/suggest.test.cjs
 ```
 
 For the browser acceptance suite, install Python (the CI workflow uses 3.12), Chrome and the two optional test packages, pinned to the versions the CI workflow uses. Selenium may need internet access the first time it obtains a matching browser driver.
