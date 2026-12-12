@@ -339,9 +339,9 @@
           <span class="rail-count" data-like-count="${item.key}">${S.formatCount(S.likeCount(state, item.key))}</span>
           <button type="button" class="rail-btn" data-act="comments" data-key="${item.key}" aria-label="Reviews of ${esc(place.name)}">${icon("comment")}</button>
           <span class="rail-count" data-review-count="${item.key}">${reviews}</span>
-          <button type="button" class="rail-btn compare-btn" data-compare="${place.id}" data-city="${item.cityId}" aria-pressed="false" aria-label="Add ${esc(place.name)} to the comparison">${icon("compare")}</button>
+          <button type="button" class="rail-btn plus-btn compare-btn" data-compare="${place.id}" data-reel-city="${item.cityId}" aria-pressed="false" aria-label="Add ${esc(place.name)} to the comparison">${icon("plus")}</button>
           <span class="rail-count">Compare</span>
-          <button type="button" class="rail-btn plus-btn" data-plus="${item.key}" aria-haspopup="dialog" aria-label="Add ${esc(place.name)} to a trip">${icon("plus")}</button>
+          <button type="button" class="rail-btn trip-btn" data-plus="${item.key}" aria-haspopup="dialog" aria-label="Add ${esc(place.name)} to a trip">${icon("suitcase")}</button>
           <span class="rail-count">Trip</span>
           <a class="rail-btn" href="${esc(mapsHref)}" target="_blank" rel="noopener" aria-label="Open ${esc(place.name)} in maps">${icon("pin")}</a>
         </div>
@@ -452,14 +452,15 @@
   function syncCompareButtons() {
     const city = Explore ? Explore.cityId() : null;
     for (const button of document.querySelectorAll(".compare-btn")) {
-      const on = Boolean(Explore) && city === button.dataset.city && Explore.isSelected(button.dataset.compare);
+      const on = Boolean(Explore) && city === button.dataset.reelCity && Explore.isSelected(button.dataset.compare);
       button.setAttribute("aria-pressed", String(on));
+      button.innerHTML = icon(on ? "check" : "plus");
     }
   }
   document.addEventListener("tripradar:selection", syncCompareButtons);
   function toggleCompare(button) {
     if (!Explore) return;
-    if (Explore.cityId() !== button.dataset.city) Explore.showCity(Guides.guideById(button.dataset.city));
+    if (Explore.cityId() !== button.dataset.reelCity) Explore.showCity(Guides.guideById(button.dataset.reelCity));
     const result = Explore.toggleCompare(button.dataset.compare);
     if (!result.ok) toast("You can compare up to 3 places. Remove one first.");
     else announce(result.on ? "Added to the comparison" : "Removed from the comparison");

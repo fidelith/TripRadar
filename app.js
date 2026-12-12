@@ -59,7 +59,8 @@ function initTripRadar() {
   const placeKey = place => `${activeCity.id}/${place.id}`;
   const shell = () => window.TripRadarShell || null;
   const likeButton = place => `<button type="button" class="like-btn" data-like="${placeKey(place)}" aria-pressed="${shell() ? shell().isLiked(placeKey(place)) : false}" aria-label="Like ${place.name}">${icon("heart")}</button>`;
-  const plusButton = place => `<button type="button" class="plus-btn" data-plus="${placeKey(place)}" aria-haspopup="dialog" aria-label="Add ${place.name} to a trip">${icon("plus")}</button>`;
+  /* The plus is the comparison: it adds the place to the selection (three at most). */
+  const plusButton = place => `<button type="button" class="plus-btn" data-toggle="${place.id}" aria-pressed="false" title="Compare" aria-label="Compare ${place.name}">${icon("plus")}</button>`;
   function card(place) {
     return `<article class="card" data-place="${place.id}"${leave === null ? "" : ` data-hours="${placeStatus(place, leave).state}"`}>
       <div class="card-actions">${likeButton(place)}${plusButton(place)}</div>
@@ -74,7 +75,7 @@ function initTripRadar() {
         <span class="walk" title="${walkNote}">${icon("walk")}<span class="walk-text">${walk(place)}</span></span></div>
         ${hoursLine(place)}
       </div>
-      <div class="card-foot"><button type="button" data-toggle="${place.id}" aria-label="Compare ${place.name}"></button>
+      <div class="card-foot"><span class="card-hint">${icon("plus")} to compare</span>
         <button type="button" data-detail="${place.id}" aria-label="Details for ${place.name}">Details ${icon("arrow")}</button></div>
     </article>`;
   }
@@ -84,8 +85,8 @@ function initTripRadar() {
       const active = selected.has(button.dataset.toggle);
       button.setAttribute("aria-pressed", String(active));
       button.disabled = !active && selected.size >= 3;
-      button.title = button.disabled ? "Remove a selected place to add another" : "";
-      button.innerHTML = icon(active ? "check" : "plus") + (active ? "Selected" : "Compare");
+      button.title = button.disabled ? "Remove a selected place to add another" : (active ? "Remove from the comparison" : "Compare");
+      button.innerHTML = icon(active ? "check" : "plus");
     });
     $("nav-count").textContent = selected.size;
     $("tray").hidden = selected.size === 0;
@@ -253,7 +254,7 @@ function initTripRadar() {
         <p class="maps-note" id="maps-note">Fictional place: the map shows its position only, not a real business.</p>
         <div class="detail-actions"><button class="secondary" data-action="${from || "close"}">${from === "compare" ? "Back to comparison" : "Back to results"}</button>
         <button type="button" class="secondary like-detail like-btn" data-like="${placeKey(place)}" aria-pressed="${shell() ? shell().isLiked(placeKey(place)) : false}" aria-label="Like ${place.name}">${icon("heart")}Like</button>
-        <button type="button" class="secondary plus-detail plus-btn" data-plus="${placeKey(place)}" aria-haspopup="dialog">${icon("plus")}Add to trip</button>
+        <button type="button" class="secondary trip-detail" data-plus="${placeKey(place)}" aria-haspopup="dialog">${icon("suitcase")}Add to trip</button>
         ${mapLink(place, 'id="detail-maps" class="secondary"')}</div></div>`;
     openModal();
   }
