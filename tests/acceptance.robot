@@ -487,9 +487,9 @@ The Opening Hours Leave The Barcelona Results Unchanged
     Set Filters    Restaurants    10    0
     Place Names Should Be    Olive Table    Market Kitchen
     Page Should Not Contain Element    css=.hours-text
-    Set Leave Time    540
+    Set Leave Time    480
     Place Names Should Be    Market Kitchen
-    Element Text Should Be    css=article[data-place="market"] .hours-text    Arrive 11:36 · open until 16:00
+    Element Text Should Be    css=article[data-place="market"] .hours-text    Arrive 10:36 · open until 16:00
 
 *** Keywords ***
 Search City
