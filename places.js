@@ -100,11 +100,21 @@ const TripRadar = (() => {
       distance(place) <= radius * 1000 && place.rating >= rating
     ).sort((a, b) => b.rating - a.rating || b.reviews - a.reviews || a.name.localeCompare(b.name)).slice(0, 10);
   }
+  /* Estimated walking time: straight-line distance x 1.3 (detour) at 5 km/h = metres x 39 / 2500 minutes. */
+  function walkingMinutes(place) {
+    return Math.round(distance(place) * 39 / 2500);
+  }
+  function formatWalk(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    if (!hours) return `${rest} min`;
+    return rest ? `${hours} h ${rest} min` : `${hours} h`;
+  }
   function formatDistance(place) {
     const metres = distance(place);
     return metres < 1000 ? metres.toLocaleString("en-GB") + " m" :
       (metres / 1000).toLocaleString("en-GB", {maximumFractionDigits: 3}) + " km";
   }
-  return {cities, resolveCity, places, distance, search, formatDistance};
+  return {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TripRadar;

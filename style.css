@@ -90,8 +90,9 @@ select { width: 100%; padding: 8px 10px; border: 1px solid #cdd3ca; border-radiu
 .score { font-weight: 700; }
 .score b { color: #a65c22; font-size: 14px; }
 .score small { color: var(--muted); font-size: 12px; font-weight: 400; }
-.distance { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); }
-.distance .icon { width: 13px; height: 13px; }
+.distance, .walk { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); }
+.distance .icon, .walk .icon { width: 13px; height: 13px; }
+.walk-note { margin: -6px 0 17px; color: var(--muted); font-size: 12px; }
 .card-foot { border-top: 1px solid #e6e7df; margin: 0 14px; padding: 7px 0; }
 .card-foot button { font-size: 12px; font-weight: 650; color: var(--green); background: none; border: 0; padding: 5px 0; display: inline-flex; align-items: center; gap: 4px; }
 .card-foot button:hover, .card-foot button[aria-pressed="true"] { text-decoration: underline; }
@@ -121,7 +122,7 @@ dialog.wide { width: min(860px, calc(100% - 30px)); }
 .dialog-content { padding: 23px clamp(17px,4vw,32px) 26px; }
 .dialog-content .region { color: var(--green); font-size: 10px; margin-bottom: 5px; }
 .dialog-content .intro { margin: 12px 0 16px; }
-.detail-data { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; padding: 14px 0; margin: 0 0 17px; border-block: 1px solid var(--rule); }
+.detail-data { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 12px; padding: 14px 0; margin: 0 0 17px; border-block: 1px solid var(--rule); }
 .detail-data dt { color: var(--muted); font-size: 12px; }
 .detail-data dd { margin: 4px 0 0; font-size: 15px; font-weight: 650; }
 .comparison { width: 100%; border-collapse: collapse; text-align: left; margin: 15px 0; font-size: 13px; }
@@ -147,6 +148,6 @@ dialog.wide { width: min(860px, calc(100% - 30px)); }
 @media (max-width:490px) {
   .cards { grid-template-columns: 1fr; gap: 15px; }.card-photo { aspect-ratio: 2.3; }.place-name { font-size: 25px; }
   .hero-content { padding: 18px; } h1 { font-size: 54px; }.card-info { padding: 14px 16px 0; }.card-foot { margin-inline: 16px; }
-  .footer { font-size: 10px; }.detail-data { gap: 5px; }.tray { padding: 10px; }.tray .primary { padding-inline: 8px; }
+  .footer { font-size: 10px; }.detail-data { gap: 8px 5px; grid-template-columns: 1fr 1fr; }.tray { padding: 10px; }.tray .primary { padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

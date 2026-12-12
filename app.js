@@ -1,7 +1,7 @@
 function initTripRadar() {
   "use strict";
   const $ = id => document.getElementById(id);
-  const {cities, resolveCity, search, formatDistance, distance} = TripRadar;
+  const {cities, resolveCity, search, formatDistance, distance, walkingMinutes, formatWalk} = TripRadar;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
   const widerRadiusKm = 10;
   const selected = new Set();
@@ -13,6 +13,8 @@ function initTripRadar() {
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   const byId = id => activeCity.places.find(place => place.id === id);
   const metres = place => `${distance(place).toLocaleString("en-GB")} m`;
+  const walk = place => formatWalk(walkingMinutes(place));
+  const walkNote = "Estimate: straight-line distance × 1.3 at 5 km/h. It is not a route.";
   const filters = () => ({
     category: document.querySelector('input[name="category"]:checked').value,
     radius: Number($("radius").value),
@@ -35,7 +37,8 @@ function initTripRadar() {
         <h3 class="place-name"><button type="button" data-detail="${place.id}">${place.name}</button></h3>
         <p class="kind">${place.kind} · ${place.price}</p>
         <div class="metrics"><span class="score" aria-label="${place.rating} stars, ${place.reviews} reviews"><b aria-hidden="true">★</b> ${place.rating.toFixed(1)} <small>(${place.reviews})</small></span>
-        <span class="distance" title="Straight-line distance from ${activeCity.origin}">${icon("pin")}${formatDistance(place)}</span></div>
+        <span class="distance" title="Straight-line distance from ${activeCity.origin}">${icon("pin")}${formatDistance(place)}</span>
+        <span class="walk" title="${walkNote}">${icon("walk")}<span class="walk-text">${walk(place)}</span></span></div>
       </div>
       <div class="card-foot"><button type="button" data-toggle="${place.id}" aria-label="Compare ${place.name}"></button>
         <button type="button" data-detail="${place.id}" aria-label="Details for ${place.name}">Details ${icon("arrow")}</button></div>
@@ -136,7 +139,9 @@ function initTripRadar() {
         <h2 id="dialog-title" class="dialog-heading" tabindex="-1">${place.name}</h2>
         <p class="kind">${place.kind}</p><p class="intro">${place.description}</p>
         <dl class="detail-data"><div><dt>From ${activeCity.origin}</dt><dd>${metres(place)}</dd></div>
+        <div><dt>On foot</dt><dd id="detail-walk">${walk(place)}</dd></div>
         <div><dt>Guest rating</dt><dd>★ ${place.rating.toFixed(1)}</dd></div><div><dt>Reviews</dt><dd>${place.reviews}</dd></div></dl>
+        <p class="walk-note">${walkNote}</p>
         <div class="detail-actions"><button class="secondary" data-action="${fromComparison ? "compare" : "close"}">${fromComparison ? "Back to comparison" : "Back to results"}</button>
         <button class="primary" data-choose="${id}">${icon("check")}Choose this place</button></div></div>`;
     openModal();
@@ -148,7 +153,7 @@ function initTripRadar() {
       `<tr><th scope="row">${label}</th>${picks.map(p => `<td>${fn(p)}</td>`).join("")}</tr>`;
     const rows = picks.length >= 2 ? `<div class="table-scroll"><table class="comparison" aria-label="Selected places">
       <thead><tr><td></td>${picks.map(p => `<th scope="col"><img src="assets/${p.image}.jpg" alt=""><div class="compare-title">${p.name}</div></th>`).join("")}</tr></thead>
-      <tbody>${values("Type", p => p.kind)}${values("Distance", metres)}${values("Rating", p => "★ " + p.rating.toFixed(1))}
+      <tbody>${values("Type", p => p.kind)}${values("Distance", metres)}${values("Walking", walk)}${values("Rating", p => "★ " + p.rating.toFixed(1))}
       ${values("Reviews", p => p.reviews)}${values("Price", p => p.price)}
       ${values("Explore", p => `<button class="text-btn" data-detail="${p.id}">View details</button>`)}
       ${values("Selection", p => `<button class="text-btn" data-remove="${p.id}" aria-label="Remove ${p.name}">Remove</button>`)}</tbody></table></div>` :
