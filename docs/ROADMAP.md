@@ -1,6 +1,6 @@
 # TripRadar next: roadmap
 
-The abgegebene demo version is the tag `demo-e196413`. This branch (`next`) continues the prototype. It stays a prototype with fictional data. Every step has an issue, a testable criterion, a check that runs in CI and a pull request into `next`. Nothing here is merged into `main` without the team's decision.
+The submitted demo version is the tag `demo-e196413`. This branch (`next`) continues the prototype. It stays a prototype with fictional data. Every step has an issue, a testable criterion, a check that runs in CI and a pull request into `next`. Nothing here is merged into `main` without the team's decision.
 
 ## Idea
 
@@ -8,7 +8,8 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 
 - **Time first.** Walking minutes instead of kilometres.
 - **See it at a glance.** Every card shows the walking time and, for a chosen time, whether the place is open when you arrive.
-- **Honest ranking.** The ranking explains itself. It never hides a low number of reviews.
+- **Transparent decisions.** The comparison names its rule and its reasons and says that it is not a review.
+- **Many cities.** 2,066 cities from a city database, four of them with curated places.
 - **Decide fast.** Compare two or three places, get a clear pick with reasons and keep a short list.
 - **No ads, no account, no tracking.** Everything runs in the browser and works offline.
 
@@ -38,3 +39,15 @@ Review sites such as Tripadvisor answer "what is good?" with long lists, ads and
 | 14 | AC-16 | Selection lists in the design of the app | done (#37) |
 
 The criteria are written when each step starts, as Given / When / Then with a check. Each step follows the same loop: issue, branch, tests first, implementation, local run, CI, pull request into `next`, review comment, decision.
+
+## Not built
+
+These ideas were named or are obvious next steps. None of them exists yet.
+
+- A ranking that explains itself and shows how few reviews a place has.
+- Real data for places, opening hours (days, holidays) and ratings. Everything is fictional.
+- Walking-scale places for Barcelona, Lisbon and Madrid. Their distances are in kilometres (they were built for the boundary tests of AC-01), so the walking time filter shows few places there.
+- Photos for generated guides and for Mannheim.
+- User tests of the features after AC-02. A test sheet for the filter bar exists and has not been run.
+- Tests in Safari and Firefox and tests with a screen reader.
+- Publishing the app on a web space.

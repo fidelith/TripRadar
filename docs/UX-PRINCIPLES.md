@@ -64,8 +64,26 @@ Every control in the filter bar is at least 40 px high and has the same corner r
 | Focus | A dialog returns the focus to its opener when it is closed with Esc. The focus ring is a 3 px outline |
 | Status messages | Saving a place and removing it are announced in status regions |
 | Landmarks and language | one `main`, the filters are a labelled region, one top-level heading, `lang="en"` |
+| Search bar | axe-core finds no violation with the suggestion list open |
 
 Trade-off: the button for more filters changes its label as the project owner asked and keeps `aria-expanded`. A screen reader reads "Fewer filters, expanded".
+
+## Search bar (AC-15)
+
+The search bar is a combobox with a list of its own. The list of the browser was almost unreadable (white text on a light background), did not fit the design and could only suggest four cities.
+
+| Quality | How the search bar applies it | Check |
+| --- | --- | --- |
+| Clarity | Name, country and emphasised starting letters. A disabled entry says "No city found. Try another spelling." | AC-15 tests |
+| Familiarity | The pattern of a search field with suggestions. Arrow keys, Enter, Esc and Tab behave as people expect. | AC-15 tests |
+| Efficiency | Typing a few letters is enough. Accents, other names and the country ("paris fr") work. The standard list shows the curated guides and the largest cities. | `tests/suggest.test.cjs` |
+| Responsiveness and feedback | The number of suggestions is announced, the active entry is marked and the focus is shown around the whole bar. | AC-15 tests |
+| Accessibility | Combobox pattern of WAI-ARIA (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `role="listbox"`), entries of at least 44 px, readable contrast. | axe-core audit with the list open |
+| Honesty | The tag "Curated" tells the four hand-made guides from the generated ones. | AC-15 test |
+
+## Selection lists (AC-16)
+
+The sort list and the lists "Leave at" and "Minimum rating" no longer use the system look. They share the height, corner radius, border and font size of the other controls (AC-13), show a chevron drawn by the app, a hover colour and a focus ring. The sort list sits in a field with the visible label "Sort by", because filtering and sorting are different things (article of Eleken). The list of options that opens is still drawn by the browser, because an own list would lose the native keyboard and screen reader behaviour. The checks measure the computed styles.
 
 ## Known limits
 
@@ -74,3 +92,7 @@ Trade-off: the button for more filters changes its label as the project owner as
 - The sheet [`docs/USABILITY-TEST-FILTERS.md`](USABILITY-TEST-FILTERS.md) prepares a test of the new filter bar. It has not been run.
 - The result line repeats the active filters that the chips show. It stays because it is read out by screen readers.
 - Chips are 36 px high and the heart button is 44 px. The target for filter controls is 40 px.
+- Everything was tested in Chrome. Safari and Firefox were not tested.
+- The suggestion list of the search bar was tested with axe-core and with keyboard tests, not with a screen reader.
+- The options that open from a selection list are drawn by the browser.
+- The generated places of the other cities are invented from word lists and carry no information about the real city.
