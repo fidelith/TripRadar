@@ -7,9 +7,10 @@ TripRadar is an offline prototype of a city guide. It answers one question: **wh
 - **Find places in 2,066 cities.** Four curated guides (Barcelona, Lisbon, Madrid and Mannheim) have hand-made places. Every other city of the city database gets a generated guide of 12 fictional places. The search bar suggests cities while you type.
 - **Filter and sort.** Category, time on foot and the time to leave (with "open on arrival") are always shown. Distance, minimum rating and price sit behind "More filters". Every filter that is not at its default is a chip that removes itself. The places can be sorted by rating, distance, price or number of reviews.
 - **Decide.** Compare two or three places (the best value in each row is marked, "Our pick" gives a reason), keep a shortlist of up to seven places and open a place in the maps app of the device.
+- **Swipe, match and plan with friends.** After a login (a simulated account) the Reels tab shows short videos of places, one city at a time with a range and a category. A like counts for every trip with that city. Friends are added by request, a trip is a group of friends with cities, and its podium shows the places most of the group likes. People who visited can review a place.
 - **Static files only.** The app works offline and over plain HTTP, needs no account and no server and tracks nothing. A request leaves the page only when the traveller selects a map link or the link to GeoNames.
 
-Status: a prototype for the course "Software Life Cycle". The demo version is the tag `demo-e196413` (requirements AC-01 and AC-02). The branch `next` continues the prototype with AC-03 to AC-16. Every step has an issue, a criterion, tests that were written first and a pull request.
+Status: a prototype for the course "Software Life Cycle". The demo version is the tag `demo-e196413` (requirements AC-01 and AC-02). The branch `next` continues the prototype with AC-03 to AC-23. Every step has an issue, a criterion, tests that were written first and a pull request.
 
 ## Run locally
 
@@ -21,7 +22,7 @@ For a localhost address, open a terminal inside the folder and run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open <http://127.0.0.1:8000>. Press Ctrl+C in the terminal to stop the server. To publish the app, upload `index.html`, `style.css`, `app.js`, `places.js`, `cities-data.js`, `guides.js` and the folder `assets` to any web space. It does not need HTTPS.
+Open <http://127.0.0.1:8000>. Press Ctrl+C in the terminal to stop the server. To publish the app, upload `index.html`, `style.css`, `social.css`, `app.js`, `places.js`, `cities-data.js`, `guides.js`, `social.js`, `shell.js` and the folder `assets` (with `assets/reels`) to any web space. It does not need HTTPS.
 
 **Browsers.** The app uses `<dialog>`, the Popover API (with a fallback) and the CSS selector `:has()`, so it needs a current browser version. It was developed and tested in **Chrome** only, on a wide and on a narrow window. It has not been tested in Safari or Firefox.
 
@@ -50,16 +51,19 @@ Increasing the restaurant distance to 20 km (open **More filters**) also shows *
 
 ## Data and source files
 
-Places, ratings, reviews, prices, opening hours and positions are fictional. The bundled images are AI-generated illustrations. Some sample places share an illustration across guides, and generated guides use neutral illustrations only.
+Places, ratings, reviews, prices, opening hours and positions are fictional. The bundled images are AI-generated illustrations. The 35 reels are short silent videos made from those illustrations with slow zooms and a blurred background, one per place of the four curated guides. Some sample places share an illustration across guides, and generated guides use neutral illustrations only.
 
 | File | Purpose |
 | --- | --- |
 | `index.html` and `style.css` | Page layout, controls and responsive design |
-| `app.js` | The interface: search bar, filters, cards, details, comparison, shortlist |
+| `app.js` | The interface of Explore: search bar, filters, cards, details, comparison, shortlist |
+| `social.js` | The rules of the social layer: likes, reviews, friends, trips, group ranking, login (no page code) |
+| `shell.js` | The interface of the social layer: login, reels, friends, trips with the podium, profile |
+| `social.css` | Login, navigation and the social views in a glass look |
 | `places.js` | The curated guides and the rules: distance, filters, sorting, walking time, opening status, comparison verdict, links to maps, shortlist and chip labels |
 | `cities-data.js` | The city database (generated, see below) |
 | `guides.js` | The lookup of a city, the suggestions and the generator of guides |
-| `assets/` | Offline destination and place imagery |
+| `assets/` | Offline destination and place imagery and the 35 reels in `assets/reels` |
 | `tools/` | The build tool for the city database |
 | `tests/` | Node.js checks, the Robot Framework browser tests and the usability protocol |
 | `docs/` | Roadmap, AI assistance log, UX principles and the usability test sheet |
@@ -89,12 +93,29 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-14: a city database with 2,066 cities from GeoNames and a generated guide of 12 fictional places for every city that has no hand-made guide, found by name, country, plain spelling and other names ([issue #33](https://github.com/fidelith/TripRadar/issues/33), branch `next`) | Node.js tests in `tests/cities-build.test.cjs` (selection, aliases, identifiers) and `tests/guides.test.cjs` (the data, the lookup, the generator for every city). Robot tests tagged `AC-14` for a generated guide, the other spellings, the same places on every visit and the other functions. | CI run on the pull request into `next` |
 | AC-15: the search bar has a suggestion list of its own (combobox pattern, ranked results, emphasised letters, keyboard and mouse, readable and at least 44 px per entry) instead of the system list ([issue #35](https://github.com/fidelith/TripRadar/issues/35), branch `next`) | Node.js tests in `tests/suggest.test.cjs` for the ranking, accents, the country form, the limit, the emphasis and the speed. Robot tests tagged `AC-15` for the list, mouse, keyboard, the combobox attributes, the focus ring, a narrow window and an axe-core audit with the list open. | CI run on the pull request into `next` |
 | AC-16: the sort list, Leave at and Minimum rating look like the rest of the app (no system look, a drawn chevron, the same height, radius, border and font) and the sort list has a visible label "Sort by" ([issue #37](https://github.com/fidelith/TripRadar/issues/37), branch `next`) | Robot tests tagged `AC-16` that measure the computed styles, the label, the focus ring and the width on a narrow screen. | CI run on the pull request into `next` |
+| AC-17: signed out, only the login is shown. After login the app frame shows Explore, Reels, Trips, Friends and an account menu. Registration is checked. The session stays until log out. The profile shows likes, friends, trips and the category Reels start with ([issue #41](https://github.com/fidelith/TripRadar/issues/41), branch `next`) | Node.js tests in `tests/social.test.cjs` for login and registration. Robot tests tagged `AC-17` for the login, the frame, the session, the profile and that nothing leaves the page. | CI run on the pull request into `next` |
+| AC-18: Reels need a city first. Range (5 km, 10 km, 20 km, no limit) and category narrow the feed, the number of matches is shown and with none Start stays disabled ([issue #42](https://github.com/fidelith/TripRadar/issues/42), branch `next`) | `tests/social.test.cjs` (feed, AC-01 boundary at 9,999 m and 10,000 m, category). Robot tests tagged `AC-18`. | CI run on the pull request into `next` |
+| AC-19: the feed has one playing video per place, scrolls by reel, likes by heart or double click and has a reviews panel. A review needs a verified visit ([issue #43](https://github.com/fidelith/TripRadar/issues/43), branch `next`) | `tests/social.test.cjs` (likes, reviews, locked until verified). Robot tests tagged `AC-19` (the video plays, arrow keys, the lock, an empty review). | CI run on the pull request into `next` |
+| AC-20: friends are found by name or username, a request is accepted after ten seconds and the friendship goes both ways ([issue #44](https://github.com/fidelith/TripRadar/issues/44), branch `next`) | `tests/social.test.cjs` with a fixed clock. Robot tests tagged `AC-20` (the acceptance after ten seconds is waited for). | CI run on the pull request into `next` |
+| AC-21: a trip needs a name, a city with reels and at least one friend, and only friends can join ([issue #45](https://github.com/fidelith/TripRadar/issues/45), branch `next`) | `tests/social.test.cjs`. Robot tests tagged `AC-21`. | CI run on the pull request into `next` |
+| AC-22: likes in a trip's cities count for the trip, the podium shows three places per category with "N of M like this", ties go by rating and name, a veto removes a place and can be undone ([issue #46](https://github.com/fidelith/TripRadar/issues/46), branch `next`) | `tests/social.test.cjs`. Robot tests tagged `AC-22` with a podium that was calculated by hand. | CI run on the pull request into `next` |
+| AC-23: the signed-in views have a glass look, work on a laptop and a narrow window and pass the axe-core audit ([issue #47](https://github.com/fidelith/TripRadar/issues/47), branch `next`) | Robot tests tagged `AC-23`: axe-core over login, reels with the reviews panel, a trip, friends and profile, and no horizontal scrolling at 500 px. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
 Tools: Robot Framework runs the user workflow in Chrome, and GitHub Actions runs the Node.js and Robot checks on every relevant push ([workflow](.github/workflows/acceptance.yml)). SonarQube Community Build was run once on the application sources for [PR #2](https://github.com/fidelith/TripRadar/pull/2): quality gate passed, no open issues, 95.8% coverage and 0.0% duplication on new code. That temporary scan workflow has since been removed from the repository.
 
 Limits: the data are fictional and the tests cover selected cases in Chrome. AC-02 rests on three participants, one laptop and an observer from the project team. Production readiness has not been assessed.
+
+## Reels, friends and trips
+
+The social layer is a simulation that runs in the browser. Nothing is sent anywhere.
+
+- **Login.** The test account is `tom@tripradar.app` with any password. "Create an account" makes a new, empty account that is stored in the browser. Passwords are not stored or checked.
+- **Reels.** Choose a city (Barcelona, Lisbon, Madrid or Mannheim), a range from the centre and a category, then scroll through the videos. The heart or a double click likes a place. Likes are kept in the browser. The reviews panel shows reviews of people who were there. To write one, confirm a visit by location or receipt. Both checks are simulated and always succeed after a short wait.
+- **Friends.** The three friends at the start and the other people of the list are fictional. A request is accepted after ten seconds. Their likes follow a fixed rule, so a friend always likes the same places.
+- **Trips.** A trip is a group of friends with one or more cities. Every like in those cities counts for the trip, so nobody has to sort likes into groups. The trip page shows a podium per category and "N of M like this". A veto removes a place and can be undone. "Swipe for this trip" opens the feed for the cities of the trip.
+- **Limits.** The people, the videos, the receipts and the location are not real. Only the four curated guides have reels. The simulation lives in one browser, so two real people cannot share a trip.
 
 ## Opening hours
 
@@ -145,6 +166,7 @@ node tests/filters.test.cjs
 node tests/cities-build.test.cjs
 node tests/guides.test.cjs
 node tests/suggest.test.cjs
+node tests/social.test.cjs
 node tests/docs.test.cjs
 ```
 

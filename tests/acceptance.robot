@@ -712,9 +712,9 @@ Clear All Waits For A Filter And The Layout Stays Still
     Element Should Be Disabled    id=reset
     Element Should Be Visible    id=no-filters
     Element Text Should Be    id=no-filters    No filters applied
-    ${before}=    Execute Javascript    return Math.round(document.getElementById('cards').getBoundingClientRect().top)
+    ${before}=    Execute Javascript    return Math.round(document.getElementById('cards').getBoundingClientRect().top + window.scrollY)
     Set Walking Budget    45
-    ${after}=    Execute Javascript    return Math.round(document.getElementById('cards').getBoundingClientRect().top)
+    ${after}=    Execute Javascript    return Math.round(document.getElementById('cards').getBoundingClientRect().top + window.scrollY)
     Should Be Equal As Integers    ${before}    ${after}
     Element Should Be Enabled    id=reset
     Element Should Not Be Visible    id=no-filters
@@ -752,7 +752,7 @@ A Skip Link Leads To The Results
 The Page Has Clear Landmarks And One Top Level Heading
     [Tags]    AC-13
     ${m}=    Execute Javascript    return {
-    ...    mains: document.querySelectorAll('main').length,
+    ...    mains: [...document.querySelectorAll('main')].filter(element => element.offsetParent !== null).length,
     ...    asidesInMain: document.querySelectorAll('main aside').length,
     ...    headings: [...document.querySelectorAll('h1')].filter(element => element.offsetParent !== null).length,
     ...    language: document.documentElement.lang,
@@ -1057,6 +1057,340 @@ The Sort Field Does Not Widen A Narrow Page
     ${over}=    Execute Javascript    return document.documentElement.scrollWidth - window.innerWidth
     Should Be True    ${over} <= 0
 
+Signed Out Visitors See Only The Login
+    [Tags]    AC-17
+    [Setup]    Fresh Guest Page
+    Element Should Be Visible    id=auth
+    Element Should Not Be Visible    css=.masthead
+    Element Should Not Be Visible    id=view-explore
+    Element Text Should Be    id=auth-title    Welcome back
+
+Login With The Test Account Opens Explore
+    [Tags]    AC-17
+    [Setup]    Fresh Guest Page
+    Input Text    id=auth-password    anything
+    Click Button    id=auth-submit
+    Element Should Be Visible    id=view-explore
+    Element Should Not Be Visible    id=auth
+    Element Text Should Be    id=account-btn    TS
+    Element Text Should Be    id=destination    Barcelona
+
+Login Needs Known Email And A Password
+    [Tags]    AC-17
+    [Setup]    Fresh Guest Page
+    Click Button    id=auth-submit
+    Element Should Be Visible    id=auth-error
+    Input Text    id=auth-password    secret1
+    Input Text    id=auth-email    nobody@example.com
+    Click Button    id=auth-submit
+    Element Should Contain    id=auth-error    No account with this email
+    Element Should Not Be Visible    id=view-explore
+
+Create An Account Starts With Nothing
+    [Tags]    AC-17
+    [Setup]    Fresh Guest Page
+    Click Button    id=auth-switch
+    Element Text Should Be    id=auth-title    Create your account
+    Input Text    id=auth-name    Eva Muster
+    Input Text    id=auth-email    eva@example.com
+    Input Text    id=auth-password    abcdef
+    Click Button    id=auth-submit
+    Element Text Should Be    id=account-btn    EM
+    Open View    profile
+    Element Text Should Be    id=profile-title    Eva Muster
+    ${likes}=    Get Text    css=.stats div:nth-child(1) dd
+    Should Be Equal    ${likes}    0
+    ${friends}=    Get Text    css=.stats div:nth-child(2) dd
+    Should Be Equal    ${friends}    0
+
+Session Survives Reload And Logout Ends It
+    [Tags]    AC-17
+    Reload Page
+    Element Should Be Visible    id=view-explore
+    Click Button    id=account-btn
+    Click Element    id=logout
+    Element Should Be Visible    id=auth
+    Reload Page
+    Element Should Be Visible    id=auth
+
+Navigation Switches Between The Five Views
+    [Tags]    AC-17
+    FOR    ${view}    IN    reels    trips    friends    explore
+        Open View    ${view}
+        Element Attribute Value Should Be    css=#main-nav button[data-view="${view}"]    aria-current    page
+    END
+    Element Should Be Visible    id=city-form
+    Open View    profile
+    Element Should Not Be Visible    id=city-form
+    Element Should Not Be Visible    id=view-explore
+
+Reels Need A City First
+    [Tags]    AC-18
+    Open View    reels
+    Element Should Be Disabled    id=setup-start
+    Element Text Should Be    id=setup-count    Pick a city to start.
+    Click Element    xpath=//label[input[@name="reel-city" and @value="barcelona"]]
+    Element Should Be Enabled    id=setup-start
+    Element Text Should Be    id=setup-count    7 reels match
+
+Reel Setup Counts Follow Range And Category
+    [Tags]    AC-18
+    Open View    reels
+    Click Element    xpath=//label[input[@name="reel-city" and @value="barcelona"]]
+    Click Element    xpath=//label[input[@name="reel-category" and @value="Restaurants"]]
+    Element Text Should Be    id=setup-count    2 reels match
+    Click Element    xpath=//label[input[@name="reel-range" and @value="20"]]
+    Element Text Should Be    id=setup-count    4 reels match
+    Click Element    xpath=//label[input[@name="reel-range" and @value="5"]]
+    Element Text Should Be    id=setup-count    No reels match. Try a larger range.
+    Element Should Be Disabled    id=setup-start
+    Click Element    xpath=//label[input[@name="reel-range" and @value="none"]]
+    Click Element    xpath=//label[input[@name="reel-category" and @value="all"]]
+    Element Text Should Be    id=setup-count    9 reels match
+
+Setup Remembers The Last Choice
+    [Tags]    AC-18
+    Start Reels    madrid    20    Stays
+    Click Button    css=[data-act="change-reels"]
+    Radio Button Should Be Set To    reel-city    madrid
+    Radio Button Should Be Set To    reel-range    20
+    Radio Button Should Be Set To    reel-category    Stays
+
+Feed Shows Only Reels For The Chosen City Range And Category
+    [Tags]    AC-19
+    Start Reels    barcelona    10    Restaurants
+    ${names}=    Reel Names
+    ${expected}=    Create List    Market Kitchen    Olive Table
+    Lists Should Be Equal    ${names}    ${expected}
+    Element Should Contain    css=.pill    Barcelona · 10 km · Restaurants
+
+Every Reel Is A Real Video That Plays
+    [Tags]    AC-19
+    Start Reels    barcelona    none    all
+    ${count}=    Get Element Count    css=#reel-feed .reel video
+    Should Be Equal As Integers    ${count}    9
+    Wait Until Keyword Succeeds    10x    500ms    Reel Is Playing
+    ${source}=    Execute Javascript    return document.querySelector('#reel-feed .reel video').getAttribute('src')
+    Should Match Regexp    ${source}    ^assets/reels/barcelona-[a-z-]+\\.mp4$
+
+Like Button And Double Click Like A Reel
+    [Tags]    AC-19
+    Start Reels    barcelona    10    Restaurants
+    Execute Javascript    document.querySelectorAll('.like[aria-pressed="true"]').forEach(button => button.click());
+    ${first}=    Execute Javascript    return document.querySelector('.like').dataset.key
+    Element Attribute Value Should Be    css=.like[data-key="${first}"]    aria-pressed    false
+    Click Button    css=.like[data-key="${first}"]
+    Element Attribute Value Should Be    css=.like[data-key="${first}"]    aria-pressed    true
+    Click Button    css=.like[data-key="${first}"]
+    Element Attribute Value Should Be    css=.like[data-key="${first}"]    aria-pressed    false
+    Execute Javascript    document.querySelector('.reel-tap').dispatchEvent(new MouseEvent('dblclick', {bubbles: true}));
+    Element Attribute Value Should Be    css=.like[data-key="${first}"]    aria-pressed    true
+    Reload Page
+    Open View    profile
+    Page Should Contain Element    css=[data-act="open-like"][data-key="${first}"]
+
+Arrow Keys Move Between Reels
+    [Tags]    AC-19
+    Start Reels    barcelona    none    all
+    ${before}=    Execute Javascript    return document.getElementById('reel-feed').scrollTop
+    Press Keys    css=#reel-feed    ARROW_DOWN
+    Wait Until Keyword Succeeds    10x    300ms    Feed Has Scrolled    ${before}
+
+Reviews Are Locked Until The Visit Is Verified
+    [Tags]    AC-19
+    Start Reels    barcelona    10    Restaurants
+    Click Button    css=#reel-feed .reel [data-act="comments"]
+    Element Should Be Visible    css=#comments .locked
+    Element Should Not Be Visible    css=#comments .review-form
+    Element Should Contain    css=#comments .locked    Reviews are for people who were there
+    Click Button    css=[data-act="verify"][data-how="receipt"]
+    Wait Until Element Is Visible    css=#comments .review-form    timeout=6s
+    Input Text    id=review-text    Lovely lunch with a view of the market.
+    Click Button    css=.review-form button[type="submit"]
+    Element Should Contain    css=#comments .review-list    Lovely lunch with a view of the market.
+    Element Should Contain    css=#comments .review-list    Tom Schneider
+
+An Empty Review Is Refused
+    [Tags]    AC-19
+    Start Reels    barcelona    10    Restaurants
+    Click Button    css=#reel-feed .reel [data-act="comments"]
+    Click Button    css=[data-act="verify"][data-how="location"]
+    Wait Until Element Is Visible    css=#comments .review-form    timeout=6s
+    Click Button    css=.review-form button[type="submit"]
+    Element Should Be Visible    css=.review-form .form-error
+
+Friend Search Finds People By Name And Username
+    [Tags]    AC-20
+    Open View    friends
+    Input Text    id=friend-search    kell
+    Element Should Contain    id=friend-results    Mia Keller
+    Input Text    id=friend-search    @sofiarossi
+    Element Should Contain    id=friend-results    Sofia Rossi
+    Input Text    id=friend-search    zzzz
+    Element Should Contain    id=friend-results    Nobody found
+
+Friends Start With Three And A Request Is Accepted After Ten Seconds
+    [Tags]    AC-20
+    Open View    friends
+    ${friends}=    Get WebElements    css=#view-friends .two-col > div:first-child .people:last-of-type .person
+    Length Should Be    ${friends}    3
+    Input Text    id=friend-search    noah
+    Click Button    css=[data-act="add-friend"][data-id="noah"]
+    Element Should Contain    css=#view-friends .two-col > div:first-child    Requests you sent
+    Element Should Contain    id=friend-results    Requested
+    Wait Until Element Contains    id=shell-toast    Noah accepted your request    timeout=15s
+    Element Should Contain    css=#view-friends .two-col > div:first-child    Noah Braun
+    Element Should Not Contain    css=#view-friends .two-col > div:first-child    Requests you sent
+
+A Request Cannot Be Sent Twice
+    [Tags]    AC-20
+    Open View    friends
+    Input Text    id=friend-search    jonas
+    Element Should Not Contain    id=friend-results    Add friend
+    Input Text    id=friend-search    luca
+    Click Button    css=[data-act="add-friend"][data-id="luca"]
+    Element Should Not Contain    id=friend-results    Add friend
+
+A Trip Needs A Name A City And A Friend
+    [Tags]    AC-21
+    Open View    trips
+    Click Button    css=#view-trips [data-act="new-trip"]
+    Click Button    css=#trip-form button[type="submit"]
+    Element Should Contain    id=trip-error    Give the trip a name.
+    Input Text    id=trip-name    Weekend away
+    Click Button    css=#trip-form button[type="submit"]
+    Element Should Contain    id=trip-error    Choose at least one city.
+    Click Element    xpath=//dialog[@id="sheet"]//label[input[@name="city" and @value="barcelona"]]
+    Click Button    css=#trip-form button[type="submit"]
+    Element Should Contain    id=trip-error    Add at least one friend.
+
+Only Friends Can Join A Trip
+    [Tags]    AC-21
+    Open View    trips
+    Click Button    css=#view-trips [data-act="new-trip"]
+    ${names}=    Get Text    css=#trip-form fieldset:nth-of-type(2)
+    Should Contain    ${names}    Mia Keller
+    Should Contain    ${names}    Jonas Weber
+    Should Contain    ${names}    Lena Fischer
+    Should Not Contain    ${names}    Noah Braun
+
+A New Trip Shows Its Members And Cities
+    [Tags]    AC-21
+    Create Trip    Spring in Spain    ${{ ["barcelona", "madrid"] }}    ${{ ["mia", "jonas"] }}
+    Element Text Should Be    id=trip-title    Spring in Spain
+    Element Should Contain    css=.eyebrow    BARCELONA · MADRID
+    ${members}=    Get WebElements    css=.members li
+    Length Should Be    ${members}    3
+    Open View    trips
+    Element Should Contain    css=.trip-card    Spring in Spain
+
+The Podium Ranks By The Number Of Friends Who Like A Place
+    [Tags]    AC-22
+    Create Trip    Spring in Spain    ${{ ["barcelona", "madrid"] }}    ${{ ["mia", "jonas", "lena"] }}
+    Click Element    xpath=//label[input[@name="trip-category" and @value="Restaurants"]]
+    ${names}=    Podium Names
+    # Calculated by hand from the fixed likes: three of four like Hilltop Grill (4.7), Market Kitchen (4.6) and Verbena Café (4.5).
+    ${expected}=    Create List    Market Kitchen    Hilltop Grill    Verbena Café
+    Lists Should Be Equal    ${names}    ${expected}
+    Element Should Contain    css=.step-1    Hilltop Grill
+    Element Should Contain    css=.step-1    3 of 4 like this
+    Element Should Contain    css=.step-2    Market Kitchen
+    Element Should Contain    css=.step-3    Verbena Café
+    Element Should Contain    css=.step-3    Madrid
+
+A Like In A Trip City Counts For The Trip Without Extra Steps
+    [Tags]    AC-22
+    Create Trip    Lisbon days    ${{ ["lisbon"] }}    ${{ ["mia"] }}
+    Click Element    xpath=//label[input[@name="trip-category" and @value="Stays"]]
+    Element Should Not Contain    id=podiums    Loft do Sol
+    Click Button    css=[data-act="swipe-trip"]
+    Element Should Contain    css=.pill.accent    Lisbon days
+    Element Should Contain    css=.pill    Lisbon · No limit · Hotels
+    Element Attribute Value Should Be    css=.like[data-key="lisbon/loft-do-sol"]    aria-pressed    false
+    Click Button    css=.like[data-key="lisbon/loft-do-sol"]
+    Click Button    css=[data-act="back-to-trip"]
+    Click Element    xpath=//label[input[@name="trip-category" and @value="Stays"]]
+    Element Should Contain    id=podiums    Loft do Sol
+    Element Should Contain    id=podiums    1 of 2
+
+A Veto Removes A Place From The Podium And Can Be Undone
+    [Tags]    AC-22
+    Create Trip    Spring in Spain    ${{ ["barcelona", "madrid"] }}    ${{ ["mia", "jonas", "lena"] }}
+    Click Element    xpath=//label[input[@name="trip-category" and @value="Restaurants"]]
+    Click Button    css=.step-1 .veto
+    Element Should Not Contain    css=.podium-section:first-of-type .podium    Hilltop Grill
+    Element Should Contain    css=.vetoed    Hilltop Grill
+    Element Should Contain    css=.vetoed    vetoed by you
+    Click Button    css=.vetoed [data-act="veto"]
+    Element Should Contain    css=.step-1    Hilltop Grill
+
+The Podium Is Shown Per Category
+    [Tags]    AC-22
+    Create Trip    Spring in Spain    ${{ ["barcelona", "madrid"] }}    ${{ ["mia", "jonas", "lena"] }}
+    ${sections}=    Get WebElements    css=.podium-section h2
+    Length Should Be    ${sections}    3
+    Element Should Contain    id=podiums    Restaurants
+    Element Should Contain    id=podiums    Attractions
+    Element Should Contain    id=podiums    Hotels
+    Click Element    xpath=//label[input[@name="trip-category" and @value="Stays"]]
+    ${sections}=    Get WebElements    css=.podium-section h2
+    Length Should Be    ${sections}    1
+
+Trips Survive A Reload
+    [Tags]    AC-21
+    Create Trip    Spring in Spain    ${{ ["barcelona"] }}    ${{ ["mia"] }}
+    Reload Page
+    Open View    trips
+    Element Should Contain    css=.trip-card    Spring in Spain
+
+Profile Preference Sets The Category Reels Start With
+    [Tags]    AC-17
+    Open View    profile
+    Click Element    xpath=//label[input[@name="pref-category" and @value="Attractions"]]
+    Open View    reels
+    Radio Button Should Be Set To    reel-category    Attractions
+
+Liked Places Open As A Reel
+    [Tags]    AC-17
+    Open View    profile
+    Click Button    css=[data-act="open-like"]
+    Element Should Be Visible    id=reel-feed
+    Element Should Be Visible    css=.stage-bar .pill
+
+Social Views Have No Accessibility Violations
+    [Tags]    AC-23    accessibility
+    [Setup]    Fresh Guest Page
+    Run Axe Audit
+    Input Text    id=auth-password    anything
+    Click Button    id=auth-submit
+    Open View    reels
+    Run Axe Audit
+    Start Reels    barcelona    none    all
+    Click Button    css=#reel-feed .reel [data-act="comments"]
+    Run Axe Audit
+    Create Trip    Spring in Spain    ${{ ["barcelona", "madrid"] }}    ${{ ["mia", "jonas", "lena"] }}
+    Run Axe Audit
+    Open View    friends
+    Run Axe Audit
+    Open View    profile
+    Run Axe Audit
+
+The Product Fits A Narrow Window
+    [Tags]    AC-23
+    Set Window Size    500    900
+    Open View    reels
+    ${overflow}=    Execute Javascript    return document.documentElement.scrollWidth - document.documentElement.clientWidth
+    Should Be True    ${overflow} <= 0
+    Open View    trips
+    ${overflow}=    Execute Javascript    return document.documentElement.scrollWidth - document.documentElement.clientWidth
+    Should Be True    ${overflow} <= 0
+    [Teardown]    Set Window Size    1366    900
+
+No Request Leaves The Page For The Social Features
+    [Tags]    AC-17
+    ${external}=    Execute Javascript    return performance.getEntriesByType('resource').filter(entry => !entry.name.startsWith(location.origin) && !entry.name.startsWith('file:')).length
+    Should Be Equal As Integers    ${external}    0
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -1132,8 +1466,65 @@ Compare Lunch Places
 
 Fresh Page
     Go To    ${APP_URL}
+    Execute Javascript    window.localStorage.clear(); window.localStorage.setItem('tripradar.session.v1', 'tom');
+    Reload Page
+
+Fresh Guest Page
+    Go To    ${APP_URL}
     Execute Javascript    window.localStorage.clear()
     Reload Page
+
+Open View
+    [Arguments]    ${view}
+    IF    '${view}' == 'profile'
+        Click Button    id=account-btn
+        Click Element    css=#account-menu [data-view="profile"]
+    ELSE
+        Click Button    css=#main-nav button[data-view="${view}"]
+    END
+    Element Should Be Visible    id=view-${view}
+
+Start Reels
+    [Arguments]    ${city}    ${range}    ${category}
+    Open View    reels
+    Click Element    xpath=//label[input[@name="reel-city" and @value="${city}"]]
+    Click Element    xpath=//label[input[@name="reel-range" and @value="${range}"]]
+    Click Element    xpath=//label[input[@name="reel-category" and @value="${category}"]]
+    Click Button    id=setup-start
+    Wait Until Element Is Visible    id=reel-feed
+
+Reel Names
+    ${titles}=    Get WebElements    css=#reel-feed .reel h2
+    ${names}=    Create List
+    FOR    ${title}    IN    @{titles}
+        ${text}=    Get Element Attribute    ${title}    textContent
+        Append To List    ${names}    ${text}
+    END
+    Sort List    ${names}
+    RETURN    ${names}
+
+Create Trip
+    [Arguments]    ${name}    ${cities}    ${members}
+    Open View    trips
+    Click Button    css=#view-trips [data-act="new-trip"]
+    Input Text    id=trip-name    ${name}
+    FOR    ${city}    IN    @{cities}
+        Click Element    xpath=//dialog[@id="sheet"]//label[input[@name="city" and @value="${city}"]]
+    END
+    FOR    ${member}    IN    @{members}
+        Click Element    xpath=//dialog[@id="sheet"]//label[input[@name="member" and @value="${member}"]]
+    END
+    Click Button    css=#trip-form button[type="submit"]
+    Wait Until Element Is Visible    id=trip-title
+
+Podium Names
+    ${cards}=    Get WebElements    css=.podium-section:first-of-type .step-card b
+    ${names}=    Create List
+    FOR    ${card}    IN    @{cards}
+        ${text}=    Get Element Attribute    ${card}    textContent
+        Append To List    ${names}    ${text}
+    END
+    RETURN    ${names}
 
 Chip Texts
     ${chips}=    Get WebElements    css=#active-filters .chip
@@ -1150,3 +1541,12 @@ Run Axe Audit
     Execute Javascript    ${axe}
     ${found}=    Execute Async Javascript    const done = arguments[arguments.length - 1]; axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']}}).then(result => done(result.violations.map(violation => violation.id + ' (' + violation.nodes.length + '): ' + violation.nodes[0].target.join(' '))));
     Should Be Empty    ${found}    axe-core found violations: ${found}
+
+Reel Is Playing
+    ${playing}=    Execute Javascript    const video = document.querySelector('#reel-feed .reel video'); return video.readyState >= 2 && !video.paused && video.currentTime > 0
+    Should Be True    ${playing}
+
+Feed Has Scrolled
+    [Arguments]    ${before}
+    ${now}=    Execute Javascript    return document.getElementById('reel-feed').scrollTop
+    Should Be True    ${now} > ${before}

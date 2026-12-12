@@ -47,6 +47,8 @@ jobs:
         run: node tests/guides.test.cjs
       - name: Run city suggestion checks
         run: node tests/suggest.test.cjs
+      - name: Run social layer checks
+        run: node tests/social.test.cjs
       - name: Run documentation checks
         run: node tests/docs.test.cjs
       - name: Install browser test dependencies
