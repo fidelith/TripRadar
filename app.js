@@ -2,7 +2,8 @@ function initTripRadar() {
   "use strict";
   const $ = id => document.getElementById(id);
   const {cities, resolveCity, search, formatDistance, distance, walkingMinutes, formatWalk,
-    formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict} = TripRadar;
+    formatClock, formatHours, placeStatus, formatStatus, compareVerdict, formatVerdict,
+    placePosition, detectPlatform, mapsUrl, mapsLabel} = TripRadar;
   const categories = {"All places": "all", Restaurants: "food", Attractions: "sight", Stays: "stay"};
   const widerRadiusKm = 10;
   const selected = new Set();
@@ -20,6 +21,10 @@ function initTripRadar() {
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   const byId = id => activeCity.places.find(place => place.id === id);
   const metres = place => `${distance(place).toLocaleString("en-GB")} m`;
+  const platform = detectPlatform(navigator.userAgent, navigator.maxTouchPoints);
+  const escapeAttribute = text => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const mapLink = (place, attributes = "") =>
+    `<a ${attributes} href="${escapeAttribute(mapsUrl(platform, placePosition(activeCity, place), place.name))}" target="_blank" rel="noopener">${mapsLabel(platform)}</a>`;
   const walk = place => formatWalk(walkingMinutes(place));
   const walkNote = "Estimate: straight-line distance × 1.3 at 5 km/h. It is not a route.";
   const filters = () => ({
@@ -216,7 +221,9 @@ function initTripRadar() {
         <p class="walk-note">${walkNote}</p>
         <p class="detail-hours"><strong>Opening hours</strong><span id="detail-hours">${formatHours(place.hours)}</span></p>
         ${leave === null ? "" : `<p class="detail-arrival" id="detail-arrival">${formatStatus(placeStatus(place, leave))}</p>`}
+        <p class="maps-note" id="maps-note">Fictional place: the map shows its position only, not a real business.</p>
         <div class="detail-actions"><button class="secondary" data-action="${fromComparison ? "compare" : "close"}">${fromComparison ? "Back to comparison" : "Back to results"}</button>
+        ${mapLink(place, 'id="detail-maps" class="secondary"')}
         <button class="primary" data-choose="${id}">${icon("check")}Choose this place</button></div></div>`;
     openModal();
   }
@@ -234,6 +241,7 @@ function initTripRadar() {
       <tbody>${values("Type", p => p.kind)}${values("Distance", metres, "distance")}${values("Walking", walk, "walking")}${values("Rating", p => "★ " + p.rating.toFixed(1), "rating")}
       ${values("Reviews", p => p.reviews, "reviews")}${values("Price", p => p.price, "price")}
       ${values("Opening hours", p => formatHours(p.hours))}${leave === null ? "" : values("On arrival", p => formatStatus(placeStatus(p, leave)))}
+      ${values("Map", p => mapLink(p, `class="text-btn" data-maps="${p.id}"`))}
       ${values("Explore", p => `<button class="text-btn" data-detail="${p.id}">View details</button>`)}
       ${values("Selection", p => `<button class="text-btn" data-remove="${p.id}" aria-label="Remove ${p.name}">Remove</button>`)}</tbody></table></div>` :
       (picks.length ? `<p>${picks[0].name} <button class="text-btn" data-remove="${picks[0].id}">Remove</button></p>` : "");
@@ -242,6 +250,7 @@ function initTripRadar() {
       <p class="intro">${picks.length >= 2 ? `Distances are measured from ${activeCity.origin}.` : "Select Compare on two or three place cards to see them side by side."}</p>${verdict ? `
       <p class="verdict" id="verdict"><strong>Our pick:</strong> ${formatVerdict(verdict).slice("Our pick: ".length)}</p>
       <p class="verdict-note" id="verdict-note">A simple rule with equal weights for walking time, rating and price, and for the opening status when you chose a time. It is not a review.</p>` : ""}${rows}
+      ${picks.length >= 2 ? `<p class="maps-note" id="maps-note">Fictional places: the maps show positions only, not real businesses.</p>` : ""}
       <button class="secondary" data-action="close">Back to results</button></div>`;
     openModal(picks.length >= 2);
   }
