@@ -5,7 +5,7 @@ Library             Collections
 Library             OperatingSystem
 Suite Setup         Open TripRadar
 Suite Teardown      Close All Browsers
-Test Setup          Go To    ${APP_URL}
+Test Setup          Fresh Page
 
 *** Variables ***
 ${BROWSER}         chrome
@@ -479,6 +479,104 @@ The Comparison Has A Map Link For Every Place
     Should Be Equal    ${second}    https://www.google.com/maps/search/?api=1&query=49.49052,8.48353
     Element Should Contain    id=maps-note    Fictional places
 
+Saving A Place Marks It And Counts It
+    [Tags]    AC-11
+    Search City    Mannheim
+    Element Text Should Be    id=saved-count    0
+    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    false
+    Click Button    css=button[data-save="quadrat-kitchen"]
+    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    true
+    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-label    Save Quadrat Kitchen
+    Element Text Should Be    id=saved-count    1
+
+Removing A Place Can Be Undone
+    [Tags]    AC-11
+    Search City    Mannheim
+    Click Button    css=button[data-save="quadrat-kitchen"]
+    Click Button    css=button[data-save="quadrat-kitchen"]
+    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    false
+    Element Should Be Visible    id=toast
+    Element Should Contain    id=toast-text    Removed Quadrat Kitchen from your shortlist.
+    Click Button    id=toast-undo
+    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    true
+    Element Text Should Be    id=saved-count    1
+    Element Should Not Be Visible    id=toast
+
+The Shortlist Lists The Saved Places And Leads Back From The Details
+    [Tags]    AC-11
+    Search City    Mannheim
+    Click Button    css=button[data-save="quadrat-kitchen"]
+    Click Button    css=button[data-save="neckar-table"]
+    Click Button    id=nav-saved
+    Element Text Should Be    id=dialog-title    Your shortlist
+    ${names}=    Get WebElements    css=li[data-saved-item] .saved-name
+    ${count}=    Get Length    ${names}
+    Should Be Equal As Integers    ${count}    2
+    Element Should Contain    css=li[data-saved-item="quadrat-kitchen"]    8 min
+    Element Should Contain    css=li[data-saved-item="neckar-table"]    15 min
+    Click Button    css=li[data-saved-item="neckar-table"] button[data-detail]
+    Element Text Should Be    id=dialog-title    Neckar Table
+    Click Button    css=#modal button[data-action="saved"]
+    Element Text Should Be    id=dialog-title    Your shortlist
+
+Saved Places Survive A Reload And Belong To Their Guide
+    [Tags]    AC-11
+    Search City    Mannheim
+    Click Button    css=button[data-save="quadrat-kitchen"]
+    Reload Page
+    Search City    Mannheim
+    Element Attribute Value Should Be    css=button[data-save="quadrat-kitchen"]    aria-pressed    true
+    Element Text Should Be    id=saved-count    1
+    Search City    Barcelona
+    Element Text Should Be    id=saved-count    0
+
+The Shortlist Holds Seven Places
+    [Tags]    AC-11
+    Search City    Mannheim
+    FOR    ${id}    IN    harbour-grill    river-promenade    neckar-table    palace-garden    quadrat-kitchen    garden-guesthouse    ring-kitchen
+        Click Button    css=button[data-save="${id}"]
+    END
+    Element Text Should Be    id=saved-count    7
+    Click Button    css=button[data-save="observatory-roof"]
+    Element Attribute Value Should Be    css=button[data-save="observatory-roof"]    aria-pressed    false
+    Element Text Should Be    id=saved-count    7
+    Element Should Contain    id=toast-text    Your shortlist is full (7 places). Remove one to save another.
+    Element Should Not Be Visible    id=toast-undo
+
+Saved Places Can Be Compared From The Shortlist
+    [Tags]    AC-11
+    Search City    Mannheim
+    Click Button    css=button[data-save="quadrat-kitchen"]
+    Click Button    css=button[data-save="neckar-table"]
+    Click Button    id=nav-saved
+    Click Button    css=#modal button[data-action="compare-saved"]
+    Element Text Should Be    id=dialog-title    Compare places
+    Element Text Should Be    id=verdict    Our pick: Quadrat Kitchen — shortest walk (8 min)
+
+The Shortlist Dialog Handles Empty And Removed Lists
+    [Tags]    AC-11
+    Search City    Mannheim
+    Click Button    id=nav-saved
+    Element Should Contain    id=dialog-body    Nothing saved yet
+    Page Should Not Contain Element    css=button[data-action="compare-saved"]
+    Click Button    css=#modal button[data-action="close"]
+    Click Button    css=button[data-save="quadrat-kitchen"]
+    Click Button    id=nav-saved
+    Click Button    css=button[data-unsave="quadrat-kitchen"]
+    Element Should Contain    id=dialog-body    Nothing saved yet
+    Element Should Contain    id=toast-text    Removed Quadrat Kitchen from your shortlist.
+    Click Button    id=toast-undo
+    Element Should Contain    css=li[data-saved-item="quadrat-kitchen"]    Quadrat Kitchen
+
+Details Can Save A Place Too
+    [Tags]    AC-11
+    Search City    Mannheim
+    Click Button    css=button[aria-label="Details for Quadrat Kitchen"]
+    Element Attribute Value Should Be    css=#modal button[data-save="quadrat-kitchen"]    aria-pressed    false
+    Click Button    css=#modal button[data-save="quadrat-kitchen"]
+    Element Attribute Value Should Be    css=#modal button[data-save="quadrat-kitchen"]    aria-pressed    true
+    Element Text Should Be    id=saved-count    1
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -538,3 +636,8 @@ Compare Lunch Places
     Click Button    css=button[data-toggle="neckar-table"]
     Click Button    css=button[data-toggle="planken-counter"]
     Click Button    id=open-compare
+
+Fresh Page
+    Go To    ${APP_URL}
+    Execute Javascript    window.localStorage.clear()
+    Reload Page
