@@ -3,7 +3,7 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {existsSync} = require("node:fs");
 const {join} = require("node:path");
-const {cities, resolveCity, places, distance, search, formatDistance} = require("../places.js");
+const {cities, resolveCity, places, distance, search, formatDistance, walkingMinutes, formatWalk} = require("../places.js");
 const cases = require("./search-cases.json");
 
 test("10 km lunch search includes exactly the two qualifying restaurants", () => {
@@ -78,4 +78,42 @@ test("guide IDs resolve uniquely and every illustration is bundled", () => {
       assert.equal(catalog.filter(place => place.category === category).length, count, name);
     }
   }
+});
+
+test("AC-03 walking time is distance x 1.3 at 5 km/h rounded to whole minutes", () => {
+  const minutes = name => walkingMinutes(places.find(place => place.name === name));
+  assert.equal(minutes("Gothic Passage"), 13);
+  assert.equal(minutes("Casa Lino"), 19);
+  assert.equal(minutes("Patio Azul"), 94);
+  assert.equal(minutes("Olive Table"), 156);
+  assert.equal(minutes("Market Kitchen"), 156);
+  assert.equal(minutes("Hilltop Grill"), 281);
+  for (const [metres, expected] of [[3794, 59], [3846, 60], [3910, 61]]) {
+    assert.equal(walkingMinutes({east: metres, north: 0}), expected, metres + " m");
+  }
+});
+
+test("AC-03 walking time reads in minutes below an hour and in hours from 60 minutes", () => {
+  assert.equal(formatWalk(1), "1 min");
+  assert.equal(formatWalk(13), "13 min");
+  assert.equal(formatWalk(59), "59 min");
+  assert.equal(formatWalk(60), "1 h");
+  assert.equal(formatWalk(61), "1 h 1 min");
+  assert.equal(formatWalk(94), "1 h 34 min");
+  assert.equal(formatWalk(156), "2 h 36 min");
+  assert.equal(formatWalk(120), "2 h");
+});
+
+test("AC-03 every place in every guide has a walking time of at least one minute", () => {
+  for (const city of cities) {
+    for (const place of city.places) {
+      const minutes = walkingMinutes(place);
+      assert.ok(Number.isInteger(minutes) && minutes >= 1, city.name + " " + place.name);
+    }
+  }
+});
+
+test("AC-03 the walking time does not change which places a radius search returns", () => {
+  const names = search({category: "Restaurants", radius: 10, rating: 0}).map(place => place.name);
+  assert.deepEqual(names, ["Olive Table", "Market Kitchen"]);
 });
