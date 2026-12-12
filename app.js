@@ -10,6 +10,8 @@ function initTripRadar() {
   let activeCity;
   let budget = 0;
   let leave = null;
+  let maxPrice = null;
+  let sortKey = "rating";
   let leaveMode = "any";
   let openOnly = true;
   let radarSelected = null;
@@ -29,7 +31,9 @@ function initTripRadar() {
     rating: Number($("rating").value),
     minutes: budget || undefined,
     leave: leave === null ? undefined : leave,
-    openOnly
+    openOnly,
+    sort: sortKey,
+    maxPrice: maxPrice === null ? undefined : maxPrice
   });
 
   $("city-options").replaceChildren(...cities.map(city => new Option(city.country, city.name)));
@@ -40,6 +44,8 @@ function initTripRadar() {
     `<button type="button" data-km="${km}">${km} km</button>`).join("");
   $("leave-presets").innerHTML = [["any", "Any time"], ["now", "Now"], ["480", "08:00"], ["720", "12:00"], ["840", "14:00"], ["900", "15:00"], ["1140", "19:00"], ["1320", "22:00"]].map(([mode, label]) =>
     `<button type="button" data-leave="${mode}">${label}</button>`).join("");
+  $("price-presets").innerHTML = [["any", "Any price"], ["0", "Free"], ["1", "Up to €"], ["2", "Up to €€"]].map(([level, label]) =>
+    `<button type="button" data-price="${level}">${label}</button>`).join("");
   $("time-presets").innerHTML = [0, 10, 15, 20, 30, 45].map(min =>
     `<button type="button" data-min="${min}">${min ? min + " min" : "Any time"}</button>`).join("");
 
@@ -91,14 +97,17 @@ function initTripRadar() {
       button.setAttribute("aria-pressed", String(Number(button.dataset.min) === budget)));
     document.querySelectorAll("[data-leave]").forEach(button =>
       button.setAttribute("aria-pressed", String(button.dataset.leave === leaveMode)));
+    document.querySelectorAll("[data-price]").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.price === (maxPrice === null ? "any" : String(maxPrice)))));
+    $("sort").value = sortKey;
     $("open-only").checked = openOnly;
     $("open-only").disabled = leave === null;
     $("leave-time").value = leave === null ? "" : formatClock(leave);
     const matches = activeCity ? search(options, activeCity.places) : [];
-    $("sort-note").hidden = !matches.length;
+    $("sort-field").hidden = !matches.length;
     $("results-heading").textContent = activeCity ? "Places to explore" : "City search";
     $("result-count").textContent = activeCity
-      ? `${matches.length} ${matches.length === 1 ? "place" : "places"} within ${options.radius} km${budget ? ` and ${budget} min on foot` : ""}${leave === null ? "" : ` · leaving ${formatClock(leave)}${openOnly ? " · open on arrival" : ""}`}`
+      ? `${matches.length} ${matches.length === 1 ? "place" : "places"} within ${options.radius} km${budget ? ` and ${budget} min on foot` : ""}${maxPrice === null ? "" : ` · ${["free only", "up to €", "up to €€"][maxPrice]}`}${leave === null ? "" : ` · leaving ${formatClock(leave)}${openOnly ? " · open on arrival" : ""}`}`
       : "No matching destination";
     if (matches.length) {
       $("cards").innerHTML = matches.map(card).join("");
@@ -110,6 +119,11 @@ function initTripRadar() {
         : "";
       const canDropTime = budget > 0 &&
         search({...options, minutes: undefined}, activeCity.places).length > 0;
+      const canDropPrice = maxPrice !== null &&
+        search({...options, maxPrice: undefined}, activeCity.places).length > 0;
+      const dropPriceButton = canDropPrice
+        ? `<button type="button" class="primary" data-action="drop-price">Remove price limit</button>`
+        : "";
       const canShowClosed = leave !== null && openOnly &&
         search({...options, openOnly: false}, activeCity.places).length > 0;
       const showClosedButton = canShowClosed
@@ -119,8 +133,8 @@ function initTripRadar() {
         ? `<button type="button" class="primary" data-action="drop-time">Remove time limit</button>`
         : "";
       $("cards").innerHTML = `<div class="empty"><h3>No places match these filters</h3>
-        <p>${budget || leave !== null ? "Try a longer walking time, another time of day, a wider radius or a lower minimum rating." : "Try a wider radius or a lower minimum rating."}</p>
-        ${widenButton}${dropTimeButton}${showClosedButton}
+        <p>${budget || leave !== null || maxPrice !== null ? "Try a longer walking time, another time of day, a higher price limit, a wider radius or a lower minimum rating." : "Try a wider radius or a lower minimum rating."}</p>
+        ${widenButton}${dropTimeButton}${showClosedButton}${dropPriceButton}
         <button type="button" class="secondary" data-action="reset">Reset filters</button></div>`;
     } else {
       $("cards").innerHTML = `<div class="empty"><h3>Choose an available city guide</h3>
@@ -252,6 +266,8 @@ function initTripRadar() {
     leave = null;
     leaveMode = "any";
     openOnly = true;
+    maxPrice = null;
+    sortKey = "rating";
     render();
   }
   function showCity(city) {
@@ -370,6 +386,16 @@ function initTripRadar() {
     openOnly = event.target.checked;
     render();
   });
+  $("price-presets").addEventListener("click", event => {
+    const button = event.target.closest("[data-price]");
+    if (!button) return;
+    maxPrice = button.dataset.price === "any" ? null : Number(button.dataset.price);
+    render();
+  });
+  $("sort").addEventListener("change", event => {
+    sortKey = event.target.value;
+    render();
+  });
   $("reset").addEventListener("click", resetFilters);
   $("nav-compare").addEventListener("click", openComparison);
   $("open-compare").addEventListener("click", openComparison);
@@ -409,6 +435,11 @@ function initTripRadar() {
     if (action === "widen") {
       setRadius(widerRadiusKm);
       $("radius").focus();
+    }
+    if (action === "drop-price") {
+      maxPrice = null;
+      render();
+      $("price-presets").querySelector('[data-price="any"]').focus();
     }
     if (action === "show-closed") {
       openOnly = false;

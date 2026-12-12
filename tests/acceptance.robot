@@ -491,6 +491,70 @@ The Opening Hours Leave The Barcelona Results Unchanged
     Place Names Should Be    Market Kitchen
     Element Text Should Be    css=article[data-place="market"] .hours-text    Arrive 10:36 · open until 16:00
 
+Sorting By Nearest First And By Lowest Price
+    [Tags]    AC-08
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    List Selection Should Be    id=sort    Best rated
+    Place Names Should Be    Harbour Grill    Neckar Table    Quadrat Kitchen    Ring Kitchen    Planken Counter
+    Select From List By Value    id=sort    nearest
+    Place Names Should Be    Quadrat Kitchen    Planken Counter    Neckar Table    Ring Kitchen    Harbour Grill
+    Select From List By Value    id=sort    price
+    Place Names Should Be    Ring Kitchen    Planken Counter    Neckar Table    Quadrat Kitchen    Harbour Grill
+    Select From List By Value    id=sort    reviews
+    Place Names Should Be    Neckar Table    Quadrat Kitchen    Ring Kitchen    Planken Counter    Harbour Grill
+
+A Price Limit Lists Only Places At Or Below That Level
+    [Tags]    AC-08
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Element Attribute Value Should Be    css=button[data-price="any"]    aria-pressed    true
+    Set Price Limit    1
+    Place Names Should Be    Ring Kitchen    Planken Counter
+    Element Text Should Be    id=result-count    2 places within 10 km · up to €
+    Element Attribute Value Should Be    css=button[data-price="1"]    aria-pressed    true
+    Set Price Limit    0
+    Page Should Not Contain Element    css=#cards .place-name
+    Set Price Limit    2
+    Place Names Should Be    Neckar Table    Quadrat Kitchen    Ring Kitchen    Planken Counter
+
+Sort And Price Combine With The Other Filters And Reset Clears Them
+    [Tags]    AC-08
+    Search City    Mannheim
+    Set Filters    Restaurants    10    0
+    Set Price Limit    1
+    Select From List By Value    id=sort    nearest
+    Place Names Should Be    Planken Counter    Ring Kitchen
+    Set Walking Budget    15
+    Place Names Should Be    Planken Counter
+    Click Button    id=reset
+    List Selection Should Be    id=sort    Best rated
+    Element Attribute Value Should Be    css=button[data-price="any"]    aria-pressed    true
+
+Empty Result Offers To Remove The Price Limit
+    [Tags]    AC-08
+    Search City    Mannheim
+    Set Filters    Stays    10    0
+    Set Price Limit    0
+    Element Text Should Be    id=result-count    0 places within 10 km · free only
+    Click Button    css=#cards button[data-action="drop-price"]
+    Place Names Should Be    Garden Guesthouse    Hotel Quadrat    Campus Inn
+    Element Attribute Value Should Be    css=button[data-price="any"]    aria-pressed    true
+
+Sorting Is Hidden Without Places And Barcelona Is Unchanged
+    [Tags]    AC-08    AC-01
+    Set Filters    Restaurants    10    0
+    Place Names Should Be    Olive Table    Market Kitchen
+    Select From List By Value    id=sort    nearest
+    Place Names Should Be    Olive Table    Market Kitchen
+    Set Filters    All places    10    0
+    Place Names Should Be    Gothic Passage    Casa Lino    Fountain Gardens    Mosaic Terrace    Patio Azul    Olive Table    Market Kitchen
+    Set Price Limit    0
+    Place Names Should Be    Gothic Passage    Fountain Gardens
+    Set Filters    Restaurants    10    0
+    Page Should Not Contain Element    css=#cards .place-name
+    Element Should Not Be Visible    id=sort
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -548,3 +612,7 @@ Wait For Radar Map
 Set Leave Time
     [Arguments]    ${minutes}
     Click Button    css=button[data-leave="${minutes}"]
+
+Set Price Limit
+    [Arguments]    ${level}
+    Click Button    css=button[data-price="${level}"]
