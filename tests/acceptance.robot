@@ -1011,6 +1011,52 @@ The Automated Accessibility Audit Passes With The Suggestion List Open
     Element Should Be Visible    id=city-list
     Run Axe Audit
 
+All Selection Lists Look The Same And Not Like The System
+    [Tags]    AC-16
+    Show More Filters
+    ${m}=    Execute Javascript    return (function () {
+    ...    const look = element => { const style = getComputedStyle(element); return {appearance: style.appearance, image: style.backgroundImage, padding: parseFloat(style.paddingRight), height: element.getBoundingClientRect().height, radius: style.borderTopLeftRadius, border: style.borderTopColor, font: style.fontSize}; };
+    ...    const field = getComputedStyle(document.querySelector('.sort-field'));
+    ...    return {leave: look(document.getElementById('leave-select')), rating: look(document.getElementById('rating')), sort: look(document.getElementById('sort')),
+    ...      fieldRadius: field.borderTopLeftRadius, fieldBorder: field.borderTopColor, fieldHeight: document.querySelector('.sort-field').getBoundingClientRect().height};
+    ...    })()
+    FOR    ${name}    IN    leave    rating    sort
+        Should Be Equal    ${m}[${name}][appearance]    none
+        Should Contain    ${m}[${name}][image]    svg
+        Should Be True    ${m}[${name}][padding] >= 32
+        Should Be True    ${m}[${name}][height] >= 38
+    END
+    Should Be Equal    ${m}[leave][radius]    ${m}[rating][radius]
+    Should Be Equal    ${m}[leave][radius]    ${m}[fieldRadius]
+    Should Be Equal    ${m}[leave][border]    ${m}[rating][border]
+    Should Be Equal    ${m}[leave][border]    ${m}[fieldBorder]
+    Should Be Equal    ${m}[leave][font]    ${m}[rating][font]
+    Should Be Equal    ${m}[leave][font]    ${m}[sort][font]
+    Should Be True    ${m}[leave][height] >= 40
+    Should Be True    ${m}[rating][height] >= 40
+    Should Be True    ${m}[fieldHeight] >= 40
+
+The Sort Field Has A Visible Label
+    [Tags]    AC-16
+    Element Should Be Visible    css=.sort-field .sort-label
+    Element Text Should Be    css=.sort-field .sort-label    Sort by
+    ${name}=    Execute Javascript    return document.getElementById('sort').labels[0].textContent
+    Should Contain    ${name}    Sort by
+
+A Selection List Shows A Focus Ring
+    [Tags]    AC-16
+    Show More Filters
+    Execute Javascript    document.getElementById('rating').focus()
+    ${ring}=    Execute Javascript    const style = getComputedStyle(document.getElementById('rating')); return style.outlineStyle + ' ' + parseFloat(style.outlineWidth)
+    Should Be Equal    ${ring}    solid 3
+
+The Sort Field Does Not Widen A Narrow Page
+    [Tags]    AC-16
+    [Teardown]    Set Window Size    1366    900
+    Set Window Size    500    900
+    ${over}=    Execute Javascript    return document.documentElement.scrollWidth - window.innerWidth
+    Should Be True    ${over} <= 0
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
