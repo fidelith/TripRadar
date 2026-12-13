@@ -359,3 +359,31 @@ test("a state saved before the bell existed gets the new fields", () => {
   const already = Social.parseState(JSON.stringify({version: 1, users: {tom: {likes: [], friends: ["mia", "sofia"], requests: {}, trips: [], verified: {}, settings: {}}}}));
   assert.deepEqual(already.users.tom.incoming, [], "a friend does not ask again");
 });
+
+test("a trip can be deleted and a member can be taken out, but not yourself", () => {
+  const state = fresh();
+  const trip = Social.createTrip(state, {name: "Trip", cityIds: ["barcelona"], memberIds: ["mia", "jonas"]}).trip;
+  assert.equal(Social.removeMember(state, trip.id, "tom").ok, false);
+  assert.equal(Social.removeMember(state, trip.id, "lena").ok, false, "not in the trip");
+  assert.ok(Social.removeMember(state, trip.id, "mia").ok);
+  assert.deepEqual(trip.memberIds, ["tom", "jonas"]);
+  assert.equal(Social.tripRanking(state, trip, "all").podium[0].total, 2);
+  assert.equal(Social.deleteTrip(state, trip.id), true);
+  assert.equal(Social.tripById(state, trip.id), null);
+  assert.equal(Social.deleteTrip(state, trip.id), false);
+});
+
+test("a friend can only be removed when they are in no trip", () => {
+  const state = fresh();
+  const trip = Social.createTrip(state, {name: "Spain", cityIds: ["barcelona"], memberIds: ["mia"]}).trip;
+  const blocked = Social.removeFriend(state, "mia");
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.error, "Mia is in Spain. Remove them from the trip first.");
+  assert.ok(Social.isFriend(state, "mia"));
+  Social.removeMember(state, trip.id, "mia");
+  assert.ok(Social.removeFriend(state, "mia").ok);
+  assert.ok(!Social.isFriend(state, "mia"));
+  assert.equal(Social.removeFriend(state, "mia").ok, false, "already removed");
+  assert.equal(Social.createTrip(state, {name: "Again", cityIds: ["barcelona"], memberIds: ["mia"]}).ok, false, "no longer a friend");
+  assert.ok(Social.removeFriend(state, "jonas").ok, "a friend in no trip can go");
+});

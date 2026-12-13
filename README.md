@@ -10,7 +10,7 @@ TripRadar is an offline prototype of a city guide. It answers one question: **wh
 - **Swipe, match and plan with friends.** Reels open at once with short videos of places, one city at a time, narrowed by range, minutes on foot, category and your taste. Guests can watch, compare and explore. A login (a simulated account) is needed to like, review, add friends and plan trips. A like counts for every trip with that city, a trip is a group of friends with cities, and its podium and trip board show what the group likes. A bell shows friend requests and changes on a podium.
 - **Static files only.** The app works offline and over plain HTTP, needs no account and no server and tracks nothing. A request leaves the page only when the traveller selects a map link or the link to GeoNames.
 
-Status: a prototype for the course "Software Life Cycle". The demo version is the tag `demo-e196413` (requirements AC-01 and AC-02). The branch `next` continues the prototype with AC-03 to AC-35. Every step has an issue, a criterion, tests that were written first and a pull request.
+Status: a prototype for the course "Software Life Cycle". The demo version is the tag `demo-e196413` (requirements AC-01 and AC-02). The branch `next` continues the prototype with AC-03 to AC-37. Every step has an issue, a criterion, tests that were written first and a pull request.
 
 ## Run locally
 
@@ -112,6 +112,8 @@ Demo version: tag `demo-e196413` (commit `e1964132a20ab10ea2468da002a4eb5c786944
 | AC-33: the profile filters the likes by city and category and groups them by city ([issue #58](https://github.com/fidelith/TripRadar/issues/58), branch `next`) | Robot tests tagged `AC-33`. | CI run on the pull request into `next` |
 | AC-34: dark mode is kept across reloads and passes the axe-core audit. The footer stays at the bottom of the window on short pages ([issue #59](https://github.com/fidelith/TripRadar/issues/59), branch `next`) | Robot tests tagged `AC-34`. | CI run on the pull request into `next` |
 | AC-35: the plus on a card is the comparison (three at most, a check when selected, works for a guest) and the separate text button "Compare" is gone. Adding to a trip is a suitcase in the details and in the reels ([issue #61](https://github.com/fidelith/TripRadar/issues/61), branch `next`) | Robot tests tagged `AC-35`. | CI run on the pull request into `next` |
+| AC-36: the right block of the navigation bar sits at the right in every view, the bar stays fixed at the top while scrolling (also in Explore), the notification window and the account menu are solid, and a reel has no large shadow that the feed cuts off ([issue #63](https://github.com/fidelith/TripRadar/issues/63), branch `next`) | Robot tests tagged `AC-36` (positions, fixed bar, background colour, shadow). | CI run on the pull request into `next` |
+| AC-37: a trip can be deleted and a member removed from a trip, each after a question. A friend can only be removed when they are in no trip ([issue #64](https://github.com/fidelith/TripRadar/issues/64), branch `next`) | `tests/social.test.cjs`. Robot tests tagged `AC-37`. | CI run on the pull request into `next` |
 
 Run only the tests for one requirement with `python -m robot --include AC-01 --outputdir test-results tests/acceptance.robot`.
 
@@ -129,6 +131,7 @@ The social layer is a simulation that runs in the browser. Nothing is sent anywh
 - **Friends.** The three friends at the start and the other people of the list are fictional. A request is accepted after ten seconds. One person (Sofia Rossi) has already asked you, and the bell lets you accept or decline.
 - **Trips.** A trip is a group of friends with one or more cities. Every like in those cities counts for the trip. The trip page shows a board with one place for lunch, dinner, something to see and where to sleep, a podium per category with "N of M like this", a veto that can be undone, and the places added with the plus. "Swipe for this trip" opens the feed for the cities of the trip.
 - **The bell.** It shows friend requests, accepted requests and changes on a trip's podium (a new number 1 or a new place on it). It does not show likes.
+- **Delete and remove.** A trip can be deleted and a member removed from a trip, a friend can be removed. Each asks first. A friend who is in a trip cannot be removed until they are taken out of the trip.
 - **Profile.** Your likes, filtered by city and category and grouped by city, and the category Reels start with.
 - **For restaurants.** A page in the footer explains how a restaurant joins. The form needs a name, a city and a video and puts the entry "In review".
 - **Dark mode.** A button in the header switches the look and the choice is kept.
