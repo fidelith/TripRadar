@@ -415,12 +415,14 @@
     reel.querySelector(".reel-state use").setAttribute("href", paused ? "#i-play" : "#i-pause");
   }
   function activate(reel) {
+    const changed = activeKey !== reel.dataset.key;
     activeKey = reel.dataset.key;
     const video = reel.querySelector("video");
     setPaused(reel, false);
     const attempt = video.play();
     if (attempt && attempt.catch) attempt.catch(() => setPaused(reel, true));
-    if (commentsOpen) renderComments(activeKey);
+    /* Only a different reel redraws the panel, so a review that is being typed is never wiped. */
+    if (commentsOpen && changed) renderComments(activeKey);
   }
   function pauseAll() {
     for (const video of document.querySelectorAll(".reel video")) video.pause();
