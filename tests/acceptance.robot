@@ -1723,6 +1723,92 @@ Cards Have No Separate Compare Button Any More
     Page Should Not Contain Element    css=.card-foot button[data-toggle]
     Element Should Contain    css=.card-foot    to compare
 
+The Navigation Bar Stays At The Top While Scrolling In Every View
+    [Tags]    AC-36
+    Execute Javascript    document.getElementById('test-static-header').remove();
+    FOR    ${view}    IN    explore    reels    trips    friends
+        Open View    ${view}
+        Execute Javascript    document.body.style.minHeight = '3000px'; window.scrollTo(0, 600);
+        ${top}=    Execute Javascript    return Math.round(document.querySelector('.masthead').getBoundingClientRect().top)
+        Should Be Equal As Integers    ${top}    0
+        Execute Javascript    window.scrollTo(0, 0);
+    END
+
+The Right Block Of The Bar Sits At The Right In Every View
+    [Tags]    AC-36
+    FOR    ${view}    IN    explore    reels    trips    friends
+        Open View    ${view}
+        ${m}=    Execute Javascript    const rect = selector => document.querySelector(selector).getBoundingClientRect(); return {account: rect('#account-btn').right, nav: rect('#main-nav').right, width: window.innerWidth, theme: rect('#theme-btn').right};
+        Should Be True    ${m}[width] - ${m}[account] < 90
+        Should Be True    ${m}[theme] > ${m}[width] / 2
+        Should Be True    ${m}[nav] < ${m}[width] / 2
+    END
+
+The Notification Window Is Solid
+    [Tags]    AC-36
+    Click Button    id=bell-btn
+    ${alpha}=    Execute Javascript    const color = getComputedStyle(document.getElementById('bell-panel')).backgroundColor; return color.startsWith('rgba') ? parseFloat(color.split(',')[3]) : 1;
+    Should Be Equal As Numbers    ${alpha}    1
+    Click Button    id=account-btn
+    ${alpha}=    Execute Javascript    const color = getComputedStyle(document.getElementById('account-menu')).backgroundColor; return color.startsWith('rgba') ? parseFloat(color.split(',')[3]) : 1;
+    Should Be Equal As Numbers    ${alpha}    1
+
+A Reel Has No Large Shadow That The Feed Cuts Off
+    [Tags]    AC-36
+    Open View    reels
+    ${shadow}=    Execute Javascript    return getComputedStyle(document.querySelector('.reel-frame')).boxShadow
+    Should Not Contain    ${shadow}    50px
+
+A Trip Can Be Deleted After A Question
+    [Tags]    AC-37
+    Create Trip    Delete me    ${{ ["barcelona"] }}    ${{ ["mia"] }}
+    Click Button    css=[data-act="delete-trip"]
+    Element Should Contain    id=sheet    Delete this trip?
+    Click Button    css=#sheet [data-act="sheet-cancel"]
+    Element Should Be Visible    id=trip-title
+    Click Button    css=[data-act="delete-trip"]
+    Click Button    css=[data-act="confirm-yes"]
+    Wait Until Element Is Visible    css=#view-trips .empty
+    Page Should Not Contain Element    css=.trip-card
+
+A Trip Can Be Deleted From The List
+    [Tags]    AC-37
+    Create Trip    Delete me    ${{ ["barcelona"] }}    ${{ ["mia"] }}
+    Open View    trips
+    Click Button    css=.trip-delete
+    Click Button    css=[data-act="confirm-yes"]
+    Page Should Not Contain Element    css=.trip-card
+
+A Member Is Taken Out Of A Trip After A Question
+    [Tags]    AC-37
+    Create Trip    Spring in Spain    ${{ ["barcelona"] }}    ${{ ["mia", "jonas"] }}
+    Click Button    css=[data-act="remove-member"][data-id="mia"]
+    Element Should Contain    id=sheet    Remove Mia from the trip?
+    Click Button    css=[data-act="confirm-yes"]
+    ${members}=    Get WebElements    css=.members li
+    Length Should Be    ${members}    2
+    Page Should Not Contain Element    css=[data-act="remove-member"][data-id="mia"]
+
+A Friend In A Trip Cannot Be Removed Before The Trip
+    [Tags]    AC-37
+    Create Trip    Spring in Spain    ${{ ["barcelona"] }}    ${{ ["mia"] }}
+    Open View    friends
+    Click Button    css=[data-act="remove-friend"][data-id="mia"]
+    Element Should Contain    id=notice-text    Remove them from the trip first.
+    Click Button    css=#sheet [data-act="sheet-cancel"]
+    Element Should Contain    css=#view-friends    Mia Keller
+
+A Friend In No Trip Is Removed After A Question
+    [Tags]    AC-37
+    Open View    friends
+    Click Button    css=[data-act="remove-friend"][data-id="lena"]
+    Element Should Contain    id=sheet    Remove Lena from your friends?
+    Click Button    css=#sheet [data-act="sheet-cancel"]
+    Element Should Contain    css=#view-friends    Lena Fischer
+    Click Button    css=[data-act="remove-friend"][data-id="lena"]
+    Click Button    css=[data-act="confirm-yes"]
+    Element Should Not Contain    css=#view-friends .two-col > div:first-child    Lena Fischer
+
 *** Keywords ***
 Search City
     [Arguments]    ${query}
@@ -1800,11 +1886,17 @@ Fresh Page
     Go To    ${APP_URL}
     Execute Javascript    window.localStorage.clear(); window.localStorage.setItem('tripradar.session.v1', 'tom');
     Reload Page
+    Static Header
 
 Fresh Guest Page
     Go To    ${APP_URL}
     Execute Javascript    window.localStorage.clear()
     Reload Page
+    Static Header
+
+Static Header
+    [Documentation]    The browser driver scrolls controls under a fixed bar. Most tests run with a static bar. The test for the fixed bar removes this rule.
+    Execute Javascript    const style = document.createElement('style'); style.id = 'test-static-header'; style.textContent = '.masthead { position: static !important; }'; document.head.appendChild(style);
 
 Open View
     [Arguments]    ${view}

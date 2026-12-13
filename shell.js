@@ -720,7 +720,7 @@
           <p class="lead">Friendships go both ways: the other person has to accept your request.</p>
           ${pending.length ? `<h2 class="sub">Requests you sent</h2><ul class="people glass">${pending.map(id => personRow(id, friendAction(id))).join("")}</ul>` : ""}
           <h2 class="sub">Your friends <span class="muted">${user().friends.length}</span></h2>
-          ${user().friends.length ? `<ul class="people glass">${user().friends.map(id => personRow(id, `<span class="status ok">${icon("check")} Friends</span>`)).join("")}</ul>`
+          ${user().friends.length ? `<ul class="people glass">${user().friends.map(id => personRow(id, `<span class="status ok">${icon("check")} Friends</span><button type="button" class="text-btn danger" data-act="remove-friend" data-id="${id}" aria-label="Remove ${esc(person(id).name)} from your friends">Remove</button>`)).join("")}</ul>`
             : `<div class="empty glass"><p>No friends yet. Search for people and send a request.</p></div>`}
         </div>
         <div>
@@ -780,10 +780,11 @@
           <button type="button" class="primary" data-act="new-trip">${icon("plus")} New trip</button></div>
         ${trips.length ? `<div class="trip-grid">${trips.map(trip => {
           const top = S.tripRanking(state, trip, "all").podium[0];
-          return `<button type="button" class="trip-card glass" data-act="open-trip" data-trip="${trip.id}">
+          return `<div class="trip-card-wrap"><button type="button" class="trip-card glass" data-act="open-trip" data-trip="${trip.id}">
             <span class="trip-cities">${trip.cityIds.map(cityName).map(esc).join(" · ")}</span><span class="trip-name">${esc(trip.name)}</span>
             <span class="avatar-stack">${trip.memberIds.slice(0, 5).map(id => avatar(id, "sm")).join("")}</span>
-            <span class="trip-top">${top ? `Top pick: <b>${esc(top.item.place.name)}</b> · ${top.count} of ${top.total}` : "No match yet"}</span></button>`;
+            <span class="trip-top">${top ? `Top pick: <b>${esc(top.item.place.name)}</b> · ${top.count} of ${top.total}` : "No match yet"}</span></button>
+            <button type="button" class="trip-delete" data-act="delete-trip" data-trip="${trip.id}" aria-label="Delete the trip ${esc(trip.name)}">${icon("trash")}</button></div>`;
         }).join("")}</div>` : `<div class="empty glass"><h2>No trips yet</h2><p>Create a trip with friends and choose the cities you are thinking of.</p><button type="button" class="primary" data-act="new-trip">${icon("plus")} New trip</button></div>`}
       </section>`;
   }
@@ -840,11 +841,13 @@
       <section aria-labelledby="trip-title">
         <button type="button" class="text-btn back" data-act="trips-back">← All trips</button>
         <div class="page-head"><div><p class="eyebrow">${trip.cityIds.map(cityName).map(esc).join(" · ")}</p><h1 id="trip-title">${esc(trip.name)}</h1></div>
-          <button type="button" class="primary" data-act="swipe-trip" data-trip="${trip.id}">${icon("reel")} Swipe for this trip</button></div>
+          <div class="head-actions"><button type="button" class="secondary danger" data-act="delete-trip" data-trip="${trip.id}">${icon("trash")} Delete trip</button>
+          <button type="button" class="primary" data-act="swipe-trip" data-trip="${trip.id}">${icon("reel")} Swipe for this trip</button></div></div>
         <ul class="members glass" aria-label="People on this trip">${trip.memberIds.map(id => {
           const progress = S.tripProgress(state, trip, id);
           return `<li>${avatar(id, "md")}<div><b>${esc(id === me ? "You" : firstName(id))}</b><span class="muted small">${progress.liked} of ${progress.total} liked</span>
-            <span class="bar" aria-hidden="true"><i style="width:${progress.total ? Math.round(progress.liked / progress.total * 100) : 0}%"></i></span></div></li>`;
+            <span class="bar" aria-hidden="true"><i style="width:${progress.total ? Math.round(progress.liked / progress.total * 100) : 0}%"></i></span>
+            ${id === me ? "" : `<button type="button" class="text-btn danger" data-act="remove-member" data-trip="${trip.id}" data-id="${id}" aria-label="Remove ${esc(person(id).name)} from the trip">Remove</button>`}</div></li>`;
         }).join("")}</ul>
         <div class="trip-tools">${segmented("trip-category", S.CATEGORIES, tripCategory)}</div>
         ${board}<div id="podiums">${sections}${addedHtml}</div>
@@ -1028,6 +1031,48 @@
     save();
     renderBusiness();
     toast(`${result.entry.name} was sent for review`);
+  });
+
+  /* ============================== DELETE AND REMOVE (always with a question) ============================== */
+  let confirmRun = null;
+  function openConfirm({title, text, label, run}) {
+    confirmRun = run;
+    $("sheet-body").innerHTML = `
+      <h2 id="sheet-title" class="sheet-title">${esc(title)}</h2>
+      <p class="muted">${esc(text)}</p>
+      <div class="sheet-actions"><button type="button" class="secondary" data-act="sheet-cancel">Cancel</button><button type="button" class="danger-btn" data-act="confirm-yes">${esc(label)}</button></div>`;
+    if (!$("sheet").open) $("sheet").showModal();
+  }
+  function openNotice(title, text) {
+    confirmRun = null;
+    $("sheet-body").innerHTML = `<h2 id="sheet-title" class="sheet-title">${esc(title)}</h2><p class="muted" id="notice-text">${esc(text)}</p>
+      <div class="sheet-actions"><button type="button" class="primary" data-act="sheet-cancel">OK</button></div>`;
+    if (!$("sheet").open) $("sheet").showModal();
+  }
+  document.addEventListener("click", event => {
+    const button = event.target.closest("[data-act]");
+    if (!button) return;
+    const act = button.dataset.act;
+    if (act === "delete-trip") {
+      const trip = S.tripById(state, button.dataset.trip);
+      openConfirm({title: "Delete this trip?", text: `"${trip.name}" and its board will be deleted. This cannot be undone. Your likes stay.`, label: "Delete trip",
+        run: () => { S.deleteTrip(state, trip.id); save(); tripView = null; showView("trips"); toast(`Deleted "${trip.name}"`); }});
+    }
+    if (act === "remove-member") {
+      const trip = S.tripById(state, button.dataset.trip);
+      const who = person(button.dataset.id).name;
+      openConfirm({title: `Remove ${who.split(" ")[0]} from the trip?`, text: `${who} will no longer see "${trip.name}" and the podium counts only the likes of the others. You stay friends.`, label: "Remove from trip",
+        run: () => { S.removeMember(state, trip.id, button.dataset.id); save(); renderTripDetail(S.tripById(state, trip.id)); toast(`${who} was removed from the trip`); }});
+    }
+    if (act === "remove-friend") {
+      const id = button.dataset.id;
+      const check = S.tripsWithMember(state, id);
+      if (check.length) { openNotice(`${firstName(id)} is in a trip`, S.removeFriend(state, id).error); return; }
+      const who = person(id).name;
+      openConfirm({title: `Remove ${who.split(" ")[0]} from your friends?`, text: `${who} will no longer be your friend. You can send a new request later.`, label: "Remove friend",
+        run: () => { S.removeFriend(state, id); save(); renderFriends(); toast(`${who} was removed from your friends`); }});
+    }
+    if (act === "confirm-yes" && confirmRun) { const run = confirmRun; confirmRun = null; $("sheet").close(); run(); }
   });
 
   /* ---------- the sheet and the login are dialogs: close them with a click on the backdrop ---------- */

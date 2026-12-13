@@ -307,6 +307,34 @@ const TripRadarSocial = (() => {
     trip.plan[slot] = key;
     return {ok: true};
   }
+  /* Deleting and removing: a friend can only be removed when they are in no trip, so first take them out of the trips. */
+  function deleteTrip(state, tripId) {
+    const user = userData(state, current());
+    const index = user.trips.findIndex(trip => trip.id === tripId);
+    if (index < 0) return false;
+    user.trips.splice(index, 1);
+    return true;
+  }
+  const tripsWithMember = (state, personId) => userData(state, current()).trips.filter(trip => trip.memberIds.includes(personId));
+  function removeMember(state, tripId, personId) {
+    const trip = tripById(state, tripId);
+    if (!trip) return {ok: false, error: "Unknown trip."};
+    if (personId === current()) return {ok: false, error: "You cannot remove yourself from your own trip."};
+    if (!trip.memberIds.includes(personId)) return {ok: false, error: "This person is not in the trip."};
+    trip.memberIds = trip.memberIds.filter(id => id !== personId);
+    return {ok: true};
+  }
+  function removeFriend(state, personId) {
+    const user = userData(state, current());
+    if (!user.friends.includes(personId)) return {ok: false, error: "This person is not your friend."};
+    const trips = tripsWithMember(state, personId);
+    if (trips.length) {
+      const name = (directory.find(person => person.id === personId) || {name: "This person"}).name.split(" ")[0];
+      return {ok: false, trips, error: `${name} is in ${trips.map(trip => trip.name).join(", ")}. Remove them from the trip first.`};
+    }
+    user.friends = user.friends.filter(id => id !== personId);
+    return {ok: true};
+  }
   const tripHas = (trip, key) => (trip.added || []).some(entry => entry.key === key);
   const friendsWhoLike = (state, key) => userData(state, current()).friends.filter(id => hasLiked(state, id, key));
   const tripById = (state, id) => userData(state, current()).trips.find(trip => trip.id === id) || null;
@@ -391,7 +419,7 @@ const TripRadarSocial = (() => {
     seededReviews, reviewsFor, verifiedAt, markVerified, addReview,
     personById, isFriend, findPeople, requestFriend, resolveRequests,
     TASTES, tasteTags, tasteMatches, tasteScore, notify, notesOf, unreadCount, markNotesRead, podiumSnapshot, podiumChanges, incomingRequests, answerIncoming, PLAN_SLOTS, setPlan, submitRestaurant,
-    createTrip, tripById, addToTrip, removeFromTrip, tripHas, friendsWhoLike, toggleVeto, tripRanking, tripProgress, TRIP_NAME_MAX,
+    createTrip, tripById, deleteTrip, tripsWithMember, removeMember, removeFriend, addToTrip, removeFromTrip, tripHas, friendsWhoLike, toggleVeto, tripRanking, tripProgress, TRIP_NAME_MAX,
     loginAccount, registerAccount, initials, timeAgo};
 })();
 
