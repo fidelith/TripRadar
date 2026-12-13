@@ -505,5 +505,11 @@ html[data-theme="dark"] .secondary.danger { color: #f09189; }
 .trip-delete { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(28, 52, 42, .07); color: var(--muted); }
 .trip-delete:hover { background: rgba(179, 55, 47, .14); color: #a33a30; }
 .trip-delete .icon { width: 17px; height: 17px; }
-.members .text-btn { justify-self: start; min-height: 28px; padding: 0; font-size: 12px; }
 @media (max-width: 1200px) { .city-form input { width: 130px; } .mast-inner { gap: 16px; } }
+
+/* a small round button next to the name keeps every member the same height */
+.member-top { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.member-remove { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(163, 58, 48, .1); color: #a33a30; transition: background .15s, transform .15s; }
+.member-remove:hover { background: rgba(163, 58, 48, .22); transform: scale(1.06); }
+.member-remove .icon { width: 14px; height: 14px; }
+html[data-theme="dark"] .member-remove { background: rgba(240, 145, 137, .16); color: #f09189; }
