@@ -845,9 +845,10 @@
           <button type="button" class="primary" data-act="swipe-trip" data-trip="${trip.id}">${icon("reel")} Swipe for this trip</button></div></div>
         <ul class="members glass" aria-label="People on this trip">${trip.memberIds.map(id => {
           const progress = S.tripProgress(state, trip, id);
-          return `<li>${avatar(id, "md")}<div><b>${esc(id === me ? "You" : firstName(id))}</b><span class="muted small">${progress.liked} of ${progress.total} liked</span>
-            <span class="bar" aria-hidden="true"><i style="width:${progress.total ? Math.round(progress.liked / progress.total * 100) : 0}%"></i></span>
-            ${id === me ? "" : `<button type="button" class="text-btn danger" data-act="remove-member" data-trip="${trip.id}" data-id="${id}" aria-label="Remove ${esc(person(id).name)} from the trip">Remove</button>`}</div></li>`;
+          return `<li>${avatar(id, "md")}<div><span class="member-top"><b>${esc(id === me ? "You" : firstName(id))}</b>
+            ${id === me ? "" : `<button type="button" class="member-remove" data-act="remove-member" data-trip="${trip.id}" data-id="${id}" title="Remove from the trip" aria-label="Remove ${esc(person(id).name)} from the trip">${icon("close")}</button>`}</span>
+            <span class="muted small">${progress.liked} of ${progress.total} liked</span>
+            <span class="bar" aria-hidden="true"><i style="width:${progress.total ? Math.round(progress.liked / progress.total * 100) : 0}%"></i></span></div></li>`;
         }).join("")}</ul>
         <div class="trip-tools">${segmented("trip-category", S.CATEGORIES, tripCategory)}</div>
         ${board}<div id="podiums">${sections}${addedHtml}</div>
